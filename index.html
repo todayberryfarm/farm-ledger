@@ -38,10 +38,6 @@
   .type-row { display: flex; gap: 0.5rem; align-items: stretch; }
   .type-row textarea { flex: 1; border: 1.5px solid var(--paper-line); border-radius: 8px; padding: 0.7rem 0.8rem; font-size: 0.95rem; min-height: 66px; resize: vertical; line-height: 1.5; font-family: inherit; }
   .type-row button { border: none; background: var(--berry); color: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; font-size: 0.85rem; width: 54px; padding: 0; flex-shrink: 0; }
-  .mic-btn { border: none; background: var(--berry); color: #fff; border-radius: 10px; cursor: pointer; width: 54px; padding: 0.6rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-  .mic-btn svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .mic-btn.rec { background: var(--berry-deep); animation: micpulse 1.1s infinite; }
-  @keyframes micpulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
 
   .overlay { display: none; position: fixed; inset: 0; background: rgba(36,56,46,0.45); align-items: flex-end; justify-content: center; z-index: 50; }
   .overlay.show { display: flex; }
@@ -138,7 +134,8 @@
     <div class="pw-error" id="pw-error"></div>
   </div>
 </div>
-<div class="version-banner">v2026-10-04-16 (맨 위에 마지막 백업 시각 항상 표시)</div>
+<div class="version-banner">v2026-12-08-direct-record (직접 기록 · 마이크 제거)</div>
+<div id="ledger-safety-banner" role="alert" hidden style="background:#fff0e0;color:#8b2f24;padding:.6rem;text-align:center;font-size:.8rem;">서버 장부를 확인하지 못했어요. 기록 보호를 위해 저장을 잠시 막았어요. <button type="button" id="ledger-reload" style="font:inherit;padding:.3rem .6rem;border:1px solid #8b2f24;background:white;border-radius:6px;">다시 불러오기</button></div>
 <div id="backup-status-bar" style="position:sticky; top:22px; z-index:48; background:#EFE9DA; color:#6B7267; text-align:center; font-size:0.68rem; padding:0.25rem 0.6rem; letter-spacing:0.01em;"></div>
 <div id="backup-reminder-banner" style="display:none; position:sticky; top:46px; z-index:49; background:#D9A441; color:#24382E; text-align:center; font-size:0.76rem; padding:0.5rem 0.7rem; font-weight:700; align-items:center; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
   <span id="backup-reminder-text"></span>
@@ -159,9 +156,8 @@
 
   <div id="panel-record">
     <div class="input-zone">
-      <div class="voice-hint">🎤 마이크 버튼을 누르고 말하면 자동으로 아래 칸에 입력돼요<br>예) "오늘 비료 5만원 썼어" / "어제 택배비 12000원"</div>
+      <div class="voice-hint">기록 버튼을 누르면 바로 지출을 기록할 수 있어요.</div>
       <div class="type-row">
-        <button type="button" id="mic-btn" class="mic-btn" style="display:none;"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg></button>
         <textarea id="type-input" placeholder="예: 오늘 인건비 8만원"></textarea>
         <button id="type-go">기록</button>
       </div>
@@ -490,8 +486,19 @@ const PALETTE = ['#C23B3B','#4C7A5D','#D9A441','#8F2A2A','#24382E','#B98B4E','#6
 
 const STORAGE_KEY = 'ledger-entries';
 let entries = [];
+let ledgerEntriesLoadOk = false;
+let ledgerCategoriesLoadOk = false;
+function requireLedgerReady() {
+  if (ledgerEntriesLoadOk && ledgerCategoriesLoadOk) return true;
+  showToast('서버 장부를 확인하지 못했어요. 다시 불러온 후 이용해 주세요.');
+  return false;
+}
+function updateLedgerSafetyBanner() {
+  $('ledger-safety-banner').hidden = ledgerEntriesLoadOk && ledgerCategoriesLoadOk;
+}
 let editingId = null;
 const $ = id => document.getElementById(id);
+$('ledger-reload').addEventListener('click', () => location.reload());
 
 // ---------- 항목(카테고리) 관리: 수정/추가/삭제 가능하도록 저장소 기반으로 관리 ----------
 const CATEGORY_CONFIG_KEY = 'ledger-category-config';
@@ -500,6 +507,7 @@ function seedDefaultCategories() {
   return DEFAULT_CATEGORIES.map(name => ({ name, keywords: DEFAULT_CATEGORY_KEYWORDS[name] || [name] }));
 }
 async function loadCategories() {
+  ledgerCategoriesLoadOk = false;
   try {
     const res = await window.storage.get(CATEGORY_CONFIG_KEY, true);
     if (res && res.value) {
@@ -507,15 +515,19 @@ async function loadCategories() {
       categoryList = (data.categories && data.categories.length) ? data.categories : seedDefaultCategories();
     } else {
       categoryList = seedDefaultCategories();
-      await saveCategories();
+      const saved = await window.storage.set(CATEGORY_CONFIG_KEY, JSON.stringify({ categories: categoryList }), true);
+      if (!saved) throw new Error('Category initialization failed');
     }
+    ledgerCategoriesLoadOk = true;
   } catch (e) { categoryList = seedDefaultCategories(); }
 }
 async function saveCategories() {
+  if (!requireLedgerReady()) return false;
   try { await window.storage.set(CATEGORY_CONFIG_KEY, JSON.stringify({ categories: categoryList }), true); } catch (e) {}
 }
 function getCategoryNames() { return categoryList.map(c => c.name); }
 async function addCategory(name, keywords) {
+  if (!requireLedgerReady()) return false;
   if (!name || getCategoryNames().includes(name)) return false;
   categoryList.push({ name, keywords: (keywords && keywords.length) ? keywords : [name] });
   await saveCategories();
@@ -523,6 +535,7 @@ async function addCategory(name, keywords) {
   return true;
 }
 async function renameCategory(oldName, newName, keywords) {
+  if (!requireLedgerReady()) return false;
   const cat = categoryList.find(c => c.name === oldName);
   if (!cat) return false;
   const finalName = newName || oldName;
@@ -539,6 +552,7 @@ async function renameCategory(oldName, newName, keywords) {
   return true;
 }
 async function deleteCategory(name) {
+  if (!requireLedgerReady()) return false;
   if (categoryList.length <= 1) { showToast('❌ 최소 1개의 항목은 있어야 해요.'); return; }
   categoryList = categoryList.filter(c => c.name !== name);
   await saveCategories();
@@ -547,7 +561,7 @@ async function deleteCategory(name) {
 function renderCategorySelects() {
   const curC = $('c-category').value;
   const curF = $('filter-category').value || '전체';
-  $('c-category').innerHTML = '';
+  $('c-category').innerHTML = '<option value="" disabled>항목 선택</option>';
   getCategoryNames().forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; $('c-category').appendChild(o); });
   if (getCategoryNames().includes(curC)) $('c-category').value = curC;
   $('filter-category').innerHTML = '<option value="전체">전체 항목</option>';
@@ -584,6 +598,7 @@ function renderCategoryManageList() {
   $('cat-manage-list').querySelectorAll('.cat-del-btn').forEach(btn => btn.addEventListener('click', async () => {
     const i = parseInt(btn.dataset.i, 10);
     const name = categoryList[i].name;
+    if (!requireLedgerReady()) return;
     await deleteCategory(name);
     renderCategoryManageList();
     showToast(`🗑️ "${name}" 항목을 삭제했어요.`);
@@ -774,89 +789,25 @@ function getLedgerVocabTerms() {
 }
 
 // ---------- 직접 입력 ----------
-// ---------- 앱 내 마이크 버튼 (Web Speech API 지원 기기에서만 표시) ----------
-(function () {
-  const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognitionCtor) return; // 미지원 기기는 기존 키보드 마이크 안내로 대체
-  const micBtn = $('mic-btn');
-  const input = $('type-input');
-  micBtn.style.display = 'inline-flex';
-  const recognition = new SpeechRecognitionCtor();
-  recognition.lang = 'ko-KR';
-  recognition.continuous = false;
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 5;
-  let recording = false;
-  let baseText = '';
-  recognition.addEventListener('start', () => {
-    recording = true;
-    baseText = input.value ? input.value.trim() + ' ' : '';
-    micBtn.classList.add('rec');
-  });
-  function scoreAgainstLedgerVocab(text, terms) {
-    const tokens = text.split(/\s+/).filter(t => t.length >= 2);
-    let score = 0;
-    tokens.forEach(tok => {
-      if (terms.includes(tok)) score += 2;
-      else if (findBestTermMatch(tok, terms)) score += 1;
-    });
-    // 숫자+원 형태가 포함돼 있으면(금액을 제대로 알아들었을 가능성이 높으므로) 가산점
-    if (/\d/.test(text) && /원/.test(text)) score += 1;
-    return score;
-  }
-  recognition.addEventListener('result', (e) => {
-    const terms = getLedgerVocabTerms();
-    const transcript = Array.from(e.results).map(r => {
-      const alts = Array.from(r).map(alt => alt.transcript);
-      if (alts.length <= 1) return alts[0] || '';
-      // 구글/애플 인식 결과 후보 여러 개 중, 장부 용어·금액 표현과 가장 잘 맞는 걸 골라요
-      let best = alts[0], bestScore = scoreAgainstLedgerVocab(alts[0], terms);
-      for (let i = 1; i < alts.length; i++) {
-        const s = scoreAgainstLedgerVocab(alts[i], terms);
-        if (s > bestScore) { bestScore = s; best = alts[i]; }
-      }
-      return best;
-    }).join('');
-    input.value = (baseText + transcript).trim();
-  });
-  recognition.addEventListener('end', () => {
-    recording = false;
-    micBtn.classList.remove('rec');
-  });
-  recognition.addEventListener('error', (e) => {
-    recording = false;
-    micBtn.classList.remove('rec');
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-      showToast('❌ 마이크 권한을 허용해주셔야 써요.');
-    } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
-      showToast('❌ 음성 인식 중 오류가 났어요. 키보드 마이크를 써주세요.');
-    }
-  });
-  micBtn.addEventListener('click', () => {
-    if (recording) { recognition.stop(); return; }
-    try { recognition.start(); } catch (e) {}
-  });
-})();
-
 
 $('type-go').addEventListener('click', () => {
   const v = $('type-input').value.trim();
-  if (!v) return;
   openNewConfirm(v);
   $('type-input').value = '';
 });
 
 
 // ---------- 확인 카드 (신규/수정 공용) ----------
-function openNewConfirm(text) {
+function openNewConfirm(text = '') {
   editingId = null;
-  $('confirm-title').textContent = '이렇게 기록할까요?';
+  $('confirm-title').textContent = text.trim() ? '이렇게 기록할까요?' : '지출 기록';
+  $('c-amount').style.borderColor = '';
   const cleaned = stripDateAndAmount(text);
   $('c-memo').value = cleaned || text.trim();
   $('c-date').value = parseDate(text);
   const amt = parseAmount(text);
   $('c-amount').value = amt !== null ? amt : '';
-  $('c-category').value = parseCategory(text);
+  $('c-category').value = text.trim() ? parseCategory(text) : '';
   $('c-note').value = '';
   $('c-save').textContent = '장부에 기록';
   $('overlay').classList.add('show');
@@ -877,11 +828,13 @@ function openEditConfirm(id) {
 $('c-cancel').addEventListener('click', () => { $('overlay').classList.remove('show'); editingId = null; });
 
 $('c-save').addEventListener('click', async () => {
+  if (!requireLedgerReady()) return;
   const date = $('c-date').value;
   const amount = parseInt($('c-amount').value, 10);
   const category = $('c-category').value;
   const memo = $('c-memo').value.trim();
   const note = $('c-note').value.trim();
+  if (!category) { showToast('지출 항목을 선택해 주세요.'); $('c-category').focus(); return; }
   if (!date || !amount || amount <= 0) { $('c-amount').style.borderColor = 'var(--berry)'; return; }
   const btn = $('c-save');
   btn.disabled = true; btn.textContent = '저장 중...';
@@ -921,6 +874,7 @@ async function saveBackupMeta() {
   try { await window.storage.set(BACKUP_META_KEY, JSON.stringify(backupMeta), true); } catch (e) {}
 }
 function performBackupDownload() {
+  if (!requireLedgerReady()) return;
   const payload = buildBackupPayload();
   const jsonText = JSON.stringify(payload, null, 2);
   const blob = new Blob([jsonText], { type: 'application/json' });
@@ -1021,6 +975,7 @@ $('gdrive-disconnect-btn').addEventListener('click', disconnectGoogleDrive);
 window.addEventListener('load', initGoogleDrive);
 // ---------- 앱을 열 때마다 확인해서, 마지막 드라이브 백업이 하루 넘었으면 조용히 자동으로 올림 ----------
 async function autoBackupToDriveIfDue() {
+  if (!requireLedgerReady()) return;
   try {
     if (localStorage.getItem(GDRIVE_CONNECTED_KEY) !== '1') return;
     if (!entries || entries.length === 0) return;
@@ -1125,14 +1080,17 @@ $('restore-cancel-btn').addEventListener('click', () => {
   $('restore-confirm-box').style.display = 'none';
 });
 $('restore-confirm-btn').addEventListener('click', async () => {
+  if (!requireLedgerReady()) return;
   if (!pendingRestoreData) return;
   const btn = $('restore-confirm-btn');
   btn.disabled = true; btn.textContent = '복원 중...';
   try {
     const parsed = pendingRestoreData;
+    const previousEntries = entries;
+    const previousCategories = categoryList;
     entries = parsed.entries || [];
     categoryList = (parsed.categories && parsed.categories.length) ? parsed.categories : categoryList;
-    await saveEntries();
+    if (!(await saveEntries())) { entries = previousEntries; categoryList = previousCategories; throw new Error('Restore write failed'); }
     await saveCategories();
     render();
     renderCategorySelects();
@@ -1279,6 +1237,7 @@ $('import-back-btn').addEventListener('click', () => {
   $('import-step2').style.display = 'none';
 });
 $('import-confirm-btn').addEventListener('click', async () => {
+  if (!requireLedgerReady()) return;
   const valid = importParsed.filter(p => p.amount !== null && p.amount > 0);
   if (valid.length === 0) { $('import-overlay').classList.remove('show'); return; }
   const btn = $('import-confirm-btn');
@@ -1298,18 +1257,25 @@ $('import-confirm-btn').addEventListener('click', async () => {
 });
 
 async function loadEntries() {
+  ledgerEntriesLoadOk = false;
   $('status').textContent = '불러오는 중...';
   try {
     const res = await window.storage.get(STORAGE_KEY, true);
-    entries = res && res.value ? JSON.parse(res.value) : [];
-  } catch (e) { entries = []; }
+    const loaded = res ? JSON.parse(res.value) : [];
+    if (!Array.isArray(loaded)) throw new Error('Invalid ledger data');
+    entries = loaded;
+    ledgerEntriesLoadOk = true;
+  } catch (e) { /* Never replace existing in-memory records after a failed read. */ }
+  updateLedgerSafetyBanner();
   render();
 }
 async function saveEntries() {
+  if (!requireLedgerReady()) return false;
   try { const res = await window.storage.set(STORAGE_KEY, JSON.stringify(entries), true); return !!res; }
   catch (e) { return false; }
 }
 async function deleteEntry(id) {
+  if (!requireLedgerReady()) return;
   const prev = entries;
   entries = entries.filter(e => e.id !== id);
   render();
@@ -1431,9 +1397,14 @@ function render() {
   const container = $('entries');
   const filterActive = search !== '' || catFilter !== '전체';
 
+  if (!ledgerEntriesLoadOk) {
+    $('status').textContent = '서버 장부를 확인하지 못했어요.';
+    container.innerHTML = '<div class="empty">다시 불러오기 후 기록해 주세요.</div>';
+    return;
+  }
   if (entries.length === 0) {
     $('status').textContent = '';
-    container.innerHTML = '<div class="empty">아직 기록이 없어요.<br>위 입력창에 지출을 말하거나 적어보세요.</div>';
+    container.innerHTML = '<div class="empty">아직 기록이 없어요.<br>위 기록 버튼을 눌러 지출을 입력해 보세요.</div>';
     return;
   }
   if (filtered.length === 0) {
