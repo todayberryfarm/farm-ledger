@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>오늘땄데이딸기농장 · 납품장부</title>
 <meta name="theme-color" content="#24382E">
-<link rel="stylesheet" href="delivery.css?v=20261221e">
+<link rel="stylesheet" href="delivery.css?v=20261221f">
 <style id="farm-shared-navigation-style">
 /* Shared farm ledger navigation: keep all existing application styles and logic unchanged. */
 .farm-shared-nav {
@@ -30,7 +30,7 @@
 <div id="pw-gate" class="gate">
   <div class="panel auth-card"><h1>납품장부</h1><p>기존 농장장부와 같은 구글 계정으로 로그인하세요.</p><div id="g_id_signin_wrap"></div><button id="google-direct" type="button" class="outline">Google 계정으로 직접 로그인</button><button id="google-retry" type="button">로그인 버튼 다시 불러오기</button><p id="pw-error" role="status" aria-live="polite">Google 로그인 버튼을 준비하는 중입니다.</p></div>
 </div>
-<div class="version">납품장부 v1.2.0 · 2026-12-21</div>
+<div class="version">납품장부 v1.2.1 · 2026-12-21</div>
 <div class="wrap">
 <header><div class="brand">오늘땄데이딸기농장</div><h1>납품장부</h1></header>
 <nav class="farm-shared-nav" aria-label="농장 장부 바로가기">
@@ -93,7 +93,7 @@
 </div>
 
 <dialog id="record-dialog"><form id="record-form">
-<div class="row"><h2 id="record-title">납품 기록</h2><button type="button" data-close="record-dialog">닫기</button></div>
+<div class="row"><h2 id="record-title">납품 기록</h2><button type="button" id="record-close" data-close="record-dialog">닫기</button></div>
 <div class="grid2"><label>납품일<input id="record-date" type="date" required></label><label>납품처<input id="record-customer" required maxlength="100" list="customers" placeholder="선택 또는 직접 입력"></label></div><datalist id="customers"></datalist>
 <div class="customer-pin"><label class="check-label"><input type="checkbox" id="record-pin-customer"> 이 납품처를 기본값으로 고정</label><p id="record-pin-status" class="muted" role="status">고정하면 새 기록에 자동 입력됩니다.</p></div>
 <div id="record-lines" class="stack"></div>
@@ -102,7 +102,8 @@
 <label class="check-label"><input type="checkbox" id="record-paid"> 입금 완료</label>
 <label>메모 (선택)<textarea id="record-memo" maxlength="500" rows="2"></textarea></label>
 <p id="record-error" role="alert" class="error"></p>
-<button type="submit" class="primary" data-write>장부에 저장</button>
+<button type="button" id="record-reload" class="outline" hidden>서버 기록 다시 확인</button>
+<button type="submit" id="record-save" class="primary" data-write>장부에 저장</button>
 </form></dialog>
 
 <dialog id="import-dialog"><div class="row"><h2>경매 엑셀 등록</h2><button type="button" data-close="import-dialog">닫기</button></div>
@@ -113,6 +114,8 @@
 <button data-write type="button" id="auction-save" class="primary" disabled>확인 후 등록</button>
 </dialog>
 <dialog id="restore-dialog"><div class="row"><h2>백업에서 추가</h2><button type="button" data-close="restore-dialog">닫기</button></div><label>납품·경매 백업 JSON<input type="file" id="restore-file" accept=".json"></label><p id="restore-info"></p><button type="button" id="restore-save" data-write class="primary" disabled>없는 자료만 추가</button></dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title">변경 확인</h2><p id="confirm-message"></p><div class="row equal"><button type="button" id="confirm-cancel">취소</button><button type="button" id="confirm-accept" class="primary">확인</button></div></dialog>
+<div id="write-recovery" role="alert" hidden><p id="write-recovery-message"></p><button type="button" id="write-recovery-reload" class="outline">서버 다시 확인</button></div>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -385,8 +388,8 @@ authButton.addEventListener('click', directGoogleLogin);
 retryButton.addEventListener('click', loadGoogleButton);
 initAuthGate();
 </script>
-<script src="delivery-core.js?v=20261221e"></script>
-<script src="delivery-app.js?v=20261221e"></script>
+<script src="delivery-core.js?v=20261221f"></script>
+<script src="delivery-app.js?v=20261221f"></script>
 </body>
 </html>
 
