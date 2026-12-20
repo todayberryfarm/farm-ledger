@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>오늘땄데이딸기농장 · 납품장부</title>
 <meta name="theme-color" content="#24382E">
-<link rel="stylesheet" href="delivery.css?v=20261220b">
+<link rel="stylesheet" href="delivery.css?v=20261220c">
 </head>
 <body>
 <div id="pw-gate" class="gate">
   <div class="panel auth-card"><h1>납품장부</h1><p>기존 농장장부와 같은 구글 계정으로 로그인하세요.</p><div id="g_id_signin_wrap"></div><p id="pw-error" role="alert"></p><a href="index.html">농장지출장부로 돌아가기</a></div>
 </div>
-<div class="version">납품장부 v1.0.1 · 2026-12-20</div>
+<div class="version">납품장부 v1.1.0 · 2026-12-20</div>
 <div class="wrap">
 <header><div class="brand">오늘땄데이딸기농장</div><h1>납품장부</h1><div class="navlinks"><a href="index.html">농장지출장부</a> · <a href="../farm-harvest/">수확량장부</a> · <a href="../farm-journal/">농장일지</a></div></header>
 <div class="panel status-row"><span id="sync-status" role="status">로그인 후 장부를 불러옵니다.</span><button type="button" id="reload" class="outline">다시 불러오기</button></div>
@@ -56,7 +56,14 @@
 <h2>작기별 실적 비교</h2><div class="panel table-scroll"><table><thead><tr><th>항목</th><th id="season-current"></th><th id="season-previous"></th></tr></thead><tbody id="season-body"></tbody></table><p class="muted">자료 없는 작기는 0으로 표시하지 않습니다.</p></div>
 <div class="panel"><div class="row"><h3>월별 납품 실적</h3><select id="season-metric"><option value="kg">납품량 (kg)</option><option value="amount">납품금액 (만원)</option></select></div><div id="season-chart"></div></div>
 </section>
-<details class="panel"><summary>백업 · 로그인</summary><p class="muted" id="account-status"></p><div class="row equal"><button type="button" id="backup-export">백업 파일 저장</button><button data-write type="button" id="backup-restore" disabled>백업에서 추가</button></div><p class="muted">백업 복원은 기존 자료를 덮어쓰지 않고 없는 기록만 추가합니다.</p><button id="logout" type="button" class="outline">로그아웃</button></details>
+<details class="panel"><summary>백업 · 복구 · 로그인</summary><p class="muted" id="account-status"></p>
+<p class="muted" id="backup-history-status"></p>
+<p>신규 저장과 수정·삭제 전 원본을 서버에 별도로 백업합니다. 원본 백업이 실패하면 기존 기록을 변경하지 않습니다.</p>
+<div class="row equal"><button data-write type="button" id="backup-now-server" class="outline" disabled>현재 장부 전체 서버 백업</button></div>
+<div class="row equal"><button type="button" id="backup-export">기기용 백업 파일 저장</button><button data-write type="button" id="backup-restore" disabled>백업에서 추가</button></div>
+<p class="muted">기기용 JSON 파일은 서버와 별도로 보관하세요. 파일 복원은 기존 자료를 덮어쓰지 않고 없는 기록만 추가합니다.</p>
+<details><summary>자동 백업 이력 · 삭제 복구</summary><div id="backup-history-list" class="stack"></div><button type="button" id="backup-history-more" hidden>이력 더 보기</button></details>
+<button id="logout" type="button" class="outline">로그아웃</button></details>
 </div>
 
 <dialog id="record-dialog"><form id="record-form">
@@ -236,8 +243,8 @@ async function initAuthGate() {
   }
 }
 </script>
-<script src="delivery-core.js?v=20261220b"></script>
-<script src="delivery-app.js?v=20261220b"></script>
+<script src="delivery-core.js?v=20261220c"></script>
+<script src="delivery-app.js?v=20261220c"></script>
 </body>
 </html>
 
