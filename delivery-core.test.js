@@ -1,0 +1,33 @@
+/* Run locally: node delivery-core.test.js [sample-xlsx ...] */
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const C=require('./delivery-core.js');
+const header=['법인','품목','품종','단위','등급','수량','경매가격','출하지','친환경구분'];
+const row=(c,v,u,g,q,p)=>[c,'딸기',v,u,g,q,p,'상주','GAP인증'];
+const sample=[header,row('서울청과(주)','금실','2kg','특(1등)',10,40000),row('서울청과(주)','금실','0.5kg','특(1등)',4,11000),row('서울청과(주)','설향','2kg','특(1등)',99,1),row('(주)중앙청과','금실(딸기)','1kg','특(1등)',6,16000),row('(주)중앙청과','금실(딸기)','500g','상(2등)',10,10000)];
+const groups=C.parseAuctionRows(sample,'2026-12-16');
+assert.equal(groups.length,2);
+assert.equal(groups[0].special.kg,22);
+assert.equal(groups[0].special.amount,444000);
+assert.equal(groups[1].special.kg,6);
+assert.equal(groups[1].all.kg,11);
+assert.equal(C.avg(C.combined(groups.map(v=>v.special))),540000/28);
+assert.throws(()=>C.parseAuctionRows(sample,''));
+assert.throws(()=>C.parseAuctionRows(sample,'2027-06-01'));
+assert.throws(()=>C.parseAuctionRows([header,row('서울청과','금실','포장미상','특',2,10000)],'2026-12-16'));
+assert.deepEqual(C.dateRange(2026),{start:'2026-10-01',end:'2027-05-31'});
+assert.equal(C.shiftYear('2028-02-29',-1),'2027-02-28');
+assert.equal(C.days('2026-10-01','2027-05-31').length,243);
+const r={id:'abc',date:'2026-12-16',customer:'대성',lines:[{variety:'금실',grade:'특',kg:62,unit:19000}],total:1178000,paid:false,memo:''};
+assert.ok(C.checkRecord(r));assert.ok(!C.checkRecord({...r,total:1}));
+const t=C.deliveryTotals([r,{...r,paid:null}]);assert.equal(t.due,1178000);assert.equal(t.unknown,1178000);
+const auc=groups.map(g=>({...g,fingerprint:'test'}));
+assert.ok(C.checkSnapshot(auc[0]));
+const comp=C.comparison([r],auc,'2026-12-16','2026-12-19');
+assert.equal(comp.length,4);assert.equal(comp[0].diff,Math.round((19000-540000/28)*62));assert.equal(comp[3].delivery,null);assert.equal(comp[3].diff,null);
+assert.equal(C.comparison([r],auc.slice(0,1),'2026-12-16','2026-12-16')[0].diff,null);
+const unknown={...r,id:'missing',lines:[{variety:'금실',grade:'특',kg:13,unit:null}],total:200000,paid:null};
+assert.equal(C.comparison([r,unknown],auc,'2026-12-16','2026-12-16')[0].delivery,null);
+(async()=>{let a=await C.fingerprint(groups[0].canonical),b=await C.fingerprint(groups[0].canonical);assert.equal(a,b);
+ for(const f of process.argv.slice(2)){const rows=await C.xlsxRows(fs.readFileSync(f)),g=C.parseAuctionRows(rows,'2026-12-16');for(const t of g)console.log(t.corp,Math.round(C.avg(t.all)),Math.round(C.avg(t.special)),t.all.kg,t.special.kg);}
+ console.log('PASS: gold filtering, kilograms, weighted rates, duplicate fingerprint, calendar, payment, comparison gaps and partial corporate data.');
+})().catch(e=>{console.error(e);process.exit(1)});
