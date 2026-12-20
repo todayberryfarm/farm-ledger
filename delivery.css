@@ -11,3 +11,11 @@
 .unit-preview{display:grid;align-content:center;gap:5px;background:#E7EFE5;border-radius:8px;padding:6px 9px;color:#315C43;min-width:0}
 .unit-preview span{font-size:12px;font-weight:700}
 .unit-preview strong{font-size:16px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+
+/* In-app confirmation and persistent failure/recovery controls. */
+#confirm-dialog{max-width:420px;padding:20px;gap:16px}
+#confirm-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+#confirm-dialog button{min-height:48px}
+#record-error{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:700;background:#F9E7E0;border-radius:8px;padding:10px}
+#write-recovery{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:190;width:min(94vw,500px);padding:12px;background:#FFFDF8;border:2px solid var(--deep);box-shadow:0 4px 24px #24382E30;border-radius:12px;display:grid;gap:8px;color:var(--deep)}
+#write-recovery p{overflow-wrap:anywhere}

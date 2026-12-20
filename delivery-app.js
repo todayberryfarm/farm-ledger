@@ -9,8 +9,35 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const corporation=c=>c==='seoul'?'서울청과':'중앙청과';
 function isoToday(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return g('year')+'-'+g('month')+'-'+g('day');}
 const short=d=>d.slice(5).replace('-','/');
-const state={items:new Map(),ready:false,busy:false,tab:'deliveries',selectedYear:null,preset:'elapsed',editing:null,fileDraft:[],auctionDraft:[],restoreDraft:[],backupWarning:'',backupLimit:30,zoom:{market:39,compare:39}};
-let toastTimer;
+const state={items:new Map(),ready:false,busy:false,tab:'deliveries',selectedYear:null,preset:'elapsed',editing:null,editingRaw:null,recordDraftId:null,recordConflict:false,lastWriteError:'',fileDraft:[],auctionDraft:[],restoreDraft:[],backupWarning:'',backupLimit:30,zoom:{market:39,compare:39}};
+let toastTimer,confirmResolver=null;
+const confirmDialog=$('confirm-dialog');
+function finishConfirmation(answer){
+ const resolve=confirmResolver;if(!resolve)return;confirmResolver=null;
+ if(confirmDialog?.open)confirmDialog.close();resolve(answer);
+}
+if(confirmDialog&&typeof confirmDialog.showModal==='function'){
+ $('confirm-cancel').addEventListener('click',()=>finishConfirmation(false));
+ $('confirm-accept').addEventListener('click',()=>finishConfirmation(true));
+ confirmDialog.addEventListener('cancel',e=>{e.preventDefault();finishConfirmation(false);});
+ confirmDialog.addEventListener('close',()=>{if(!confirmDialog.open&&confirmResolver)finishConfirmation(false);});
+}
+function askConfirm(message,title='변경 확인',action='확인'){
+ // Older cached pages may not include the in-app dialog.
+ if(!confirmDialog||typeof confirmDialog.showModal!=='function')return Promise.resolve(confirm(message));
+ if(confirmResolver||confirmDialog.open)return Promise.resolve(false);
+ $('confirm-title').textContent=title;$('confirm-message').textContent=message;$('confirm-accept').textContent=action;
+ return new Promise(resolve=>{confirmResolver=resolve;try{confirmDialog.showModal();$('confirm-cancel').focus();}catch(e){finishConfirmation(false);}});
+}
+function showWriteRecovery(message){
+ state.lastWriteError=message;
+ const banner=$('write-recovery');if(banner){$('write-recovery-message').textContent=message;banner.hidden=false;}
+ if($('record-dialog')?.open){$('record-error').textContent=message;if($('record-reload'))$('record-reload').hidden=false;}
+}
+function clearWriteRecovery(){
+ state.lastWriteError='';const banner=$('write-recovery');if(banner)banner.hidden=true;
+}
+
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4500);}
 function dataRows(prefix){return [...state.items.entries()].filter(([key,item])=>key.startsWith(prefix)&&!item.value.deleted).map(([key,item])=>({...item.value,key}));}
 function validKey(key){return typeof key==='string'&&key.length<=160&&/^[A-Za-z0-9_-]+$/.test(key);}
@@ -22,12 +49,16 @@ function validate(key,value){
 }
 function primaryItems(){return [...state.items].filter(([key])=>key.startsWith(DEL)||key.startsWith(AUC));}
 function backupItems(){return [...state.items].filter(([key])=>key.startsWith(BAK));}
-function controls(){document.querySelectorAll('[data-write],[data-check],[data-action],[data-auc-delete],[data-history-restore]').forEach(b=>b.disabled=!(state.ready&&!state.busy));$('auction-save').disabled=!state.ready||state.busy||!state.auctionDraft.some(x=>x.action!=='same');$('restore-save').disabled=!state.ready||state.busy||!state.restoreDraft.length;$('reload').disabled=state.busy;$('backup-export').disabled=!state.ready||state.busy;$('auction-analyze').disabled=state.busy;}
+function controls(){document.querySelectorAll('[data-write],[data-check],[data-action],[data-auc-delete],[data-history-restore]').forEach(b=>b.disabled=!(state.ready&&!state.busy));$('auction-save').disabled=!state.ready||state.busy||!state.auctionDraft.some(x=>x.action!=='same');$('restore-save').disabled=!state.ready||state.busy||!state.restoreDraft.length;$('reload').disabled=state.busy;$('backup-export').disabled=!state.ready||state.busy;$('auction-analyze').disabled=state.busy;if($('record-save')&&state.recordConflict)$('record-save').disabled=true;if($('record-reload'))$('record-reload').disabled=state.busy;if($('record-close'))$('record-close').disabled=state.busy;if($('write-recovery-reload'))$('write-recovery-reload').disabled=state.busy;}
 function status(text){$('sync-status').textContent=text;}
 async function request(path,options={}){
  if(!sbSession||!ALLOWED_EMAILS.includes(sbSession.email)||!await ensureFreshSbSession())throw Error('로그인이 만료됐어요. 다시 로그인해 주세요.');
  const res=await fetch(SUPABASE_URL+'/rest/v1/app_storage'+path,{...options,headers:{...headers(),...(options.headers||{})}});
- if(!res.ok)throw Error(res.status===409?'다른 기기에서 이미 저장한 자료입니다. 다시 불러오세요.':'서버 요청 실패 ('+res.status+')');
+ if(!res.ok){
+  let code='';try{const body=await res.json();if(typeof body?.code==='string'&&/^[A-Za-z0-9_-]{1,24}$/.test(body.code))code=' · '+body.code;}catch(e){}
+  const message=res.status===409?'다른 기기에서 이미 저장한 자료입니다. 다시 불러오세요.':res.status===401||res.status===403?'로그인 또는 서버 수정 권한을 확인해 주세요.':res.status===400?'서버에서 저장 형식을 확인하지 못했어요.':'서버 요청 실패';
+  throw Error(message+' ('+res.status+code+')');
+ }
  const data=await res.json();if(!Array.isArray(data))throw Error('서버에서 예상과 다른 응답을 받았어요.');return data;
 }
 function decode(row){if(typeof row.value!=='string')throw Error('저장된 자료 형식이 올바르지 않습니다.');let obj;try{obj=JSON.parse(row.value);}catch{throw Error('저장된 자료를 읽지 못했어요.');}if(!validate(row.key,obj))throw Error('저장 자료 검증 실패. 기존 자료를 보호하기 위해 저장을 막았습니다.');return {raw:row.value,value:obj};}
@@ -36,8 +67,8 @@ async function loadCloud(){
  try{const all=new Map();for(const prefix of [DEL,AUC,BAK]){
    for(let offset=0;offset<50000;offset+=500){const qs='?select=key,value,shared&shared=eq.true&key=like.'+encodeURIComponent(prefix+'*')+'&order=key.asc&limit=500&offset='+offset;const rows=await request(qs);for(const row of rows){if(!row.key.startsWith(prefix)||all.has(row.key))throw Error('서버 자료의 범위를 확인할 수 없어요.');all.set(row.key,decode(row));}if(rows.length<500)break;if(offset===49500)throw Error('자료가 너무 많아 한 번에 불러오지 못했어요.');}
   }
-  state.items=all;state.ready=true;state.auctionDraft=[];state.restoreDraft=[];$('auction-preview').textContent='';$('restore-info').textContent='';status('서버 저장소 연결됨 · 자료 '+primaryItems().filter(([,x])=>!x.value.deleted).length+'건');refreshSeasonOptions();refreshCustomers();render();renderBackupHistory();
- }catch(e){status('서버 확인 실패 · 기존 기록 보호를 위해 저장 중지');toast(e.message);render();renderBackupHistory();}
+  state.items=all;state.ready=true;state.backupWarning='';clearWriteRecovery();state.auctionDraft=[];state.restoreDraft=[];$('auction-preview').textContent='';$('restore-info').textContent='';status('서버 저장소 연결됨 · 자료 '+primaryItems().filter(([,x])=>!x.value.deleted).length+'건');refreshSeasonOptions();refreshCustomers();render();renderBackupHistory();
+ }catch(e){status('서버 확인 실패 · 기존 기록 보호를 위해 저장 중지');showWriteRecovery(e.message+' · 서버를 다시 확인해 주세요.');if(!$('record-dialog')?.open)toast(e.message);render();renderBackupHistory();}
  finally{state.busy=false;controls();}
 }
 function requireReady(){if(!state.ready||state.busy){toast('서버 자료를 확인한 뒤 이용해 주세요.');return false;}return true;}
@@ -76,9 +107,20 @@ async function writeItem(key,record,expected,reason='수정'){
  try{await ensureBackup(key,previous.value,reason+' 전');}
  catch(e){throw Error('원본 자동 백업 실패로 '+reason+'을 중단했어요. '+e.message);}
  const raw=JSON.stringify(record);
- const query='?key=eq.'+encodeURIComponent(key)+'&shared=eq.true&value=eq.'+encodeURIComponent(expected);
- const rows=await request(query,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({value:raw})});
- if(rows.length!==1||rows[0].key!==key||rows[0].value!==raw)throw Error('수정 결과를 확인하지 못했어요. 다른 기기에서 수정했을 수 있어요. 다시 불러오세요.');
+ // PostgREST's quoted single-element IN filter preserves the exact old TEXT across punctuation, quotes and backslashes.
+ const quoted='"'+expected.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+ const query='?'+new URLSearchParams({key:'eq.'+key,shared:'eq.true',value:'in.('+quoted+')'}).toString();
+ let rows=[],patchError=null;
+ try{rows=await request(query,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({value:raw})});}
+ catch(e){patchError=e;}
+ // A dropped response must not trigger a blind overwrite or duplicate retry. Verify this single record on the server.
+ if(rows.length!==1||rows[0].key!==key||rows[0].value!==raw){
+  let current;try{const read=await request('?'+new URLSearchParams({key:'eq.'+key,shared:'eq.true',select:'key,value,shared'}).toString());if(read.length===1&&read[0].key===key)current=read[0].value;}catch(e){throw Error((patchError?.message||'수정 결과를 확인하지 못했어요.')+' 서버에서 기록을 다시 확인해 주세요.');}
+  if(current!==raw){
+   if(current===expected)throw Error(patchError?.message||'서버가 수정 요청을 반영하지 않았어요. 원본은 그대로 있습니다.');
+   throw Error('서버 기록이 다른 기기에서 변경되었거나 확인되지 않아요. 다시 불러온 후 수정해 주세요.');
+  }
+ }
  state.items.set(key,{raw,value:record});
  if(!record.deleted){
   try{await ensureBackup(key,record,reason+' 후');}
@@ -87,8 +129,8 @@ async function writeItem(key,record,expected,reason='수정'){
 }
 async function writes(operation,success){
  if(!requireReady())return false;state.busy=true;state.backupWarning='';controls();status('서버 저장 및 백업 중…');
- try{await operation();refreshSeasonOptions();refreshCustomers();render();renderBackupHistory();if(state.backupWarning){state.ready=false;status('저장 완료 · 새 백업 확인 필요');toast(state.backupWarning);}else{status('서버 저장·백업 완료 · '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'}));toast(success);}return true;}
- catch(e){state.ready=false;status('저장 결과 확인 필요 · 다시 불러오기');toast(e.message);render();renderBackupHistory();return false;}
+ try{await operation();clearWriteRecovery();refreshSeasonOptions();refreshCustomers();render();renderBackupHistory();if(state.backupWarning){state.ready=false;status('저장 완료 · 새 백업 확인 필요');showWriteRecovery(state.backupWarning);toast(state.backupWarning);}else{status('서버 저장·백업 완료 · '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'}));toast(success);}return true;}
+ catch(e){state.ready=false;status('저장 결과 확인 필요 · 다시 불러오기');showWriteRecovery(e.message+' 서버 기록을 다시 확인해 주세요.');if(!$('record-dialog')?.open)toast(e.message);render();renderBackupHistory();return false;}
  finally{state.busy=false;controls();}
 }
 function yearNow(){return C.seasonOf(isoToday());}
@@ -158,14 +200,15 @@ function createInputLine(l={variety:'금실',grade:'특',kg:'',unit:''}){
  // Editing a record with a stored 1kg rate reconstructs the package quote, without changing the saved rate.
  const basis=l.unit!=null&&l.unit!==''&&Number(l.unit)*2>Number.MAX_SAFE_INTEGER?'1':'2';
  const quote=l.unit==null||l.unit===''?'':Number(l.unit)*Number(basis);
- el.innerHTML='<div class="line-header"><strong>품종·등급</strong><button type="button" data-remove-line>삭제</button></div><div class="grid2"><label>품종<select data-field="variety">'+options(['금실','설향','킹스베리','비타킹','기타'],l.variety)+'</select></label><label>등급<select data-field="grade">'+options(['특','상','중','소','기타'],l.grade)+'</select></label><label>수량 (kg)<input data-field="kg" type="number" min=".001" step=".001" inputmode="decimal" value="'+escape(l.kg)+'" required></label><label>단가 기준<select data-field="basis" data-previous-basis="'+basis+'"><option value="2" '+(basis==='2'?'selected':'')+'>2kg당</option><option value="1" '+(basis==='1'?'selected':'')+'>1kg당</option></select></label><label>받은 단가 (원)<input data-field="unit" type="number" min="0" step="any" inputmode="decimal" value="'+escape(quote)+'" '+(l.unit==null?'placeholder="기존 단가 미확인"':'placeholder="예: 36000"')+' required></label><div class="unit-preview"><span>1kg당 환산</span><strong data-unit-preview>—</strong></div></div>';
+ el.innerHTML='<div class="line-header"><strong>품종·등급</strong><button type="button" data-remove-line>삭제</button></div><div class="grid2"><label>품종<select data-field="variety">'+options(['금실','설향','킹스베리','비타킹','기타'],l.variety)+'</select></label><label>등급<select data-field="grade">'+options(['특','상','중','소','기타'],l.grade)+'</select></label><label>수량 (kg)<input data-field="kg" type="number" min=".001" step=".001" inputmode="decimal" value="'+escape(l.kg)+'" required></label><label>단가 기준<select data-field="basis" data-previous-basis="'+basis+'"><option value="2" '+(basis==='2'?'selected':'')+'>2kg당</option><option value="1" '+(basis==='1'?'selected':'')+'>1kg당</option></select></label><label>받은 단가 (원)<input data-field="unit" type="number" min="0" step="any" inputmode="decimal" value="'+escape(quote)+'" '+(l.unit==null?'placeholder="기존 단가 미확인"':'placeholder="예: 36000" required')+'></label><div class="unit-preview"><span>1kg당 환산</span><strong data-unit-preview>—</strong></div></div>';
  $('record-lines').append(el);subtotal();
 }
 const normalizeQuote=C.unitPricePerKg||((quote,basis)=>{if(String(quote).trim()===''||!['1','2'].includes(String(basis)))return null;const n=Number(quote);return Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER?n/Number(basis):null;});
 function formLines(){return [...$('record-lines').querySelectorAll('.input-line')].map(e=>{let val=k=>e.querySelector('[data-field="'+k+'"]').value;return {variety:val('variety'),grade:val('grade'),kg:Number(val('kg')),unit:normalizeQuote(val('unit'),val('basis'))};});}
+function sameQuantityPrices(a,b){return Array.isArray(b)&&a.length===b.length&&a.every((l,i)=>l.kg===b[i].kg&&l.unit===(b[i].unit??null));}
 function subtotal(){
  const lines=formLines();[...$('record-lines').querySelectorAll('.input-line')].forEach((e,i)=>{e.querySelector('[data-unit-preview]').textContent=lines[i].unit==null?'—':fmt(lines[i].unit)+'원';});
- $('record-total').textContent=lines.some(l=>l.unit==null)?'단가 입력 후 계산':won(lines.reduce((s,l)=>s+l.kg*l.unit,0));
+ const old=state.editing?state.items.get(state.editing)?.value:null;const missing=lines.some(l=>l.unit==null);$('record-total').textContent=missing?(old&&sameQuantityPrices(lines,old.lines)?won(old.total)+' (기존 금액)':'단가 입력 후 계산'):won(lines.reduce((s,l)=>s+l.kg*l.unit,0));
 }
 function changeQuoteBasis(e){
  const select=e.target;if(select.dataset.field!=='basis')return;
@@ -176,7 +219,7 @@ function changeQuoteBasis(e){
 }
 function openRecord(key){
  if(!requireReady())return;const rec=key?state.items.get(key)?.value:null;if(key&&!rec)return;
- state.editing=key||null;$('record-title').textContent=key?'납품 기록 수정':'납품 기록';$('record-error').textContent='';
+ state.editing=key||null;state.editingRaw=key?state.items.get(key)?.raw:null;state.recordDraftId=key?null:crypto.randomUUID();state.recordConflict=false;if($('record-reload'))$('record-reload').hidden=true;controls();$('record-title').textContent=key?'납품 기록 수정':'납품 기록';$('record-error').textContent='';
  const p=period(),r=C.dateRange(state.selectedYear);$('record-date').min=r.start;$('record-date').max=r.end;$('record-date').value=rec?.date||(isoToday()>=r.start&&isoToday()<=r.end?isoToday():p.b);
  $('record-customer').value=rec?.customer??readPinnedCustomer();refreshCustomerPin();$('record-paid').checked=rec?.paid===true;$('record-memo').value=rec?.memo||'';$('record-lines').innerHTML='';
  (rec?.lines||[undefined]).forEach(l=>createInputLine(l));$('record-dialog').showModal();$('record-date').focus();
@@ -185,25 +228,45 @@ $('record-lines').addEventListener('input',e=>{if(e.target.dataset.field==='basi
 $('record-lines').addEventListener('click',e=>{const b=e.target.closest('[data-remove-line]');if(b&&$('record-lines').children.length>1){b.closest('.input-line').remove();subtotal();}});
 $('record-new').addEventListener('click',()=>openRecord());$('add-line').addEventListener('click',()=>{if($('record-lines').children.length<50)createInputLine();});
 $('record-form').addEventListener('submit',async e=>{
- e.preventDefault();if(!requireReady())return;const lines=formLines(),date=$('record-date').value,customer=$('record-customer').value.trim(),r=C.dateRange(state.selectedYear);
- if(!C.seasonContains(date)||date<r.start||date>r.end||!customer||lines.some(l=>!Number.isFinite(l.kg)||l.kg<=0||l.unit==null||!Number.isFinite(l.unit)||l.unit<0)){$('record-error').textContent='날짜, 납품처, 수량과 단가를 확인하세요.';return;}
- const old=state.editing?state.items.get(state.editing):null,id=old?.value.id||crypto.randomUUID(),key=state.editing||DEL+id,now=new Date().toISOString(),record={id,date,customer,lines,total:Math.round(lines.reduce((s,l)=>s+l.kg*l.unit,0)),paid:$('record-paid').checked,paidAt:$('record-paid').checked?(old?.value.paidAt||now):null,memo:$('record-memo').value.trim(),createdAt:old?.value.createdAt||now,updatedAt:now};
+ e.preventDefault();if(!requireReady()||state.recordConflict||confirmResolver)return;const lines=formLines(),date=$('record-date').value,customer=$('record-customer').value.trim(),r=C.dateRange(state.selectedYear);
+ const old=state.editing?state.items.get(state.editing):null;
+ if(state.editing&&(!old||old.raw!==state.editingRaw||old.value.deleted)){state.recordConflict=true;controls();$('record-error').textContent='서버 기록이 변경되었어요. 창을 닫고 최신 기록을 다시 수정해 주세요.';return;}
+ if(!C.seasonContains(date)||date<r.start||date>r.end||!customer||lines.some(l=>!Number.isFinite(l.kg)||l.kg<=0||(l.unit!=null&&(!Number.isFinite(l.unit)||l.unit<0)))){$('record-error').textContent='날짜, 납품처, 수량과 단가를 확인하세요.';return;}
+ const missing=lines.some(l=>l.unit==null);
+ if(missing&&(!old||!sameQuantityPrices(lines,old.value.lines))){$('record-error').textContent='단가를 모두 입력해 주세요. 기존 단가 미확인 기록의 수량이나 단가를 바꿀 때는 정확한 전체 금액이 필요해요.';return;}
+ const paid=$('record-paid').checked?true:old?.value.paid===null?null:false;
+ const id=old?.value.id||state.recordDraftId||crypto.randomUUID(),key=state.editing||DEL+id,now=new Date().toISOString(),record={id,date,customer,lines,total:missing?old.value.total:Math.round(lines.reduce((s,l)=>s+l.kg*l.unit,0)),paid,paidAt:paid===true?(old?.value.paidAt||now):null,memo:$('record-memo').value.trim(),createdAt:old?.value.createdAt||now,updatedAt:now};
  if(!C.checkRecord(record)){$('record-error').textContent='입력한 내용을 확인하세요.';return;}
- if(old&&!confirm('이 납품 기록을 수정하시겠습니까?\n기존 기록 '+old.value.date+' · '+old.value.customer+' · '+won(old.value.total)+'\n수정 후 '+record.date+' · '+record.customer+' · '+won(record.total)+'\n원본은 자동 백업됩니다.'))return;
- const ok=await writes(()=>writeItem(key,record,old?.raw,'수정'),'납품 기록을 저장했어요.');if(ok){$('record-dialog').close();state.editing=null;}
+ if(old&&!await askConfirm('이 납품 기록을 수정하시겠습니까?\n기존 기록 '+old.value.date+' · '+old.value.customer+' · '+won(old.value.total)+'\n수정 후 '+record.date+' · '+record.customer+' · '+won(record.total)+'\n원본은 자동 백업됩니다.','납품 기록 수정','수정 저장'))return;
+ const ok=await writes(()=>writeItem(key,record,old?.raw,'수정'),'납품 기록을 저장했어요.');if(ok){$('record-dialog').close();state.editing=null;state.editingRaw=null;state.recordDraftId=null;state.recordConflict=false;}
 });
+async function reloadRecordServer(){
+ await loadCloud();
+ if(!state.ready)return;
+ if(state.editing&&state.items.get(state.editing)?.raw!==state.editingRaw){
+  state.recordConflict=true;controls();$('record-error').textContent='최신 서버 기록을 확인했어요. 이미 수정되었을 수 있으니 창을 닫고 해당 기록을 다시 열어 주세요.';return;
+ }
+ if(!state.editing&&state.recordDraftId&&state.items.has(DEL+state.recordDraftId)){
+  $('record-dialog').close();state.recordDraftId=null;toast('이 기록은 이미 서버에 저장되어 있어요.');return;
+ }
+ $('record-error').textContent='서버 확인 완료. 수정 내용을 다시 저장할 수 있어요.';
+ if($('record-reload'))$('record-reload').hidden=true;controls();
+}
+$('record-reload')?.addEventListener('click',reloadRecordServer);
+$('record-dialog').addEventListener('cancel',e=>{if(state.busy)e.preventDefault();});
+$('write-recovery-reload')?.addEventListener('click',loadCloud);
 $('delivery-list').addEventListener('change',async e=>{
  const k=e.target.dataset.check;if(!k)return;const old=state.items.get(k);if(!old)return;
  if(!requireReady()){e.target.checked=old.value.paid===true;return;}
- const checked=e.target.checked;
- if(!confirm(old.value.date+' '+old.value.customer+' '+won(old.value.total)+'\n입금 상태를 '+(checked?'입금완료':'미입금')+'로 변경하시겠습니까?\n원본은 자동 백업됩니다.')){e.target.checked=old.value.paid===true;return;}
+ const checked=e.target.checked;e.target.checked=old.value.paid===true;
+ if(!await askConfirm(old.value.date+' '+old.value.customer+' '+won(old.value.total)+'\n입금 상태를 '+(checked?'입금완료':'미입금')+'로 변경하시겠습니까?\n원본은 자동 백업됩니다.','입금 상태 변경','변경하기')){e.target.checked=old.value.paid===true;return;}
  const rec={...old.value,paid:checked,paidAt:checked?new Date().toISOString():null,updatedAt:new Date().toISOString()};
  const ok=await writes(()=>writeItem(k,rec,old.raw,'입금 상태 변경'),'입금 상태를 저장했어요.');if(!ok)render();
 });
 $('delivery-list').addEventListener('click',async e=>{
  const b=e.target.closest('[data-action]');if(!b||!requireReady())return;const key=b.dataset.key,old=state.items.get(key);if(!old)return;
  if(b.dataset.action==='edit')return openRecord(key);
- if(b.dataset.action==='remove'&&confirm(old.value.date+' '+old.value.customer+' 납품 기록을 삭제하시겠습니까?\n원본은 자동 백업되며 백업 이력에서 복구할 수 있어요.'))await writes(()=>writeItem(key,{...old.value,deleted:true,updatedAt:new Date().toISOString()},old.raw,'납품 삭제'),'납품 기록을 삭제했어요.');
+ if(b.dataset.action==='remove'&&await askConfirm(old.value.date+' '+old.value.customer+' 납품 기록을 삭제하시겠습니까?\n원본은 자동 백업되며 백업 이력에서 복구할 수 있어요.','납품 기록 삭제','삭제하기'))await writes(()=>writeItem(key,{...old.value,deleted:true,updatedAt:new Date().toISOString()},old.raw,'납품 삭제'),'납품 기록을 삭제했어요.');
 });
 function dateMap(aucs){const map=new Map();for(const r of aucs){let item=map.get(r.date)||{};item[r.corp]=r;map.set(r.date,item);}return map;}
 function marketData(a,b,mode){const map=dateMap(currentAuctions(a,b));return C.days(a,b).map(date=>{const r=map.get(date)||{};return {date,seoul:C.avg(r.seoul?.[mode]),central:C.avg(r.central?.[mode]),market:C.avg(C.combined([r.seoul?.[mode],r.central?.[mode]])),complete:!!(r.seoul?.[mode]?.kg&&r.central?.[mode]?.kg)};});}
@@ -213,7 +276,7 @@ function renderMarket(a,b){
  priceChart('market-chart',data,[{key:'seoul',label:'서울청과',color:'#C23B3B'},{key:'central',label:'중앙청과',color:'#B48628'},{key:'market',label:'통합 평균',color:'#4C7A5D'}],'market');
  $('auction-list').innerHTML=currentAuctions(a,b).sort((a,b)=>b.date.localeCompare(a.date)||a.corp.localeCompare(b.corp)).map(r=>{const g=r[mode];return '<div class="panel"><div class="row"><strong>'+escape(r.date)+' '+corporation(r.corp)+'</strong><button data-auc-delete="'+escape(r.key)+'" type="button">삭제</button></div><div class="muted">'+escape(r.fileName||'엑셀')+'</div><div class="detail-row"><span>거래중량 · 등록행</span><span>'+fmt(g.kg)+'kg · '+fmt(g.rowCount)+'행</span></div><div class="detail-row"><span>가중평균</span><strong>'+avg(C.avg(g))+'원/kg</strong></div><details><summary>가격 통계 (거래행 기준)</summary><div class="detail-row"><span>최빈수 / 중위수</span><span>'+avg(g.mode)+' / '+avg(g.median)+'</span></div><div class="detail-row"><span>기하평균</span><span>'+avg(g.geometric)+'</span></div><div class="detail-row"><span>최저 / 최고</span><span>'+avg(g.min)+' / '+avg(g.max)+'</span></div><p class="muted">IQR 이상치 표시: '+fmt(g.outliers||0)+'행 (평균 계산에서 제외하지 않음)</p></details></div>';}).join('')||'<p class="empty">등록 내역 없음</p>';
 }
-$('auction-list').addEventListener('click',async e=>{const b=e.target.closest('[data-auc-delete]');if(!b||!requireReady())return;const key=b.dataset.aucDelete,old=state.items.get(key);if(old&&confirm(old.value.date+' '+corporation(old.value.corp)+' 경매 자료를 삭제하시겠습니까?\n원본은 자동 백업되어 복구할 수 있어요.'))await writes(()=>writeItem(key,{...old.value,deleted:true,updatedAt:new Date().toISOString()},old.raw,'경매 삭제'),'경매 자료를 삭제했어요.');});
+$('auction-list').addEventListener('click',async e=>{const b=e.target.closest('[data-auc-delete]');if(!b||!requireReady())return;const key=b.dataset.aucDelete,old=state.items.get(key);if(old&&await askConfirm(old.value.date+' '+corporation(old.value.corp)+' 경매 자료를 삭제하시겠습니까?\n원본은 자동 백업되어 복구할 수 있어요.'))await writes(()=>writeItem(key,{...old.value,deleted:true,updatedAt:new Date().toISOString()},old.raw,'경매 삭제'),'경매 자료를 삭제했어요.');});
 $('auction-import').addEventListener('click',()=>{if(!requireReady())return;state.fileDraft=[];state.auctionDraft=[];$('auction-files').value='';$('file-items').innerHTML='';$('auction-preview').innerHTML='';controls();$('import-dialog').showModal();});
 $('auction-files').addEventListener('change',()=>{
  state.auctionDraft=[];state.fileDraft=[...$('auction-files').files].slice(0,30);$('auction-preview').innerHTML='';const p=period(),defaultDate=C.seasonContains(isoToday())&&within({date:isoToday()},p.a,p.b)?isoToday():p.b;
@@ -247,7 +310,7 @@ $('auction-analyze').addEventListener('click',async()=>{
 $('auction-save').addEventListener('click',async()=>{
  if(!requireReady())return;const list=state.auctionDraft.filter(x=>x.action!=='same');if(!list.length)return;
  const n=list.filter(x=>x.action==='replace'||x.action==='restore').length;
- if(!confirm(list.length+'개 날짜·법인 자료를 등록할까요?'+(n?' 기존 또는 삭제된 자료 '+n+'개를 새 검토 내용으로 교체하며 원본을 자동 백업합니다.':'')))return;
+ if(!await askConfirm(list.length+'개 날짜·법인 자료를 등록할까요?'+(n?' 기존 또는 삭제된 자료 '+n+'개를 새 검토 내용으로 교체하며 원본을 자동 백업합니다.':'')))return;
  const ok=await writes(async()=>{for(const x of list)await writeItem(x.key,x.record,x.expected,'경매 자료 교체');},'경매 자료를 서버에 저장했어요.');
  if(ok){state.auctionDraft=[];$('import-dialog').close();controls();}
 });
@@ -329,7 +392,7 @@ function renderBackupHistory(){
 $('backup-history-more').addEventListener('click',()=>{state.backupLimit+=30;renderBackupHistory();controls();});
 $('backup-now-server').addEventListener('click',async()=>{
  if(!requireReady())return;const pending=primaryItems().filter(([key,item])=>!hasBackup(key,item.value));if(!pending.length){toast('모든 현재 기록의 서버 백업이 이미 있어요.');return;}
- if(!confirm('현재 장부의 미백업 기록 '+pending.length+'건을 별도 서버 백업으로 보관하시겠습니까? 기존 기록은 변경되지 않습니다.'))return;
+ if(!await askConfirm('현재 장부의 미백업 기록 '+pending.length+'건을 별도 서버 백업으로 보관하시겠습니까? 기존 기록은 변경되지 않습니다.'))return;
  await writes(async()=>{for(let i=0;i<pending.length;i+=50){await insertItems(pending.slice(i,i+50).map(([key,item])=>backupRecord(key,item.value,'전체 백업')));}},'현재 장부의 원본 서버 백업을 완료했어요.');
 });
 $('backup-history-list').addEventListener('click',async e=>{
@@ -338,7 +401,7 @@ $('backup-history-list').addEventListener('click',async e=>{
  const current=state.items.get(b.targetKey);
  if(current&&!current.value.deleted&&JSON.stringify(current.value)===JSON.stringify(b.record)){toast('이미 같은 기록입니다.');return;}
  const currentText=current?describeRecord(b.targetKey,current.value)+(current.value.deleted?' (삭제 상태)':''):'현재 기록 없음';
- if(!confirm('이 보관본으로 복구하시겠습니까?\n현재: '+currentText+'\n복구: '+describeRecord(b.targetKey,b.record)+'\n현재 기록이 있으면 자동 백업한 뒤 이 기록만 복구합니다.'))return;
+ if(!await askConfirm('이 보관본으로 복구하시겠습니까?\n현재: '+currentText+'\n복구: '+describeRecord(b.targetKey,b.record)+'\n현재 기록이 있으면 자동 백업한 뒤 이 기록만 복구합니다.'))return;
  await writes(()=>writeItem(b.targetKey,{...b.record,deleted:false,updatedAt:new Date().toISOString()},current?.raw,'백업 복구'),'선택한 기록을 복구했어요.');
 });
 $('backup-export').addEventListener('click',()=>{
@@ -348,13 +411,13 @@ $('backup-export').addEventListener('click',()=>{
 });
 $('backup-restore').addEventListener('click',()=>{if(!requireReady())return;$('restore-file').value='';$('restore-info').textContent='';state.restoreDraft=[];controls();$('restore-dialog').showModal();});
 $('restore-file').addEventListener('change',async()=>{state.restoreDraft=[];try{const f=$('restore-file').files[0];if(!f||f.size>20*1024*1024)throw Error('20MB 이하 백업 JSON을 선택해 주세요.');const data=JSON.parse(await f.text());if(data.format!=='todayberryfarm-delivery-backup-v1'||!Array.isArray(data.records)||data.records.length>50000)throw Error('납품·경매 장부 백업이 아닙니다.');const unique=new Map();for(const r of data.records){if(!validate(r.key,r.value)||unique.has(r.key))throw Error('백업 기록을 확인할 수 없습니다.');unique.set(r.key,r.value);}state.restoreDraft=[...unique].filter(([key])=>!state.items.has(key));$('restore-info').textContent='새 자료 '+state.restoreDraft.length+'건 · 기존 자료 '+(unique.size-state.restoreDraft.length)+'건은 유지';}catch(e){$('restore-info').textContent=e.message;}controls();});
-$('restore-save').addEventListener('click',async()=>{if(!requireReady()||!state.restoreDraft.length||!confirm('기존 장부를 유지하고 새 자료만 추가할까요?'))return;const ok=await writes(async()=>{for(const [key,value] of state.restoreDraft)await writeItem(key,value);},'백업에서 새 자료를 추가했어요.');if(ok){state.restoreDraft=[];$('restore-dialog').close();controls();}});
+$('restore-save').addEventListener('click',async()=>{if(!requireReady()||!state.restoreDraft.length||!await askConfirm('기존 장부를 유지하고 새 자료만 추가할까요?'))return;const ok=await writes(async()=>{for(const [key,value] of state.restoreDraft)await writeItem(key,value);},'백업에서 새 자료를 추가했어요.');if(ok){state.restoreDraft=[];$('restore-dialog').close();controls();}});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+state.tab);render();controls();}));
 $('season-select').addEventListener('change',()=>{state.selectedYear=Number($('season-select').value);setSeason('elapsed');});
 document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>setSeason(b.dataset.preset)));
 ['range-start','range-end'].forEach(id=>$(id).addEventListener('change',()=>{state.preset='custom';updatePresets();render();}));
 ['paid-filter','customer-filter','grade-filter','compare-customer','season-metric'].forEach(id=>$(id).addEventListener('change',render));
-$('reload').addEventListener('click',loadCloud);$('logout').addEventListener('click',()=>{if(confirm('로그아웃할까요?'))signOutOfApp();});
+$('reload').addEventListener('click',loadCloud);$('logout').addEventListener('click',async()=>{if(await askConfirm('로그아웃할까요?'))signOutOfApp();});
 function startApp(){$('account-status').textContent=sbSession?.email?'로그인 계정: '+sbSession.email:'로그인 필요';loadCloud();}
 refreshSeasonOptions();setSeason('elapsed');renderBackupHistory();controls();notifyDeliveryAppReady();
