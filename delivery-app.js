@@ -126,29 +126,67 @@ function renderDeliveries(a,b){
  let customer=$('customer-filter').value;const records=currentRecords(a,b).filter(r=>customer==='all'||r.customer===customer),t=C.deliveryTotals(records),has=records.length>0;
  $('delivery-totals').innerHTML=metric('기간 납품량',has?fmt(t.kg)+' kg':'—')+metric('기간 납품금액',has?won(t.amount):'—')+metric('입금 확인액',has?won(t.received):'—','positive')+metric('미수금',has?won(t.due):'—','negative')+(t.unknown?'<div class="panel" style="grid-column:1/-1">입금 상태 미확인: <strong>'+won(t.unknown)+'</strong> · 실제 확인 후 체크해 주세요.</div>':'');
  const f=$('paid-filter').value,list=records.filter(r=>f==='all'||(f==='paid'?r.paid===true:f==='unpaid'?r.paid===false:r.paid===null)).sort((x,y)=>y.date.localeCompare(x.date)||String(y.updatedAt||'').localeCompare(String(x.updatedAt||'')));
- $('delivery-list').innerHTML=list.length?list.map(r=>{const kg=r.lines.reduce((s,l)=>s+l.kg,0),badge=r.paid===true?'입금완료':r.paid===false?'미입금':'미확인';const cls=r.paid===true?'paid':r.paid===false?'unpaid':'unknown';return '<article class="panel entry"><div class="row"><div><strong>'+escape(r.date)+'</strong><div class="muted">'+escape(r.customer)+'</div></div><div class="money">'+won(r.total)+'<div class="muted">'+fmt(kg)+' kg</div></div></div><details><summary>품종·등급별 내역</summary>'+r.lines.map(l=>'<div class="detail-row"><span>'+escape(l.variety)+' '+escape(l.grade)+'</span><span>'+fmt(l.kg)+'kg · '+(l.unit==null?'단가 미확인':won(l.unit)+'/kg')+'</span></div>').join('')+(r.memo?'<p class="muted">'+escape(r.memo)+'</p>':'')+'</details><label class="check-label"><input data-check="'+escape(r.key)+'" type="checkbox" '+(r.paid===true?'checked':'')+' '+(!state.ready||state.busy?'disabled':'')+'> 입금 확인 <span class="badge '+cls+'">'+badge+'</span></label><div class="row"><button data-action="edit" data-key="'+escape(r.key)+'" type="button">수정</button><button data-action="remove" data-key="'+escape(r.key)+'" type="button">삭제</button></div></article>';}).join(''):'<div class="panel empty">'+(state.ready?'해당 기간 납품 기록이 없어요.':'서버 자료를 먼저 확인해 주세요.')+'</div>';
+ $('delivery-list').innerHTML=list.length?list.map(r=>{const kg=r.lines.reduce((s,l)=>s+l.kg,0),badge=r.paid===true?'입금완료':r.paid===false?'미입금':'미확인';const cls=r.paid===true?'paid':r.paid===false?'unpaid':'unknown';return '<article class="panel entry"><div class="row"><div><strong>'+escape(r.date)+'</strong><div class="muted">'+escape(r.customer)+'</div></div><div class="money">'+won(r.total)+'<div class="muted">'+fmt(kg)+' kg</div></div></div><details><summary>품종·등급별 내역</summary>'+r.lines.map(l=>'<div class="detail-row"><span>'+escape(l.variety)+' '+escape(l.grade)+'</span><span>'+fmt(l.kg)+'kg · '+(l.unit==null?'단가 미확인':fmt(l.unit)+'원/kg')+'</span></div>').join('')+(r.memo?'<p class="muted">'+escape(r.memo)+'</p>':'')+'</details><label class="check-label"><input data-check="'+escape(r.key)+'" type="checkbox" '+(r.paid===true?'checked':'')+' '+(!state.ready||state.busy?'disabled':'')+'> 입금 확인 <span class="badge '+cls+'">'+badge+'</span></label><div class="row"><button data-action="edit" data-key="'+escape(r.key)+'" type="button">수정</button><button data-action="remove" data-key="'+escape(r.key)+'" type="button">삭제</button></div></article>';}).join(''):'<div class="panel empty">'+(state.ready?'해당 기간 납품 기록이 없어요.':'서버 자료를 먼저 확인해 주세요.')+'</div>';
 }
+// The default delivery customer is a per-account, per-browser preference, not a ledger record.
+function pinKey(){return 'farm-delivery-pinned-customer-v1:'+String(sbSession?.email||'').toLowerCase();}
+function readPinnedCustomer(){
+ if(!sbSession?.email)return '';
+ try{const value=localStorage.getItem(pinKey());return typeof value==='string'&&value.length<=100?value.trim():'';}catch{return '';}
+}
+function writePinnedCustomer(value){
+ if(!sbSession?.email)return false;
+ try{if(value)localStorage.setItem(pinKey(),value);else localStorage.removeItem(pinKey());return true;}catch{return false;}
+}
+function refreshCustomerPin(){
+ if(!$('record-pin-customer')||!$('record-pin-status'))return;
+ const pinned=readPinnedCustomer(),current=$('record-customer').value.trim();
+ $('record-pin-customer').checked=!!pinned&&current===pinned;
+ $('record-pin-status').textContent=pinned?'고정 납품처: '+pinned+' · 다른 납품처도 직접 입력할 수 있어요.':'고정하면 새 기록에 자동 입력됩니다.';
+}
+$('record-customer').addEventListener('input',refreshCustomerPin);
+$('record-pin-customer')?.addEventListener('change',()=>{
+ const current=$('record-customer').value.trim(),checked=$('record-pin-customer').checked;
+ if(checked&&(!current||current.length>100)){refreshCustomerPin();$('record-pin-status').textContent='먼저 납품처를 선택하거나 입력해 주세요.';return;}
+ const ok=writePinnedCustomer(checked?current:'');
+ refreshCustomerPin();
+ if(!ok)$('record-pin-status').textContent='이 브라우저에 납품처 고정을 저장하지 못했어요.';
+});
 function createInputLine(l={variety:'금실',grade:'특',kg:'',unit:''}){
  const el=document.createElement('div');el.className='input-line';
  const options=(arr,value)=>[...new Set([...arr,value].filter(Boolean))].map(v=>'<option '+(v===value?'selected ':'')+'value="'+escape(v)+'">'+escape(v)+'</option>').join('');
- el.innerHTML='<div class="line-header"><strong>품종·등급</strong><button type="button" data-remove-line>삭제</button></div><div class="grid2"><label>품종<select data-field="variety">'+options(['금실','설향','킹스베리','비타킹','기타'],l.variety)+'</select></label><label>등급<select data-field="grade">'+options(['특','상','중','소','기타'],l.grade)+'</select></label><label>수량 (kg)<input data-field="kg" type="number" min=".001" step=".001" value="'+escape(l.kg)+'" required></label><label>kg당 단가 (원)<input data-field="unit" type="number" min="0" step="1" value="'+escape(l.unit??'')+'" '+(l.unit==null?'placeholder="기존 단가 미확인"':'')+' required></label></div>';
+ // Editing a record with a stored 1kg rate reconstructs the package quote, without changing the saved rate.
+ const basis=l.unit!=null&&l.unit!==''&&Number(l.unit)*2>Number.MAX_SAFE_INTEGER?'1':'2';
+ const quote=l.unit==null||l.unit===''?'':Number(l.unit)*Number(basis);
+ el.innerHTML='<div class="line-header"><strong>품종·등급</strong><button type="button" data-remove-line>삭제</button></div><div class="grid2"><label>품종<select data-field="variety">'+options(['금실','설향','킹스베리','비타킹','기타'],l.variety)+'</select></label><label>등급<select data-field="grade">'+options(['특','상','중','소','기타'],l.grade)+'</select></label><label>수량 (kg)<input data-field="kg" type="number" min=".001" step=".001" inputmode="decimal" value="'+escape(l.kg)+'" required></label><label>단가 기준<select data-field="basis" data-previous-basis="'+basis+'"><option value="2" '+(basis==='2'?'selected':'')+'>2kg당</option><option value="1" '+(basis==='1'?'selected':'')+'>1kg당</option></select></label><label>받은 단가 (원)<input data-field="unit" type="number" min="0" step="any" inputmode="decimal" value="'+escape(quote)+'" '+(l.unit==null?'placeholder="기존 단가 미확인"':'placeholder="예: 36000"')+' required></label><div class="unit-preview"><span>1kg당 환산</span><strong data-unit-preview>—</strong></div></div>';
  $('record-lines').append(el);subtotal();
 }
-function formLines(){return [...$('record-lines').querySelectorAll('.input-line')].map(e=>{let val=k=>e.querySelector('[data-field="'+k+'"]').value;return {variety:val('variety'),grade:val('grade'),kg:Number(val('kg')),unit:val('unit')===''?null:Number(val('unit'))};});}
-function subtotal(){const lines=formLines();$('record-total').textContent=lines.some(l=>l.unit==null)?'단가 입력 후 계산':won(lines.reduce((s,l)=>s+l.kg*l.unit,0));}
+const normalizeQuote=C.unitPricePerKg||((quote,basis)=>{if(String(quote).trim()===''||!['1','2'].includes(String(basis)))return null;const n=Number(quote);return Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER?n/Number(basis):null;});
+function formLines(){return [...$('record-lines').querySelectorAll('.input-line')].map(e=>{let val=k=>e.querySelector('[data-field="'+k+'"]').value;return {variety:val('variety'),grade:val('grade'),kg:Number(val('kg')),unit:normalizeQuote(val('unit'),val('basis'))};});}
+function subtotal(){
+ const lines=formLines();[...$('record-lines').querySelectorAll('.input-line')].forEach((e,i)=>{e.querySelector('[data-unit-preview]').textContent=lines[i].unit==null?'—':fmt(lines[i].unit)+'원';});
+ $('record-total').textContent=lines.some(l=>l.unit==null)?'단가 입력 후 계산':won(lines.reduce((s,l)=>s+l.kg*l.unit,0));
+}
+function changeQuoteBasis(e){
+ const select=e.target;if(select.dataset.field!=='basis')return;
+ const input=select.closest('.input-line').querySelector('[data-field="unit"]'),old=select.dataset.previousBasis||'2',newBasis=select.value;
+ const unit=normalizeQuote(input.value,old);
+ if(unit!==null){const quote=unit*Number(newBasis);if(quote<=Number.MAX_SAFE_INTEGER)input.value=String(quote);else{select.value=old;toast('환산 단가가 너무 커요.');return;}}
+ select.dataset.previousBasis=newBasis;
+}
 function openRecord(key){
  if(!requireReady())return;const rec=key?state.items.get(key)?.value:null;if(key&&!rec)return;
  state.editing=key||null;$('record-title').textContent=key?'납품 기록 수정':'납품 기록';$('record-error').textContent='';
  const p=period(),r=C.dateRange(state.selectedYear);$('record-date').min=r.start;$('record-date').max=r.end;$('record-date').value=rec?.date||(isoToday()>=r.start&&isoToday()<=r.end?isoToday():p.b);
- $('record-customer').value=rec?.customer||'';$('record-paid').checked=rec?.paid===true;$('record-memo').value=rec?.memo||'';$('record-lines').innerHTML='';
+ $('record-customer').value=rec?.customer??readPinnedCustomer();refreshCustomerPin();$('record-paid').checked=rec?.paid===true;$('record-memo').value=rec?.memo||'';$('record-lines').innerHTML='';
  (rec?.lines||[undefined]).forEach(l=>createInputLine(l));$('record-dialog').showModal();$('record-date').focus();
 }
-$('record-lines').addEventListener('input',subtotal);$('record-lines').addEventListener('change',subtotal);
+$('record-lines').addEventListener('input',e=>{if(e.target.dataset.field==='basis')return;subtotal();});$('record-lines').addEventListener('change',e=>{changeQuoteBasis(e);subtotal();});
 $('record-lines').addEventListener('click',e=>{const b=e.target.closest('[data-remove-line]');if(b&&$('record-lines').children.length>1){b.closest('.input-line').remove();subtotal();}});
 $('record-new').addEventListener('click',()=>openRecord());$('add-line').addEventListener('click',()=>{if($('record-lines').children.length<50)createInputLine();});
 $('record-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!requireReady())return;const lines=formLines(),date=$('record-date').value,customer=$('record-customer').value.trim(),r=C.dateRange(state.selectedYear);
- if(!C.seasonContains(date)||date<r.start||date>r.end||!customer||lines.some(l=>!Number.isFinite(l.kg)||l.kg<=0||l.unit==null||l.unit<0||!Number.isSafeInteger(l.unit))){$('record-error').textContent='날짜, 거래처, 수량과 단가를 확인하세요.';return;}
+ if(!C.seasonContains(date)||date<r.start||date>r.end||!customer||lines.some(l=>!Number.isFinite(l.kg)||l.kg<=0||l.unit==null||!Number.isFinite(l.unit)||l.unit<0)){$('record-error').textContent='날짜, 납품처, 수량과 단가를 확인하세요.';return;}
  const old=state.editing?state.items.get(state.editing):null,id=old?.value.id||crypto.randomUUID(),key=state.editing||DEL+id,now=new Date().toISOString(),record={id,date,customer,lines,total:Math.round(lines.reduce((s,l)=>s+l.kg*l.unit,0)),paid:$('record-paid').checked,paidAt:$('record-paid').checked?(old?.value.paidAt||now):null,memo:$('record-memo').value.trim(),createdAt:old?.value.createdAt||now,updatedAt:now};
  if(!C.checkRecord(record)){$('record-error').textContent='입력한 내용을 확인하세요.';return;}
  if(old&&!confirm('이 납품 기록을 수정하시겠습니까?\n기존 기록 '+old.value.date+' · '+old.value.customer+' · '+won(old.value.total)+'\n수정 후 '+record.date+' · '+record.customer+' · '+won(record.total)+'\n원본은 자동 백업됩니다.'))return;
