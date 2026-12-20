@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오늘땄데이딸기농장 · 납품장부</title>
+<meta name="theme-color" content="#24382E">
+<link rel="stylesheet" href="delivery.css">
+</head>
+<body>
+<div id="pw-gate" class="gate">
+  <div class="panel auth-card"><h1>납품장부</h1><p>기존 농장장부와 같은 구글 계정으로 로그인하세요.</p><div id="g_id_signin_wrap"></div><p id="pw-error" role="alert"></p><a href="index.html">농장지출장부로 돌아가기</a></div>
+</div>
+<div class="version">납품장부 v1.0 · 2026-12-20</div>
+<div class="wrap">
+<header><div class="brand">오늘땄데이딸기농장</div><h1>납품장부</h1><div class="navlinks"><a href="index.html">농장지출장부</a> · <a href="../farm-harvest/">수확량장부</a> · <a href="../farm-journal/">농장일지</a></div></header>
+<div class="panel status-row"><span id="sync-status" role="status">로그인 후 장부를 불러옵니다.</span><button type="button" id="reload" class="outline">다시 불러오기</button></div>
+<nav class="tabs" aria-label="장부 메뉴">
+ <button data-tab="deliveries" aria-pressed="true" type="button">납품장부</button>
+ <button data-tab="market" aria-pressed="false" type="button">경매 시세</button>
+ <button data-tab="compare" aria-pressed="false" type="button">납품·경매 비교</button>
+ <button data-tab="season" aria-pressed="false" type="button">작기 비교</button>
+</nav>
+<section class="panel filters">
+<div class="row"><label for="season-select">조회 작기</label><select id="season-select" aria-label="조회 작기"></select></div>
+<div class="muted" id="season-limits"></div>
+<div class="row equal"><button data-preset="elapsed" type="button">같은 경과기간</button><button data-preset="full" type="button">작기 전체</button></div>
+<div class="grid2"><label>시작일<input id="range-start" type="date"></label><label>종료일<input id="range-end" type="date"></label></div>
+<p id="range-error" class="error" role="alert" hidden>작기 범위에서 시작일과 종료일을 확인하세요.</p>
+</section>
+<section id="tab-deliveries" class="tab-panel">
+<div class="row"><h2>납품 내역</h2><button data-write id="record-new" type="button" class="primary" disabled>+ 기록</button></div>
+<div class="grid2" id="delivery-totals"></div>
+<div class="row"><label for="paid-filter">입금 상태</label><select id="paid-filter"><option value="all">전체</option><option value="unpaid">미입금</option><option value="paid">입금완료</option><option value="unknown">입금 미확인</option></select></div>
+<div class="row"><label for="customer-filter">거래처</label><select id="customer-filter"><option value="all">전체 거래처</option></select></div>
+<div id="delivery-list" class="stack"></div>
+<details class="panel" id="historical-box"><summary>이전 대화 납품기록 가져오기</summary><p>2026년 12/16, 17, 18, 20일 기록 4건(253kg, 4,328,000원)을 검토 후 등록할 수 있어요. 확인 못 한 품종별 단가와 입금 상태는 미확인으로 남습니다.</p><button data-write type="button" id="historical-import" class="outline" disabled>4건 가져오기 검토</button></details>
+</section>
+<section id="tab-market" class="tab-panel" hidden>
+<div class="row"><h2>금실 경매 시세</h2><button data-write id="auction-import" type="button" class="primary" disabled>엑셀 가져오기</button></div>
+<div class="panel">
+<div class="row"><h3>법인별 평균가</h3><select id="grade-filter"><option value="special">특등급</option><option value="all">전체 등급</option></select></div>
+<p class="muted">단위: 원/kg · 거래금액 ÷ 거래중량</p>
+<div id="market-chart"></div>
+<div class="table-scroll"><table><thead><tr><th>경매일</th><th>서울청과</th><th>중앙청과</th><th>통합</th></tr></thead><tbody id="market-body"></tbody></table></div>
+<p class="muted">두 법인 중 하나만 등록된 날은 통합 시세에 반영하되 비교 차액은 제외합니다.</p>
+</div>
+<details class="panel" open><summary>등록한 경매 자료</summary><div id="auction-list" class="stack"></div></details>
+</section>
+<section id="tab-compare" class="tab-panel" hidden>
+<div class="row"><h2>금실 특 · 납품단가 비교</h2><select id="compare-customer"><option value="all">전체 거래처</option></select></div>
+<div class="grid2" id="compare-totals"></div>
+<div class="panel"><h3>실제 납품가 vs 경매 통합평균</h3><div id="compare-chart"></div><div class="table-scroll"><table><thead><tr><th>날짜</th><th>납품가</th><th>경매가</th><th>차액/kg</th></tr></thead><tbody id="compare-body"></tbody></table></div><p class="muted">납품하지 않은 날, 단가 미확인일, 경매자료 미확인일은 공란으로 표시합니다. 단가 차액은 양 법인 경매가가 모두 등록된 날짜만 계산합니다.</p></div>
+<div class="panel"><h3>날짜별 실제 납품 차액</h3><div id="diff-detail"></div><p class="muted">동일 날짜 품종·등급의 차액 × 납품량 (수수료 차감 전)</p></div>
+</section>
+<section id="tab-season" class="tab-panel" hidden>
+<h2>작기별 실적 비교</h2><div class="panel table-scroll"><table><thead><tr><th>항목</th><th id="season-current"></th><th id="season-previous"></th></tr></thead><tbody id="season-body"></tbody></table><p class="muted">자료 없는 작기는 0으로 표시하지 않습니다.</p></div>
+<div class="panel"><div class="row"><h3>월별 납품 실적</h3><select id="season-metric"><option value="kg">납품량 (kg)</option><option value="amount">납품금액 (만원)</option></select></div><div id="season-chart"></div></div>
+</section>
+<details class="panel"><summary>백업 · 로그인</summary><p class="muted" id="account-status"></p><div class="row equal"><button type="button" id="backup-export">백업 파일 저장</button><button data-write type="button" id="backup-restore" disabled>백업에서 추가</button></div><p class="muted">백업 복원은 기존 자료를 덮어쓰지 않고 없는 기록만 추가합니다.</p><button id="logout" type="button" class="outline">로그아웃</button></details>
+</div>
+
+<dialog id="record-dialog"><form id="record-form">
+<div class="row"><h2 id="record-title">납품 기록</h2><button type="button" data-close="record-dialog">닫기</button></div>
+<div class="grid2"><label>납품일<input id="record-date" type="date" required></label><label>거래처<input id="record-customer" required maxlength="100" list="customers"></label></div><datalist id="customers"></datalist>
+<div id="record-lines" class="stack"></div>
+<button type="button" class="outline" id="add-line">+ 품종·등급 추가</button>
+<div class="panel row"><span>납품금액 합계</span><strong id="record-total">0원</strong></div>
+<label class="check-label"><input type="checkbox" id="record-paid"> 입금 완료</label>
+<label>메모 (선택)<textarea id="record-memo" maxlength="500" rows="2"></textarea></label>
+<p id="record-error" role="alert" class="error"></p>
+<button type="submit" class="primary" data-write>장부에 저장</button>
+</form></dialog>
+
+<dialog id="import-dialog"><div class="row"><h2>경매 엑셀 등록</h2><button type="button" data-close="import-dialog">닫기</button></div>
+<p>가락시장 경매 .xlsx 파일을 여러 개 선택하고 각 파일의 경매일을 지정하세요. 날짜 없는 파일은 자동 추정하지 않습니다.</p>
+<label>엑셀 파일<input type="file" id="auction-files" multiple accept=".xlsx"></label>
+<div id="file-items" class="stack"></div><button type="button" id="auction-analyze" class="outline">파일 분석 및 미리보기</button>
+<div id="auction-preview" class="stack" aria-live="polite"></div>
+<button data-write type="button" id="auction-save" class="primary" disabled>확인 후 등록</button>
+</dialog>
+<dialog id="restore-dialog"><div class="row"><h2>백업에서 추가</h2><button type="button" data-close="restore-dialog">닫기</button></div><label>납품·경매 백업 JSON<input type="file" id="restore-file" accept=".json"></label><p id="restore-info"></p><button type="button" id="restore-save" data-write class="primary" disabled>없는 자료만 추가</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+// ---------- 저장소: claude.ai 아티팩트 전용 window.storage 대신, Supabase(무료 클라우드 DB)로 직접 저장 ----------
+// 이 두 구글 계정만 데이터에 접근 가능하도록, 로그인한 사람의 세션 토큰으로 요청함. 농장일지와 같은 프로젝트/테이블을 씀(key가 달라서 데이터는 안 섞임)
+const SUPABASE_URL = 'https://ajkgbynysdjtmhnvqvmp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_prfSTyKUmTxThJufWKC-OA_UhQUMiku';
+const GOOGLE_CLIENT_ID = '72682568125-m0komb7jc0id60cjk64e2i0210ifcf8g.apps.googleusercontent.com';
+const ALLOWED_EMAILS = ['ilbs1977@gmail.com', 'newaidida@gmail.com'];
+const SESSION_KEY = 'farm-ledger-sb-session';
+let sbSession = null; // { access_token, refresh_token, expires_at(초 단위 epoch), email }
+let sbRefreshTimer = null;
+
+function loadSbSession() {
+  try { const raw = localStorage.getItem(SESSION_KEY); sbSession = raw ? JSON.parse(raw) : null; } catch (e) { sbSession = null; }
+}
+function saveSbSession() {
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(sbSession)); } catch (e) {}
+}
+function clearSbSession() {
+  sbSession = null;
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  if (sbRefreshTimer) { clearTimeout(sbRefreshTimer); sbRefreshTimer = null; }
+}
+function scheduleSbRefresh(expiresInSec) {
+  if (sbRefreshTimer) clearTimeout(sbRefreshTimer);
+  const ms = Math.max(30, (expiresInSec || 3600) - 120) * 1000; // 만료 2분 전에 미리 갱신
+  sbRefreshTimer = setTimeout(() => { refreshSbSession(); }, ms);
+}
+async function exchangeGoogleIdToken(idToken) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=id_token`, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: 'google', id_token: idToken })
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (!data.access_token) return false;
+    sbSession = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Math.floor(Date.now()/1000) + (data.expires_in || 3600),
+      email: data.user && data.user.email ? data.user.email : null
+    };
+    saveSbSession();
+    scheduleSbRefresh(data.expires_in);
+    return true;
+  } catch (e) { return false; }
+}
+async function refreshSbSession() {
+  if (!sbSession || !sbSession.refresh_token) return false;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: sbSession.refresh_token })
+    });
+    if (!res.ok) { clearSbSession(); return false; }
+    const data = await res.json();
+    if (!data.access_token) { clearSbSession(); return false; }
+    sbSession = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token || sbSession.refresh_token,
+      expires_at: Math.floor(Date.now()/1000) + (data.expires_in || 3600),
+      email: data.user && data.user.email ? data.user.email : sbSession.email
+    };
+    saveSbSession();
+    scheduleSbRefresh(data.expires_in);
+    return true;
+  } catch (e) { return false; }
+}
+function isSbSessionFresh() {
+  return !!(sbSession && sbSession.access_token && sbSession.expires_at && (sbSession.expires_at - 60) > Math.floor(Date.now()/1000));
+}
+async function ensureFreshSbSession() {
+  if (!sbSession) return false;
+  if (isSbSessionFresh()) return true;
+  return await refreshSbSession();
+}
+async function signOutOfApp() {
+  clearSbSession();
+  location.reload();
+}
+
+const headers = () => ({
+  'apikey': SUPABASE_KEY,
+  'Authorization': `Bearer ${sbSession && sbSession.access_token ? sbSession.access_token : SUPABASE_KEY}`,
+  'Content-Type': 'application/json'
+});
+window.storage = {
+  async get(key, shared = false) {
+    const url = `${SUPABASE_URL}/rest/v1/app_storage?key=eq.${encodeURIComponent(key)}&shared=eq.${shared}&select=key,value,shared`;
+    const res = await fetch(url, { headers: headers() });
+    if (!res.ok) throw new Error('storage get failed: ' + res.status);
+    const rows = await res.json();
+    return rows.length ? { key, value: rows[0].value, shared } : null;
+  },
+  async set(key, value, shared = false) {
+    const url = `${SUPABASE_URL}/rest/v1/app_storage`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { ...headers(), 'Prefer': 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify([{ key, shared, value }])
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return rows.length ? { key, value: rows[0].value, shared } : null;
+  },
+  async delete(key, shared = false) {
+    const url = `${SUPABASE_URL}/rest/v1/app_storage?key=eq.${encodeURIComponent(key)}&shared=eq.${shared}`;
+    const res = await fetch(url, { method: 'DELETE', headers: { ...headers(), 'Prefer': 'return=representation' } });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return rows.length ? { key, deleted: true, shared } : null;
+  },
+  async list(prefix = '', shared = false) {
+    const url = `${SUPABASE_URL}/rest/v1/app_storage?key=like.${encodeURIComponent(prefix)}*&shared=eq.${shared}&select=key`;
+    const res = await fetch(url, { headers: headers() });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return { keys: rows.map(r => r.key), prefix, shared };
+  }
+};
+
+// ---------- 로그인 화면(구글 계정) ----------
+async function handleGoogleCredential(response) {
+  const idToken = response.credential;
+  const err = document.getElementById('pw-error');
+  err.textContent = '로그인 확인 중...';
+  const ok = await exchangeGoogleIdToken(idToken);
+  if (!ok) { err.textContent = '로그인에 실패했어요. 다시 시도해주세요.'; return; }
+  if (!ALLOWED_EMAILS.includes(sbSession.email)) {
+    err.textContent = `이 계정(${sbSession.email})은 사용할 수 없어요. 등록된 계정으로 로그인해주세요.`;
+    clearSbSession();
+    return;
+  }
+  err.textContent = '';
+  document.getElementById('pw-gate').classList.add('hide');
+  startApp();
+}
+function renderGoogleSignInButton() {
+  if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(renderGoogleSignInButton, 300); return; }
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+  google.accounts.id.renderButton(document.getElementById('g_id_signin_wrap'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ko' });
+}
+async function initAuthGate() {
+  loadSbSession();
+  if (sbSession && ALLOWED_EMAILS.includes(sbSession.email) && await ensureFreshSbSession()) {
+    document.getElementById('pw-gate').classList.add('hide');
+    startApp();
+  } else {
+    clearSbSession();
+    renderGoogleSignInButton();
+  }
+}
+</script>
+<script src="delivery-core.js"></script>
+<script src="delivery-app.js"></script>
+</body>
+</html>
+
