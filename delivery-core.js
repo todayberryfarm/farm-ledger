@@ -67,6 +67,11 @@ function comparison(deliveries,auctions,a,b,customer='all'){
   return {date,seoul,central,market,allMarket,delivery,complete,kg:g?.kg||0,unknownKg:g?.unknownKg||0,diff:comparable?money((delivery-market)*g.kg):null};
  });
 }
+// Keep stored prices in won/kg, regardless of the package price received.
+function unitPricePerKg(quote,basis){
+ if((typeof quote!=='string'&&typeof quote!=='number')||String(quote).trim()===''||!['1','2'].includes(String(basis)))return null;
+ const n=Number(quote);return Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER?n/Number(basis):null;
+}
 function checkRecord(r){
  return r&&typeof r.id==='string'&&r.id.length<=100&&seasonContains(r.date)&&typeof r.customer==='string'&&r.customer.trim().length>0&&r.customer.length<=100&&Array.isArray(r.lines)&&r.lines.length>0&&r.lines.length<=50&&r.lines.every(l=>l&&typeof l.variety==='string'&&l.variety.length<=30&&typeof l.grade==='string'&&l.grade.length<=30&&Number.isFinite(l.kg)&&l.kg>0&&(l.unit==null||Number.isFinite(l.unit)&&l.unit>=0))&&Number.isSafeInteger(r.total)&&r.total>=0&&(r.paid===true||r.paid===false||r.paid===null)&&typeof(r.memo??'')==='string'&&String(r.memo??'').length<=500&&r.lines.reduce((sum,l)=>sum+l.kg*(l.unit??0),0)<=r.total+0.5&&(r.lines.some(l=>l.unit==null)||Math.round(r.lines.reduce((sum,l)=>sum+l.kg*l.unit,0))===r.total);
 }
@@ -92,6 +97,6 @@ async function xlsxRows(buffer){
  return parseWorksheet(await extract(sheets[0][1]),shared);
 }
 async function fingerprint(s){if(!globalThis.crypto?.subtle)throw Error('보안 연결(HTTPS)에서 엑셀을 등록해 주세요.');const h=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
-const api={validDate,dateRange,seasonOf,seasonContains,shiftYear,days,unitKg,corporation,parseAuctionRows,xlsxRows,fingerprint,avg,combined,deliveryTotals,comparison,checkRecord,checkSnapshot,isSpecial};
+const api={validDate,dateRange,seasonOf,seasonContains,shiftYear,days,unitKg,corporation,parseAuctionRows,xlsxRows,fingerprint,avg,combined,deliveryTotals,comparison,unitPricePerKg,checkRecord,checkSnapshot,isSpecial};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.FarmSalesCore=api;
 })(globalThis);
