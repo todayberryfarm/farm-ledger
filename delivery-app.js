@@ -123,20 +123,6 @@ $('delivery-list').addEventListener('click',async e=>{
  if(b.dataset.action==='edit')return openRecord(key);
  if(b.dataset.action==='remove'&&confirm(old.value.date+' '+old.value.customer+' 납품 기록을 삭제하시겠습니까?'))await writes(()=>writeItem(key,{...old.value,deleted:true,updatedAt:new Date().toISOString()},old.raw),'납품 기록을 삭제했어요.');
 });
-const legacy=[
- {id:'legacy-20261216',date:'2026-12-16',customer:'대성',lines:[{variety:'금실',grade:'특',kg:62,unit:19000},{variety:'금실',grade:'상',kg:14,unit:null}],total:1374000},
- {id:'legacy-20261217',date:'2026-12-17',customer:'대성',lines:[{variety:'금실',grade:'특',kg:41,unit:19000},{variety:'금실',grade:'상',kg:18,unit:null}],total:1031000},
- {id:'legacy-20261218',date:'2026-12-18',customer:'대성',lines:[{variety:'금실',grade:'특',kg:13,unit:18000},{variety:'금실',grade:'상',kg:6,unit:null},{variety:'설향',grade:'미확인',kg:28,unit:null}],total:648000},
- {id:'legacy-20261220',date:'2026-12-20',customer:'대성',lines:[{variety:'금실',grade:'특',kg:42,unit:null},{variety:'금실',grade:'상',kg:29,unit:null}],total:1275000}
-];
-$('historical-import').addEventListener('click',async()=>{
- if(!requireReady())return;const existing=dataRows(DEL);
- const list=legacy.filter(r=>!state.items.has(DEL+r.id)&&!existing.some(e=>e.date===r.date&&e.customer===r.customer));
- if(!list.length){toast('같은 날짜·거래처 자료가 이미 등록되어 있어요.');return;}
- const total=list.reduce((n,r)=>n+r.total,0),kg=list.reduce((n,r)=>n+r.lines.reduce((s,l)=>s+l.kg,0),0);
- if(!confirm(list.length+'건, '+fmt(kg)+'kg · '+won(total)+'을 추가할까요? 입금 상태와 확인되지 않은 단가는 미확인으로 저장합니다.'))return;
- await writes(async()=>{for(const r of list)await writeItem(DEL+r.id,{...r,paid:null,memo:'이전 대화 납품기록 · 일부 단가 미확인',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});},'이전 납품기록을 추가했어요.');
-});
 function dateMap(aucs){const map=new Map();for(const r of aucs){let item=map.get(r.date)||{};item[r.corp]=r;map.set(r.date,item);}return map;}
 function marketData(a,b,mode){const map=dateMap(currentAuctions(a,b));return C.days(a,b).map(date=>{const r=map.get(date)||{};return {date,seoul:C.avg(r.seoul?.[mode]),central:C.avg(r.central?.[mode]),market:C.avg(C.combined([r.seoul?.[mode],r.central?.[mode]])),complete:!!(r.seoul?.[mode]?.kg&&r.central?.[mode]?.kg)};});}
 function renderMarket(a,b){

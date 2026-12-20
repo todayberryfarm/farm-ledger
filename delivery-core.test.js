@@ -17,13 +17,13 @@ assert.throws(()=>C.parseAuctionRows([header,row('서울청과','금실','포장
 assert.deepEqual(C.dateRange(2026),{start:'2026-10-01',end:'2027-05-31'});
 assert.equal(C.shiftYear('2028-02-29',-1),'2027-02-28');
 assert.equal(C.days('2026-10-01','2027-05-31').length,243);
-const r={id:'abc',date:'2026-12-16',customer:'대성',lines:[{variety:'금실',grade:'특',kg:62,unit:19000}],total:1178000,paid:false,memo:''};
+const r={id:'abc',date:'2026-12-16',customer:'테스트 거래처',lines:[{variety:'금실',grade:'특',kg:7,unit:19000}],total:133000,paid:false,memo:''};
 assert.ok(C.checkRecord(r));assert.ok(!C.checkRecord({...r,total:1}));
-const t=C.deliveryTotals([r,{...r,paid:null}]);assert.equal(t.due,1178000);assert.equal(t.unknown,1178000);
+const t=C.deliveryTotals([r,{...r,paid:null}]);assert.equal(t.due,133000);assert.equal(t.unknown,133000);
 const auc=groups.map(g=>({...g,fingerprint:'test'}));
 assert.ok(C.checkSnapshot(auc[0]));
 const comp=C.comparison([r],auc,'2026-12-16','2026-12-19');
-assert.equal(comp.length,4);assert.equal(comp[0].diff,Math.round((19000-540000/28)*62));assert.equal(comp[3].delivery,null);assert.equal(comp[3].diff,null);
+assert.equal(comp.length,4);assert.equal(comp[0].diff,Math.round((19000-540000/28)*7));assert.equal(comp[3].delivery,null);assert.equal(comp[3].diff,null);
 assert.equal(C.comparison([r],auc.slice(0,1),'2026-12-16','2026-12-16')[0].diff,null);
 const unknown={...r,id:'missing',lines:[{variety:'금실',grade:'특',kg:13,unit:null}],total:200000,paid:null};
 assert.equal(C.comparison([r,unknown],auc,'2026-12-16','2026-12-16')[0].delivery,null);

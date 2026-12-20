@@ -13,7 +13,7 @@ vm.runInContext(fs.readFileSync('delivery-app.js','utf8')+'\n;globalThis.api={st
 (async()=>{
  const {state,loadCloud,writeItem,writes}=ctx.api;
  await loadCloud();assert.equal(state.ready,true);assert.equal(state.items.size,0);
- const record={id:'test-1',date:'2026-12-20',customer:'대성',lines:[{variety:'금실',grade:'특',kg:2,unit:18000}],total:36000,paid:false,memo:''},key='farm-delivery-v1-test-1';
+ const record={id:'test-1',date:'2026-12-20',customer:'테스트 거래처',lines:[{variety:'금실',grade:'특',kg:2,unit:18000}],total:36000,paid:false,memo:''},key='farm-delivery-v1-test-1';
  await writeItem(key,record);assert.equal(state.items.size,1);let raw=state.items.get(key).raw;
  await writeItem(key,{...record,paid:true},raw);assert.equal(JSON.parse(db.get(key)).paid,true);
  await assert.rejects(()=>writeItem(key,record,raw));
