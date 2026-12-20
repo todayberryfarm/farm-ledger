@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>오늘땄데이딸기농장 · 납품장부</title>
 <meta name="theme-color" content="#24382E">
-<link rel="stylesheet" href="delivery.css?v=20261220c">
+<link rel="stylesheet" href="delivery.css?v=20261220d">
 </head>
 <body>
 <div id="pw-gate" class="gate">
-  <div class="panel auth-card"><h1>납품장부</h1><p>기존 농장장부와 같은 구글 계정으로 로그인하세요.</p><div id="g_id_signin_wrap"></div><p id="pw-error" role="alert"></p><a href="index.html">농장지출장부로 돌아가기</a></div>
+  <div class="panel auth-card"><h1>납품장부</h1><p>기존 농장장부와 같은 구글 계정으로 로그인하세요.</p><div id="g_id_signin_wrap"></div><button id="google-direct" type="button" class="outline">Google 계정으로 직접 로그인</button><button id="google-retry" type="button">로그인 버튼 다시 불러오기</button><p id="pw-error" role="status" aria-live="polite">Google 로그인 버튼을 준비하는 중입니다.</p></div>
 </div>
-<div class="version">납품장부 v1.1.0 · 2026-12-20</div>
+<div class="version">납품장부 v1.1.1 · 2026-12-20</div>
 <div class="wrap">
 <header><div class="brand">오늘땄데이딸기농장</div><h1>납품장부</h1><div class="navlinks"><a href="index.html">농장지출장부</a> · <a href="../farm-harvest/">수확량장부</a> · <a href="../farm-journal/">농장일지</a></div></header>
 <div class="panel status-row"><span id="sync-status" role="status">로그인 후 장부를 불러옵니다.</span><button type="button" id="reload" class="outline">다시 불러오기</button></div>
@@ -87,7 +87,7 @@
 </dialog>
 <dialog id="restore-dialog"><div class="row"><h2>백업에서 추가</h2><button type="button" data-close="restore-dialog">닫기</button></div><label>납품·경매 백업 JSON<input type="file" id="restore-file" accept=".json"></label><p id="restore-info"></p><button type="button" id="restore-save" data-write class="primary" disabled>없는 자료만 추가</button></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+
 <script>
 // ---------- 저장소: claude.ai 아티팩트 전용 window.storage 대신, Supabase(무료 클라우드 DB)로 직접 저장 ----------
 // 이 두 구글 계정만 데이터에 접근 가능하도록, 로그인한 사람의 세션 토큰으로 요청함. 농장일지와 같은 프로젝트/테이블을 씀(key가 달라서 데이터는 안 섞임)
@@ -212,39 +212,154 @@ window.storage = {
 };
 
 // ---------- 로그인 화면(구글 계정) ----------
-async function handleGoogleCredential(response) {
-  const idToken = response.credential;
-  const err = document.getElementById('pw-error');
-  err.textContent = '로그인 확인 중...';
-  const ok = await exchangeGoogleIdToken(idToken);
-  if (!ok) { err.textContent = '로그인에 실패했어요. 다시 시도해주세요.'; return; }
-  if (!ALLOWED_EMAILS.includes(sbSession.email)) {
-    err.textContent = `이 계정(${sbSession.email})은 사용할 수 없어요. 등록된 계정으로 로그인해주세요.`;
-    clearSbSession();
-    return;
-  }
-  err.textContent = '';
-  document.getElementById('pw-gate').classList.add('hide');
-  startApp();
-}
-function renderGoogleSignInButton() {
-  if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(renderGoogleSignInButton, 300); return; }
-  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
-  google.accounts.id.renderButton(document.getElementById('g_id_signin_wrap'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ko' });
-}
-async function initAuthGate() {
-  loadSbSession();
-  if (sbSession && ALLOWED_EMAILS.includes(sbSession.email) && await ensureFreshSbSession()) {
-    document.getElementById('pw-gate').classList.add('hide');
+const authStatus = message => { document.getElementById('pw-error').textContent = message; };
+const authButton = document.getElementById('google-direct');
+const retryButton = document.getElementById('google-retry');
+const PKCE_KEY = 'farm-delivery-google-pkce-v1';
+let gateAuthorized = false, deliveryAppReady = false, deliveryAppStarted = false;
+let authInitPromise, googleLoadTimer, googleLoadAttempt = 0, googleScript, googleBusy = false;
+
+function launchDeliveryIfReady() {
+  if (!gateAuthorized || deliveryAppStarted) return;
+  if (!deliveryAppReady) { authStatus('로그인되었습니다. 장부를 준비하는 중입니다.'); return; }
+  try {
     startApp();
-  } else {
-    clearSbSession();
-    renderGoogleSignInButton();
+    deliveryAppStarted = true;
+    document.getElementById('pw-gate').classList.add('hide');
+  } catch (e) {
+    authStatus('장부를 불러오지 못했습니다. 페이지를 새로고침해 주세요.');
   }
 }
+function notifyDeliveryAppReady() { deliveryAppReady = true; launchDeliveryIfReady(); }
+function acceptDeliverySession() {
+  if (!sbSession || !ALLOWED_EMAILS.includes(sbSession.email)) {
+    clearSbSession();
+    authStatus('등록된 Google 계정으로 로그인해 주세요.');
+    return false;
+  }
+  gateAuthorized = true;
+  clearTimeout(googleLoadTimer);
+  authStatus('');
+  launchDeliveryIfReady();
+  return true;
+}
+async function handleGoogleCredential(response) {
+  if (googleBusy || gateAuthorized) return;
+  googleBusy = true; authButton.disabled = true; retryButton.disabled = true;
+  clearTimeout(googleLoadTimer);
+  authStatus('로그인 확인 중...');
+  try {
+    if (!response || !response.credential || !await exchangeGoogleIdToken(response.credential)) {
+      authStatus('로그인에 실패했어요. 다시 시도해 주세요.'); return;
+    }
+    acceptDeliverySession();
+  } finally { googleBusy = false; authButton.disabled = false; retryButton.disabled = false; }
+}
+function renderGoogleSignInButton(attempt) {
+  if (attempt !== googleLoadAttempt || gateAuthorized || googleBusy) return;
+  const wrap = document.getElementById('g_id_signin_wrap');
+  if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+  try {
+    wrap.replaceChildren();
+    window.google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+    window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ko' });
+    authStatus('');
+  } catch (e) { authStatus('Google 버튼이 표시되지 않으면 직접 로그인해 주세요.'); }
+}
+function loadGoogleButton() {
+  if (gateAuthorized || googleBusy) return;
+  const attempt = ++googleLoadAttempt;
+  clearTimeout(googleLoadTimer);
+  authStatus('Google 버튼을 불러오는 중입니다.');
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    renderGoogleSignInButton(attempt);
+  } else {
+    if (googleScript) googleScript.remove();
+    googleScript = document.createElement('script');
+    googleScript.src = 'https://accounts.google.com/gsi/client';
+    googleScript.async = true;
+    googleScript.onload = () => renderGoogleSignInButton(attempt);
+    googleScript.onerror = () => {
+      if (attempt === googleLoadAttempt && !googleBusy && !gateAuthorized) authStatus('Google 버튼을 불러오지 못했어요. 직접 로그인하거나 다시 시도해 주세요.');
+    };
+    document.head.appendChild(googleScript);
+  }
+  googleLoadTimer = setTimeout(() => {
+    if (attempt === googleLoadAttempt && !gateAuthorized && !googleBusy && !document.getElementById('g_id_signin_wrap').querySelector('iframe')) authStatus('Google 버튼이 보이지 않으면 직접 로그인해 주세요.');
+  }, 6000);
+}
+function base64url(bytes) {
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function deliveryCallbackUrl() {
+  return new URL('delivery.html?oauth=1', location.href).href;
+}
+async function directGoogleLogin() {
+  if (googleBusy || gateAuthorized) return;
+  googleBusy = true; authButton.disabled = true; retryButton.disabled = true;
+  clearTimeout(googleLoadTimer);
+  authStatus('Google 로그인 화면으로 이동하는 중입니다.');
+  try {
+    const secret = base64url(crypto.getRandomValues(new Uint8Array(48)));
+    const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret))));
+    sessionStorage.setItem(PKCE_KEY, secret);
+    const target = new URL(SUPABASE_URL + '/auth/v1/authorize');
+    target.search = new URLSearchParams({provider:'google', redirect_to:deliveryCallbackUrl(), code_challenge:challenge, code_challenge_method:'s256'}).toString();
+    location.assign(target.href);
+  } catch (e) {
+    authStatus('직접 로그인 화면을 열지 못했어요. Google 버튼을 다시 불러와 주세요.');
+    googleBusy = false; authButton.disabled = false; retryButton.disabled = false;
+  }
+}
+async function finishDirectLogin() {
+  const url = new URL(location.href);
+  if (url.searchParams.get('oauth') !== '1') return false;
+  const code = url.searchParams.get('code');
+  let verifier = null;
+  try { verifier = sessionStorage.getItem(PKCE_KEY); sessionStorage.removeItem(PKCE_KEY); } catch (e) {}
+  // Remove one-time authorization details from the address bar even if exchange fails.
+  history.replaceState(null, '', url.pathname);
+  if (!code || !verifier) { authStatus('직접 로그인에 실패했습니다. Google 버튼을 다시 시도해 주세요.'); return false; }
+  try {
+    const res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=pkce', {
+      method:'POST', headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({auth_code:code,code_verifier:verifier})
+    });
+    if (!res.ok) throw new Error('login failed');
+    const data = await res.json();
+    if (!data.access_token || !data.refresh_token || !ALLOWED_EMAILS.includes(data.user?.email)) throw new Error('login not allowed');
+    sbSession = {access_token:data.access_token,refresh_token:data.refresh_token,expires_at:Math.floor(Date.now()/1000)+(data.expires_in||3600),email:data.user.email};
+    saveSbSession(); scheduleSbRefresh(data.expires_in);
+    return true;
+  } catch (e) {
+    authStatus('직접 로그인에 실패했습니다. 등록된 계정으로 다시 시도해 주세요.');
+    return false;
+  }
+}
+function initAuthGate() {
+  if (authInitPromise) return authInitPromise;
+  authInitPromise = (async () => {
+    authButton.disabled = true; retryButton.disabled = true;
+    try {
+      if (await finishDirectLogin()) { acceptDeliverySession(); return; }
+      loadSbSession();
+      if (sbSession && ALLOWED_EMAILS.includes(sbSession.email) && await ensureFreshSbSession()) {
+        if (acceptDeliverySession()) return;
+      }
+      clearSbSession();
+      loadGoogleButton();
+    } catch (e) {
+      authStatus('로그인을 준비하지 못했어요. 다시 시도해 주세요.');
+    } finally { authButton.disabled = false; retryButton.disabled = false; }
+  })();
+  return authInitPromise;
+}
+authButton.addEventListener('click', directGoogleLogin);
+retryButton.addEventListener('click', loadGoogleButton);
+initAuthGate();
 </script>
-<script src="delivery-core.js?v=20261220c"></script>
-<script src="delivery-app.js?v=20261220c"></script>
+<script src="delivery-core.js?v=20261220d"></script>
+<script src="delivery-app.js?v=20261220d"></script>
 </body>
 </html>
 

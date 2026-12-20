@@ -319,4 +319,4 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click'
 ['paid-filter','customer-filter','grade-filter','compare-customer','season-metric'].forEach(id=>$(id).addEventListener('change',render));
 $('reload').addEventListener('click',loadCloud);$('logout').addEventListener('click',()=>{if(confirm('로그아웃할까요?'))signOutOfApp();});
 function startApp(){$('account-status').textContent=sbSession?.email?'로그인 계정: '+sbSession.email:'로그인 필요';loadCloud();}
-refreshSeasonOptions();setSeason('elapsed');renderBackupHistory();controls();initAuthGate();
+refreshSeasonOptions();setSeason('elapsed');renderBackupHistory();controls();notifyDeliveryAppReady();
