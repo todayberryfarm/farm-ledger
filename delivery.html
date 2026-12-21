@@ -87,6 +87,7 @@
 <p>신규 저장과 수정·삭제 전 원본을 서버에 별도로 백업합니다. 원본 백업이 실패하면 기존 기록을 변경하지 않습니다.</p>
 <div class="row equal"><button data-write type="button" id="backup-now-server" class="outline" disabled>현재 장부 전체 서버 백업</button></div>
 <div class="row equal"><button type="button" id="backup-export">기기용 백업 파일 저장</button><button data-write type="button" id="backup-restore" disabled>백업에서 추가</button></div>
+<div class="panel"><strong>외부 백업 · 구글 드라이브</strong><p id="drive-backup-status" class="muted" role="status">백업 확인 중…</p><button type="button" id="drive-backup-now" class="outline" disabled>구글 드라이브 지금 백업</button><button type="button" id="drive-backup-disconnect" class="outline">이 기기 연결 해제</button></div>
 <p class="muted">기기용 JSON 파일은 서버와 별도로 보관하세요. 파일 복원은 기존 자료를 덮어쓰지 않고 없는 기록만 추가합니다.</p>
 <details><summary>자동 백업 이력 · 삭제 복구</summary><div id="backup-history-list" class="stack"></div><button type="button" id="backup-history-more" hidden>이력 더 보기</button></details>
 <button id="logout" type="button" class="outline">로그아웃</button></details>
@@ -390,6 +391,12 @@ initAuthGate();
 </script>
 <script src="delivery-core.js?v=20261221f"></script>
 <script src="delivery-app.js?v=20261221f"></script>
+<script src="farm-drive-backup.js?v=20261221g"></script>
+<script>
+if(window.FarmDriveBackup){
+  FarmDriveBackup.mount({namespace:'farm-delivery',clientId:GOOGLE_CLIENT_ID,email:()=>sbSession?.email||'',ready:()=>state.ready&&!state.busy&&!!sbSession,payload:async()=>{const records=[],seen=new Set();for(const prefix of [DEL,AUC,BAK]){for(let offset=0;offset<50000;offset+=500){const qs='?select=key,value,shared&shared=eq.true&key=like.'+encodeURIComponent(prefix+'*')+'&order=key.asc&limit=500&offset='+offset;const rows=await request(qs);for(const row of rows){if(!row.key.startsWith(prefix)||seen.has(row.key))throw Error('서버 자료의 범위를 확인하지 못했어요.');seen.add(row.key);records.push({key:row.key,value:decode(row).value});}if(rows.length<500)break;if(offset===49500)throw Error('백업 용량 한도를 초과했어요.');}}return {format:'todayberryfarm-delivery-backup-v1',createdAt:new Date().toISOString(),records};},filename:()=> '납품경매장부_드라이브백업_'+isoToday()+'_'+Date.now()+'.json',buttonId:'drive-backup-now',statusId:'drive-backup-status',disconnectId:'drive-backup-disconnect'});
+}
+</script>
 </body>
 </html>
 
