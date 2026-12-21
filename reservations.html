@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오늘땄데이딸기농장 | 고객예약관리 v1.3 로그인·클라우드 저장 테스트</title>
+<meta name="theme-color" content="#253c32">
+<style>
+:root{--paper:#f8f4e9;--line:#e4ddca;--ink:#293e33;--muted:#6b796d;--leaf:#3b7052;--berry:#bb4544;--gold:#e5b94f;--card:#fffdfa;--soft:#eff3eb;--warn:#ad3b38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:760px;margin:auto;padding:20px 14px 70px}.brand{font-size:12px;letter-spacing:.03em;color:var(--leaf);font-weight:750;margin-bottom:4px}h1{font-size:25px;line-height:1.25;margin:0 0 8px}h2{font-size:17px;margin:0}p{line-height:1.5}.hint{color:var(--muted);font-size:12px;margin:2px 0 16px}.notice{background:#fff2da;border:1px solid #e6c88e;color:#6b522c;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12px;line-height:1.5}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin:12px 0}.btn{background:var(--leaf);border:1px solid var(--leaf);color:#fff;padding:11px 14px;border-radius:10px;font-weight:750;min-height:43px}.btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.danger{background:#fff;color:var(--warn);border-color:#e5b5b0}.btn.small{padding:7px 11px;min-height:35px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center}.stat b{font-size:23px;display:block;margin-bottom:4px}.stat span{font-size:11px;color:var(--muted)}.stat.alert b{color:var(--warn)}.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:680}.field input,.field select,.field textarea{width:100%;border:1px solid #d4dccc;background:#fff;border-radius:9px;padding:10px;color:var(--ink);min-height:43px}.field textarea{min-height:60px;resize:vertical}.search{grid-column:1/-1}.list{display:grid;gap:11px}.empty{background:var(--card);border:1px dashed var(--line);text-align:center;border-radius:13px;padding:30px 12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px #2a3c300b}.card.focus{border-left:5px solid var(--berry)}.card.good{border-left:5px solid var(--leaf)}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.customer{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.items{font-size:14px;margin:10px 0}.pill{display:inline-block;font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:#f5efe2;color:#625d52}.pill.done{background:#e4f2e5;color:#23653c}.pill.warn{background:#fce9e6;color:#a43735}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.checks label{font-size:12px;color:var(--muted);font-weight:750;display:block;margin-bottom:4px}.checks select{min-width:0;width:100%;border:1px solid #cfd9cf;border-radius:8px;padding:9px 4px;background:white;font-size:13px;color:var(--ink)}.cardfooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;flex-wrap:wrap}.message{font-size:12px;font-weight:750;color:var(--warn)}.message.ok{color:var(--leaf)}.message.neutral{color:var(--muted)}.muted{color:var(--muted)}details{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:750}.backup{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}dialog{width:min(96vw,560px);max-height:91vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 12px 55px #20372844}dialog::backdrop{background:#203728aa}.dialoginner{padding:17px 17px 23px;max-height:91vh;overflow:auto}form .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formgrid .wide{grid-column:1/-1}.formsection{margin:15px 0 8px;font-size:14px;font-weight:800}.itemrow{display:grid;grid-template-columns:1.2fr 1fr .65fr auto;gap:5px;margin:7px 0;align-items:end}.itemrow select,.itemrow input{min-width:0;width:100%;padding:10px 5px;border:1px solid #d4dccc;border-radius:8px;background:white}.itemrow button{padding:10px 7px;background:#fff;border:1px solid #e2b1ab;color:#aa3432;border-radius:8px}.bottom{position:sticky;bottom:-23px;padding:13px 0 0;background:var(--card);display:flex;gap:8px}.bottom button{flex:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#273b32;color:white;border-radius:10px;padding:10px 14px;font-size:13px;max-width:90%;z-index:20;display:none}.inlinecheck{display:flex;align-items:center;gap:7px;font-size:13px}.inlinecheck input{width:18px;height:18px}.caption{font-size:12px;color:var(--muted);margin:4px 0}.dangertext{color:var(--warn)}@media(max-width:440px){.checks{gap:4px}.checks select{font-size:12px;padding:8px 1px}.stat b{font-size:21px}.stat span{font-size:10px}.wrap{padding:16px 11px 60px}h1{font-size:22px}.card{padding:11px}.itemrow{grid-template-columns:1.15fr .9fr .6fr auto}}
+.completed-row{border-top:1px solid var(--line);padding:11px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}.completed-row:first-child{border-top:0}.completed-main{font-size:13px;line-height:1.6;min-width:0}.completed-main small{display:block;color:var(--muted)}.completed-controls{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}.completed-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+
+.voice-panel{background:var(--card);border:1.5px solid #c7dbc7;border-radius:15px;padding:14px;margin:14px 0}
+.voice-panel h2{font-size:17px;margin:0 0 7px}
+.voice-panel textarea{display:block;width:100%;min-height:75px;border:1.5px solid #cdd6c8;border-radius:10px;padding:11px;line-height:1.55;resize:vertical;font-size:15px;color:var(--ink);background:white;margin-top:8px}
+.voice-panel .row{margin-top:9px}.voice-preview{margin-top:10px;background:var(--soft);border-radius:10px;padding:11px 12px;line-height:1.55;min-height:40px;font-size:13px}
+.voice-preview p{margin:5px 0}.voice-preview ul{margin:5px 0;padding-left:18px}.voice-preview li{margin:3px 0}.voice-warning{color:#984e21;font-weight:650}.voice-transcript{font-size:12px;color:var(--muted);word-break:break-all}.voice-result{font-size:14px}
+.voice-steps{font-size:12px;color:var(--muted);line-height:1.5;margin:2px 0 8px}.voice-lexicon{font-size:12px;line-height:1.65;color:var(--muted)}.voice-lexicon strong{color:var(--ink)}
+</style>
+<style>
+.auth-gate{position:fixed;inset:0;z-index:9999;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-panel{width:min(100%,390px);background:#fffdfa;border:1px solid var(--line);border-radius:17px;padding:25px;box-shadow:0 8px 35px #0001;text-align:center}
+.auth-panel h1{margin:6px 0 7px}.auth-panel p{font-size:13px;line-height:1.5;color:var(--muted)}
+.auth-panel .btn{margin-top:8px;width:100%}#syncStatus{padding:4px 0 8px}
+nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <div class="auth-panel">
+  <div class="brand">오늘땄데이딸기농장</div>
+  <h1 id="authTitle">🍓 고객예약관리</h1>
+  <p>기존 농장장부에 사용하는 <strong>같은 Google 계정</strong>으로 로그인하세요.</p>
+  <div id="googleButton" style="margin:14px auto 10px;min-height:42px"></div>
+  <button type="button" class="btn secondary" id="directLoginButton">Google 계정으로 직접 로그인</button>
+  <button type="button" class="btn secondary" id="retryLoginButton">로그인 버튼 다시 불러오기</button>
+  <p id="authStatus" role="status" class="caption">로그인을 준비하고 있습니다.</p>
+  <p class="caption">기존 농장 장부와 동일한 Supabase 로그인·저장 기반입니다. 서버 접근 권한 정책은 배포 전 별도 확인해야 합니다.</p>
+ </div>
+</div>
+<main class="wrap" id="appMain" inert>
+ <div class="brand">오늘땄데이딸기농장</div>
+ <div class="top"><h1>🍓 고객예약관리</h1><button class="btn" id="newButton" data-write disabled>+ 예약 등록</button></div>
+ <nav class="row" aria-label="농장 장부 이동" style="gap:8px;margin:7px 0 10px;font-size:13px"><a href="index.html">지출장부</a> · <a href="delivery.html">납품장부</a> · <a href="../farm-harvest/">수확량장부</a> · <a href="../farm-journal/">농장일지</a></nav>
+ <div class="row" style="justify-content:space-between;align-items:center;gap:5px"><span id="accountStatus" class="caption"></span><div class="row"><button id="reloadButton" type="button" class="btn secondary small">서버 새로고침</button><button id="signoutButton" type="button" class="btn secondary small">로그아웃</button></div></div>
+ <p id="syncStatus" class="caption" role="status">서버 연결 확인 중…</p>
+ <div class="hint">갤럭시탭 음성 입력 + 교정 사전 · 결제·적립·방문 체크 · Google 로그인</div>
+ <div class="notice"><strong>로그인·서버연동 검증판</strong> · 다른 농장장부와 동일한 Google 로그인·Supabase 저장 방식을 사용합니다. 서버의 실제 접근제어 정책(RLS)과 구글 OAuth 허용 주소가 검증되기 전에는 고객 개인정보를 입력하지 말고 테스트 예약만 사용하세요. <strong>노션 예약은 자동으로 연동되지 않습니다.</strong> 완료 건은 진행 목록에서 제거하고 7일 후 서버에서 삭제합니다.</div>
+
+ <section class="voice-panel" aria-labelledby="voiceTitle">
+  <h2 id="voiceTitle">🎙️ 말로 예약 입력 (농장 교정 사전 v1.0)</h2>
+  <p class="voice-steps">① 아래 칸 터치 → 갤럭시탭 <strong>키보드 마이크</strong>로 말하기 → ② <strong>문장 정리</strong> → ③ 내용 확인 후 예약 등록</p>
+  <label class="field" for="voiceText">음성으로 받아쓴 문장<textarea id="voiceText" placeholder="예) 연습고객 내일 금시 특 두 개 비타 하나" spellcheck="false" autocomplete="off" maxlength="600"></textarea></label>
+  <div class="row"><button type="button" id="voiceParseBtn" class="btn">문장 정리</button><button type="button" id="voiceApplyBtn" class="btn secondary" disabled>확인 화면으로 옮기기</button><button type="button" id="voiceClearBtn" class="btn secondary small">문장 지우기</button></div>
+  <div class="voice-preview" id="voicePreview" aria-live="polite">입력한 음성 문장은 <strong>저장 전에만</strong> 정리됩니다. 유료 AI API를 사용하지 않아요.</div>
+  <details><summary>교정 사전의 단어 예시</summary><div class="voice-lexicon"><strong>품종:</strong> 서량·서양·서령 → 설향 / 금시·금시특 → 금실 / 비타·비자킹 → 비타킹 / 김스베리·랭킹스베리 → 킹스베리<br><strong>수량:</strong> 세계 → 3개 / 한계 → 1개 / 대자 세계 → 대 3개<br><strong>고객명:</strong> 잘못 바뀔 수 있어 자동 변경하지 않습니다. 이름과 날짜가 애매하면 반드시 확인해요.</div><button type="button" class="btn secondary small" id="downloadVoiceDict" style="margin-top:8px">전체 교정 사전 JSON 저장</button></details>
+  <p class="voice-steps" style="margin-top:9px">※ 갤럭시탭 키보드의 음성 입력을 사용합니다. 문장 정리는 추가 AI 사용료 없이 브라우저 안에서 수행돼요. 고객명·수령일·품종·수량을 확인한 뒤 저장하세요.</p>
+ </section>
+ <div class="stats" aria-live="polite"><div class="stat"><b id="stat-total">0</b><span>선택일 예약</span></div><div class="stat alert"><b id="stat-pay">0</b><span>결제 미완료</span></div><div class="stat alert"><b id="stat-visit">0</b><span>방문 미확인</span></div><div class="stat alert"><b id="stat-reward">0</b><span>적립 미처리</span></div></div>
+ <div class="row actions"><button class="btn secondary small" id="prevDay">◀ 전날</button><button class="btn secondary small" id="todayButton">오늘</button><button class="btn secondary small" id="tomorrowButton">내일</button><button class="btn secondary small" id="nextDay">다음날 ▶</button></div>
+ <div class="filters"><label class="field">수령 예정일<input id="filterDate" type="date"></label><label class="field">상태 보기<select id="filterState"><option value="all">전체 예약</option><option value="pending">미완료만</option><option value="paid">입금 완료</option><option value="visited">방문 완료</option></select></label><label class="field search">고객 검색<input id="search" placeholder="고객명이나 연락처 검색" autocomplete="off"></label></div>
+ <div class="row" style="justify-content:space-between;margin:18px 0 8px"><h2 id="listTitle">예약 목록</h2><span class="caption" id="listCount"></span></div>
+ <section id="list" class="list"></section>
+ <details id="completedPanel"><summary id="completedTitle">완료 보관함 · 7일 복구 (0건)</summary><p class="completed-note">입금 완료 + 수령 완료 + 적립 완료(또는 적립 해당 없음)가 되면 예약은 여기로 자동 이동해요. 7일 이내에는 되돌릴 수 있어요. 7일이 지나면 다음 실행 시 영구 삭제됩니다.</p><div id="completedList"></div></details>
+ <details id="deletedPanel"><summary id="deletedTitle">최근 삭제 · 7일 복구 (0건)</summary><p class="caption">실수로 삭제한 예약은 7일 안에 복구할 수 있어요. 7일이 지나면 서버에서 삭제됩니다.</p><div id="deletedList"></div></details>
+ <details><summary>서버 저장 · 백업 · 복구</summary><p class="caption">Google 로그인 이후에만 서버에서 예약을 불러옵니다. 예약마다 별도 키로 저장하고, 변경 전에는 7일 안전 백업을 만듭니다. JSON 내보내기는 수동 복구용입니다. 복원은 기존 예약을 덮어쓰지 않고 신규 건만 추가합니다.</p><div class="backup"><button class="btn secondary small" id="exportButton" data-write disabled>JSON 백업 저장</button><button class="btn secondary small" id="importButton" data-write disabled>JSON 백업 복원</button><input id="importInput" type="file" accept=".json,application/json" hidden></div><p class="caption">아직 서버 RLS 정책을 실제 운영 계정/미등록 계정으로 교차 검증하지 못했습니다. 안전 확인 전 실제 고객정보 입력은 피해주세요. 저장된 서버 데이터는 브라우저 파일을 삭제해도 남습니다.</p></details>
+</main>
+<dialog id="editor"><div class="dialoginner"><div class="top"><h2 id="editorTitle">예약 등록</h2><button class="btn secondary small" id="closeDialog" type="button">닫기</button></div><form id="orderForm"><input id="editingId" type="hidden"><div class="formgrid" style="margin-top:13px"><label class="field">고객명 *<input id="customer" required maxlength="60" placeholder="고객명"></label><label class="field">연락처 (선택)<input id="phone" maxlength="30" placeholder="010-0000-0000"></label><label class="field">수령 예정일 *<input id="pickupDate" type="date" required></label><label class="field">수령 시간 (선택)<input id="pickupTime" type="time"></label></div><div class="formsection">품종 · 규격 · 수량</div><div id="itemRows"></div><button class="btn secondary small" id="addItem" type="button">+ 품목 추가</button><p class="caption">품종 미지정 시 설향을 선택하고, 규격을 모르면 ‘미확인’을 선택하세요.</p><div class="formgrid"><label class="field wide">메모<textarea id="note" maxlength="600" placeholder="방문 전·후, 기타 주의사항"></textarea></label></div><div class="bottom"><button class="btn secondary" type="button" id="cancelButton">취소</button><button class="btn" type="submit" data-write disabled>예약 저장</button></div></form></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script type="application/json" id="farmVoiceDictionary">{
+  "schema": "todayberry-voice-dictionary-v1",
+  "title": "오늘땄데이딸기농장 | 음성입력 교정 사전 v1.0",
+  "description": "기존 대화에 나타난 실제 오인식 또는 정정 표현 중심. 스마트폰/갤럭시탭 음성인식 엔진 자체를 변경하지 않고 변환된 텍스트를 예약 입력 화면에서 정리합니다.",
+  "policy": {
+    "customerName": "자동 이름 교정 금지. 기존 고객과의 동일인 여부를 확인해야 함.",
+    "quantity": "불확실한 수량은 저장 전 확인, 누락된 수량 임의로 1개 추정 금지.",
+    "date": "수령일 미언급이면 자동 추정하지 않고 확인.",
+    "save": "해석 결과를 표시하되 사용자가 저장 누르기 전에는 기존 데이터 변경하지 않음."
+  },
+  "confirmedCultivarAliases": [
+    {
+      "correct": "설향",
+      "spoken": [
+        "서량",
+        "서양",
+        "서령"
+      ],
+      "evidence": "여러 예약 주문 및 사용자 정정"
+    },
+    {
+      "correct": "금실",
+      "spoken": [
+        "금시",
+        "금씨",
+        "금시상",
+        "금시특"
+      ],
+      "evidence": "여러 예약 주문"
+    },
+    {
+      "correct": "비타킹",
+      "spoken": [
+        "비타",
+        "비자킹"
+      ],
+      "evidence": "예약 주문 및 실제 품종"
+    },
+    {
+      "correct": "킹스베리",
+      "spoken": [
+        "김스베리",
+        "랭킹스베리"
+      ],
+      "evidence": "과거 예약/라벨 관련 발화"
+    }
+  ],
+  "reviewOnlyCultivarCandidates": [
+    {
+      "spoken": "비타민",
+      "candidate": "비타킹",
+      "reason": "비타민은 일반 명사이기도 하므로 자동 변경 금지"
+    },
+    {
+      "spoken": "금",
+      "candidate": "금실",
+      "reason": "예약의 품종·수량 맥락에서만 해석"
+    },
+    {
+      "spoken": "설",
+      "candidate": "설향",
+      "reason": "예약의 품종·수량 맥락에서만 해석"
+    }
+  ],
+  "quantityExpressions": [
+    {
+      "spoken": [
+        "하나",
+        "한 개",
+        "한개",
+        "한계"
+      ],
+      "quantity": 1
+    },
+    {
+      "spoken": [
+        "둘",
+        "두 개",
+        "두개",
+        "두"
+      ],
+      "quantity": 2
+    },
+    {
+      "spoken": [
+        "셋",
+        "세 개",
+        "세개",
+        "세계"
+      ],
+      "quantity": 3
+    },
+    {
+      "spoken": [
+        "넷",
+        "네 개",
+        "네개"
+      ],
+      "quantity": 4
+    }
+  ],
+  "gradeAndSize": {
+    "grades": [
+      "특",
+      "상",
+      "대",
+      "중",
+      "소"
+    ],
+    "packages": [
+      "500g",
+      "1kg"
+    ],
+    "notes": [
+      "대하나→대 1개",
+      "소한계→소 1개",
+      "대자 세계→대 3개",
+      "금1특→금실 특 1개(맥락 확인)"
+    ]
+  },
+  "customerNameReview": [
+    {
+      "heard": "김재원",
+      "confirmedInOnePastOrder": "김재일",
+      "policy": "해당 사례만 정정됨. 새 고객명 전체 자동변경 금지"
+    },
+    {
+      "heard": "다스쿠치",
+      "confirmedInOnePastOrder": "파스쿠치",
+      "policy": "해당 주문에서 수정 확인. 새 고객명은 확인 표시"
+    },
+    {
+      "heard": "태훈맘",
+      "confirmedInOnePastOrder": "태은맘",
+      "policy": "사용자가 동일 고객이라고 확인. 자동 전체 치환은 피함"
+    },
+    {
+      "heard": "김제일",
+      "confirmedInOnePastOrder": null,
+      "policy": "김재일과 동일인으로 확인되지 않음. 보존"
+    },
+    {
+      "heard": "정복 복숭",
+      "confirmedInOnePastOrder": null,
+      "policy": "고객명 표기 미확인, 원문 유지"
+    },
+    {
+      "heard": "라 6호",
+      "confirmedInOnePastOrder": null,
+      "policy": "이름 또는 식별번호 미확인, 원문 유지"
+    }
+  ],
+  "reservationVocabulary": [
+    "예약",
+    "오늘",
+    "내일",
+    "모레",
+    "일요일",
+    "토요일",
+    "월요일",
+    "픽업",
+    "방문수령",
+    "셀프 픽업",
+    "입금 완료",
+    "적립 완료",
+    "적립 해당 없음",
+    "방문 완료",
+    "금실 특",
+    "금실 상",
+    "설향 대",
+    "설향 중",
+    "설향 소"
+  ],
+  "farmVocabulary": [
+    "런너",
+    "삽수",
+    "삽목",
+    "모주",
+    "정식",
+    "잎솎이",
+    "수직재배",
+    "GAP",
+    "FCU",
+    "총채벌레",
+    "끈끈이트랩",
+    "잿빛곰팡이",
+    "알루미늄 스크린",
+    "온실",
+    "육묘"
+  ],
+  "notAutomaticallyCorrect": [
+    "고객 성명 전체",
+    "전화번호 끝 4자리",
+    "품종·등급이 불확실한 단어",
+    "수령 날짜 미언급",
+    "결제 완료 여부",
+    "적립 완료 여부"
+  ],
+  "sampleUtterances": [
+    "김유경 내일 금시 특 두 개 비타 하나",
+    "조윤서 오늘 중 세계",
+    "김찬종 내일 금시 특2개",
+    "안태복 내일 대자 세계",
+    "이동성 내일 비타킹 하나 서량 중 하나 오후 5시 픽업",
+    "김유경 12월 24일 비타킹 하나 금실하나"
+  ]
+}</script>
+<script>
+/* 오늘땄데이딸기농장 | 음성 텍스트 후처리 엔진 v1.0
+ * 추가 API 비용 0원. 음성 인식 자체가 아닌 받아쓰기 결과 정리.
+ * 사용자 확인 후 저장: 본 파일은 어떤 네트워크/DB에도 쓰지 않습니다.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.FarmVoice = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const DICTIONARY_VERSION='2026-12-21-v1.0';
+  const CULTIVARS=['설향','금실','비타킹','킹스베리'];
+  const suggestions={
+    '김재원':'과거 한 주문에서 김재일로 정정됨. 동일인 여부 확인하세요.',
+    '다스쿠치':'과거 한 주문에서 파스쿠치로 정정됨. 고객명을 확인하세요.',
+    '태훈맘':'태은맘과 동일 고객으로 확인됐으나, 표시명은 직접 선택하세요.',
+    '김제일':'김재일과 동일인인지 확인되지 않았어요. 임의로 바꾸지 않습니다.',
+    '정복 복숭':'고객명 원문이 불명확해 직접 확인이 필요해요.',
+    '라 6호':'이름인지 식별번호인지 확인이 필요해요.'
+  };
+  function isoShift(base,days){const v=new Date(base+'T12:00:00+09:00'); if(Number.isNaN(v.getTime()))return '';v.setUTCDate(v.getUTCDate()+days);return v.toISOString().slice(0,10)}
+  function parseDate(phrase,base){
+    const a=String(phrase||'');
+    let m=a.match(/(?:(20\d{2})\s*년\s*)?(1[0-2]|0?[1-9])\s*월\s*(3[01]|[12]?\d)\s*일/);
+    if(m){const y=Number(m[1]||base.slice(0,4)),month=Number(m[2]),day=Number(m[3]);let d=new Date(Date.UTC(y,month-1,day)); if(d.getUTCMonth()!==month-1)return null; if(!m[1]&&d.toISOString().slice(0,10)<base)d=new Date(Date.UTC(y+1,month-1,day));return d.toISOString().slice(0,10)}
+    m=a.match(/(?:^|\s)(3[01]|[12]?\d)\s*일(?=\s|$)/);
+    if(m){const day=Number(m[1]),year=Number(base.slice(0,4)),month=Number(base.slice(5,7));let d=new Date(Date.UTC(year,month-1,day));if(d.getUTCMonth()!==month-1)return null;let date=d.toISOString().slice(0,10);if(date<base){d=new Date(Date.UTC(year,month,day));if(d.getUTCDate()!==day)return null;date=d.toISOString().slice(0,10)}return date}
+    if(/모레/.test(a))return isoShift(base,2);
+    if(/내일/.test(a))return isoShift(base,1);
+    if(/오늘/.test(a))return base;
+    m=a.match(/(이번\s*주|다음\s*주)?\s*([월화수목금토일])요일/);
+    if(m){const week={일:0,월:1,화:2,수:3,목:4,금:5,토:6};const d=new Date(base+'T12:00:00+09:00');const today=d.getUTCDay();let diff=(week[m[2]]-today+7)%7;if(m[1]?.replace(/\s/g,'')==='다음주')diff+=7;return isoShift(base,diff)}
+    return '';
+  }
+  function parseTime(phrase){const a=String(phrase||'');let m=a.match(/(오전|오후)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})분)?/);if(m){let hour=Number(m[2]);const minute=Number(m[3]||0);if(hour<1||hour>12||minute>59)return {value:'',warning:'시간 표현을 확인하세요.'};hour=hour%12+(m[1]==='오후'?12:0);return {value:String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0'),warning:''}}
+    m=a.match(/(?:^|\s)(\d{1,2})\s*시(?:\s*(\d{1,2})분)?(?=\s|$|픽업|방문|수령)/);if(!m)return {value:'',warning:''};const h=Number(m[1]),mi=Number(m[2]||0);if(h>23||mi>59)return {value:'',warning:'시간 표현을 확인하세요.'};if(h<=12)return {value:'',warning:'‘'+m[1]+'시’가 오전/오후 중 언제인지 확인해 주세요.'};return {value:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'),warning:''};
+  }
+  function normalize(raw){let text=String(raw||'').trim(), corrections=[],warnings=[]; const change=(pattern,word,reason)=>{text=text.replace(pattern,(match)=>{if(match!==word)corrections.push(match+' → '+word+(reason?' ('+reason+')':''));return word})};
+    // 길이가 긴 명칭부터, 예약 문맥에서만 사용. 일반 텍스트 교정기로 사용하지 않습니다.
+    change(/랭킹스베리|김스베리|킹스\s*배리/g,'킹스베리');
+    change(/비자킹/g,'비타킹');
+    change(/서량|서령|설량/g,'설향');
+    change(/서양(?=\s*(?:대|중|소|특|상|\d|하나|두|세|세계|개|$))/g,'설향','예약 맥락');
+    change(/(?:금시|금씨)(?=\s*(?:특|상|대|중|소|\d|하나|두|세|세계|개|$))/g,'금실');
+    text=text.replace(/(^|\s)금(?=\s*(?:특|상|대|중|소|\d|하나|한\s*개|두|세|세계|개))/g,(_whole,lead)=>{corrections.push('금 → 금실 (예약 약칭)');return lead+'금실'});
+    text=text.replace(/(^|\s)설(?=\s*(?:특|상|대|중|소|\d|하나|한\s*개|두|세|세계|개))/g,(_whole,lead)=>{corrections.push('설 → 설향 (예약 약칭)');return lead+'설향'});
+    change(/비타(?=\s*(?:\d|하나|한\s*개|두|세|네|세계|개|$))/g,'비타킹');
+    change(/대자(?=\s*(?:세계|세\s*개|세개|네|두|하나|\d))/g,'대');
+    if(/비타민/.test(text))warnings.push('‘비타민’은 일반 단어와 품종이 겹칠 수 있어 비타킹으로 자동 변경하지 않았어요.');
+    return {text,corrections:[...new Set(corrections)],warnings};
+  }
+  const QUANTITIES=[
+    {v:1,p:/하나|한\s*개|한개|한계|한개요|한\s*계/},
+    {v:2,p:/둘|두\s*개|두개/},
+    {v:3,p:/셋|세\s*개|세개|세계/},
+    {v:4,p:/넷|네\s*개|네개/},
+    {v:5,p:/다섯\s*개|다섯개/},
+  ];
+  function parseItemFragment(raw, variety, warnings){let t=raw.trim();let size='미확인',qty=null;
+    let match=t.match(/^\s*(\d{1,3})\s*(특|상|대|중|소)(?=\s|개|$)/);
+    if(match){qty=Number(match[1]);size=match[2]}
+    else{
+      match=t.match(/^\s*(특|상|대|중|소|500\s*g|1\s*kg)(?=\s|\d|하나|한|두|세|세계|네|넷|다섯|$)/);
+      if(match)size=match[1].replace(/\s/g,'');
+    }
+    if(qty===null){match=t.match(/(\d{1,3})\s*(개|박스|팩|판|킬로|키로|kg)?/i);if(match)qty=Number(match[1])}
+    if(qty===null){for(const p of QUANTITIES){if(p.p.test(t)){qty=p.v;break}}}
+    if(qty===null){warnings.push(variety+' 수량을 알아듣지 못했어요. 직접 확인해 주세요.');return null}
+    if(qty<1||qty>999){warnings.push(variety+' 수량이 비정상적이에요.');return null}
+    return {variety,size,qty};
+  }
+  function cleanupHeader(s){return s.replace(/(?:20\d{2}\s*년\s*)?(?:1[0-2]|0?[1-9])\s*월\s*(?:3[01]|[12]?\d)\s*일/g,' ')
+    .replace(/(?:이번\s*주|다음\s*주)?\s*[월화수목금토일]요일/g,' ')
+    .replace(/(?:^|\s)(?:3[01]|[12]?\d)\s*일(?=\s|$)/g,' ')
+    .replace(/오늘|내일|모레/g,' ')
+    .replace(/(?:오전|오후)\s*\d{1,2}\s*시(?:\s*\d{1,2}분)?/g,' ')
+    .replace(/\d{1,2}\s*시(?:\s*\d{1,2}분)?/g,' ')
+    .replace(/픽업|방문수령|방문|수령|예약|할게|주세요/g,' ')
+    .replace(/^[\s,.:·]+|[\s,.:·]+$/g,'').replace(/\s+/g,' ')
+    .replace(/^(?:어|음)\s+/,'').trim();
+  }
+  function parse(input, baseDate){const base=/^\d{4}-\d{2}-\d{2}$/.test(baseDate||'')?baseDate:new Date().toISOString().slice(0,10);const norm=normalize(input);const warnings=[...norm.warnings],items=[];let s=norm.text;let blocked=false;const pickup=parseDate(s,base);const t=parseTime(s);if(t.warning)warnings.push(t.warning);if(!pickup)warnings.push('수령일을 알 수 없어요. 저장 전에 날짜를 선택하세요.');
+    // 날짜·시각을 제거한 뒤 고객명과 품종을 분리합니다.
+    s=cleanupHeader(s);
+    const matches=[...s.matchAll(/설향|금실|비타킹|킹스베리/g)];let customer='',ident='';
+    if(matches.length){let head=s.slice(0,matches[0].index).trim();const m=head.match(/^(.*?)\s+(\d{4})$/);if(m){head=m[1];ident=m[2];warnings.push('4자리 숫자 '+ident+'는 전체 전화번호가 아니므로 고객 식별 메모로만 취급하세요.')}customer=head;
+      for(let i=0;i<matches.length;i++){
+        const m=matches[i],after=s.slice(m.index+m[0].length,i+1<matches.length?matches[i+1].index:undefined);
+        if(i+1<matches.length&&/(?:개|박스|팩|판|하나|세계|\d)\s+[가-힣]{2,6}\s*$/.test(after)){warnings.push('한 문장에 여러 고객이 있는 것 같아요. 고객별로 나눠 입력하세요.');blocked=true;}
+        const item=parseItemFragment(after,m[0],warnings);if(item)items.push(item);
+      }
+    }else{
+      // 품종을 생략하면 설향으로 해석한다는 농장 확정 규칙. 규격+수량이 있어야만 적용.
+      const m=s.match(/\s(특|상|대|중|소|대자)\s*(?=\d|하나|한|두|세|세계|네|넷|다섯)/);
+      if(m){customer=s.slice(0,m.index).trim();let item=parseItemFragment(s.slice(m.index).trim().replace(/^대자/,'대'),'설향',warnings);if(item){items.push(item);warnings.push('품종이 생략되어 농장 기본 규칙에 따라 설향으로 정리했어요.')}}
+      else{customer=s.trim();warnings.push('품종과 수량을 함께 찾지 못했어요. 직접 선택해 주세요.')}
+    }
+    if(!customer)warnings.push('고객명을 구분하지 못했어요. 직접 확인해 주세요.');
+    const multipleDateWords=(String(input).match(/(?:오늘|내일|모레|(?:이번\s*주|다음\s*주)?\s*[월화수목금토일]요일|\d{1,2}\s*월\s*\d{1,2}\s*일)/g)||[]);
+    if(multipleDateWords.length>1){warnings.push('서로 다른 날짜가 한 문장에 있어요. 날짜별로 나눠 등록하세요.');blocked=true;}
+    if(customer.includes(' ')){warnings.push('고객명이 여러 단어예요. 이름과 별도 메모가 섞였는지 확인하세요.')}
+    if(suggestions[customer])warnings.push('고객명 확인: '+suggestions[customer]);
+    const dateRisk=/\d{1,2}\s*시/.test(input)&&!/(?:오전|오후)/.test(input)&&!t.value;
+    if(/입금\s*완료|결제\s*완료|적립\s*완료/.test(input))warnings.push('입금·적립 상태는 음성만으로 자동 확정하지 않습니다. 실제 확인 후 체크하세요.');
+    const unique=[];for(const i of items){const x=unique.find(x=>x.variety===i.variety&&x.size===i.size);if(x)x.qty+=i.qty;else unique.push({...i})}
+    return {source:String(input||''),normalized:norm.text,customer,ident,pickup,time:t.value,items:unique,corrections:norm.corrections,warnings:[...new Set(warnings)],dictionaryVersion:DICTIONARY_VERSION,reviewRequired:true,blocked};
+  }
+  return {parse,normalize,parseDate,parseTime,version:DICTIONARY_VERSION,source:'오늘땄데이딸기농장'};
+});
+
+</script>
+<script>
+'use strict';
+/* 오늘땄데이딸기농장 | 고객예약관리 1.3 (로그인·서버저장 테스트판)
+ * 기존 장부의 Google ID token -> Supabase Auth 및 PKCE 방식을 참고.
+ * app_storage RLS는 DB에서 별도 검증 필요. publishable key는 비밀키 아님.
+ */
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SUPABASE_URL='https://ajkgbynysdjtmhnvqvmp.supabase.co';
+const SUPABASE_KEY='sb_publishable_prfSTyKUmTxThJufWKC-OA_UhQUMiku';
+const GOOGLE_CLIENT_ID='72682568125-m0komb7jc0id60cjk64e2i0210ifcf8g.apps.googleusercontent.com';
+const ALLOWED_EMAILS=['ilbs1977@gmail.com','newaidida@gmail.com'];
+const SESSION_KEY='farm-ledger-sb-session'; // 다른 농장 장부와 동일 도메인에서 로그인 공유
+const PKCE_KEY='farm-reservation-google-pkce-v1';
+const RECORD_PREFIX='farm-reservation-v1-';
+const SAFETY_PREFIX='farm-reservation-safety-v1-';
+const SCHEMA='farm-reservation-cloud-v1';
+const DAYS=7;
+const varieties=['설향','금실','비타킹','킹스베리'];
+const sizes=['미확인','특','상','대','중','소','500g','1kg'];
+let session=null,authBusy=false,authenticated=false,requestBusy=false,loaded=false,refreshTimer=null;
+let rows=new Map(),snapshots=new Map(),toastTimer,voiceParsed=null;
+const nowISO=()=>new Date().toISOString();
+const dateK=(delta=0)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=k=>p.find(x=>x.type===k).value;const d=new Date(`${get('year')}-${get('month')}-${get('day')}T12:00:00+09:00`);d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10)};
+const addDays=(date,n)=>{const d=new Date(date+'T12:00:00+09:00');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const toast=t=>{const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',3600)};
+const authStatus=t=>{$('#authStatus').textContent=t};
+function showStatus(t){$('#syncStatus').textContent=t;}
+function isAllowed(email){return !!email&&ALLOWED_EMAILS.includes(String(email).toLowerCase())}
+function clearRefresh(){if(refreshTimer){clearTimeout(refreshTimer);refreshTimer=null}}
+function saveSession(){try{if(session)localStorage.setItem(SESSION_KEY,JSON.stringify(session));else localStorage.removeItem(SESSION_KEY)}catch{}}
+function loadSession(){try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{session=null}}
+function forgetSession(){session=null;clearRefresh();saveSession()}
+function scheduleRefresh(expiresIn){clearRefresh();refreshTimer=setTimeout(()=>{refreshSession().then(ok=>{if(!ok)lockApp('로그인이 만료되었습니다. 다시 로그인해 주세요.')})},Math.max(30,(expiresIn||3600)-120)*1000)}
+function setSession(data){const email=data?.user?.email||session?.email;if(!data?.access_token||!data?.refresh_token||!isAllowed(email))throw Error('등록된 Google 계정인지 확인해 주세요.');session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:Math.floor(Date.now()/1000)+(data.expires_in||3600),email:String(email).toLowerCase()};saveSession();scheduleRefresh(data.expires_in)}
+async function exchangeIdToken(idToken){const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=id_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({provider:'google',id_token:idToken})});if(!r.ok)throw Error('Google 인증에 실패했습니다.');setSession(await r.json())}
+async function refreshSession(){if(!session?.refresh_token)return false;try{const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});if(!r.ok)throw Error('만료');setSession(await r.json());return true}catch{forgetSession();return false}}
+async function ensureSession(){if(!session?.access_token||!isAllowed(session.email))return false;if(session.expires_at-Math.floor(Date.now()/1000)>65)return true;return refreshSession()}
+function lockApp(message='등록된 계정으로 로그인해 주세요.') {authenticated=false;loaded=false;rows.clear();snapshots.clear();$('#appMain').inert=true;$('#authGate').hidden=false;$('#authGate').style.display='flex';$('#accountStatus').textContent='';showStatus('로그인 필요');authStatus(message)}
+async function acceptLogin(){if(!await ensureSession()){lockApp();return;}const response=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token},cache:'no-store'});if(!response.ok)throw Error('서버 인증을 확인하지 못했어요.');const user=await response.json();if(!isAllowed(user?.email)){forgetSession();lockApp('허용되지 않은 Google 계정입니다.');return}session.email=String(user.email).toLowerCase();saveSession();authenticated=true;$('#authGate').hidden=true;$('#authGate').style.display='none';$('#appMain').inert=false;$('#accountStatus').textContent='로그인: '+session.email;await loadCloud()}
+function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'')}
+async function directLogin(){if(authBusy)return;authBusy=true;authStatus('Google 로그인 화면으로 이동하고 있어요.');try{const secret=base64url(crypto.getRandomValues(new Uint8Array(48)));const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))));sessionStorage.setItem(PKCE_KEY,secret);const target=new URL(SUPABASE_URL+'/auth/v1/authorize');target.search=new URLSearchParams({provider:'google',redirect_to:new URL('reservations.html?oauth=1',location.href).href,code_challenge:challenge,code_challenge_method:'s256'}).toString();location.assign(target.href)}catch(e){authStatus('직접 로그인에 실패했어요. Chrome에서 다시 시도해 주세요.');authBusy=false}}
+async function finishLoginRedirect(){const u=new URL(location.href);if(u.searchParams.get('oauth')!=='1')return false;const code=u.searchParams.get('code');let verifier='';try{verifier=sessionStorage.getItem(PKCE_KEY)||'';sessionStorage.removeItem(PKCE_KEY)}catch{}history.replaceState(null,'',u.pathname);if(!code||!verifier)throw Error('로그인 인증 정보가 만료됐어요.');const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:verifier})});if(!r.ok)throw Error('Google 로그인 연결에 실패했어요.');setSession(await r.json());return true}
+function loadGoogleButton(){if(authenticated)return;const slot=$('#googleButton');slot.replaceChildren();if(window.google?.accounts?.id){try{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async v=>{if(authBusy)return;authBusy=true;authStatus('계정을 확인하는 중이에요.');try{await exchangeIdToken(v.credential);await acceptLogin()}catch(e){forgetSession();authStatus(e.message)}finally{authBusy=false}}});google.accounts.id.renderButton(slot,{theme:'outline',size:'large',text:'signin_with',locale:'ko'});authStatus('등록된 Google 계정으로 로그인하세요.')}catch{authStatus('Google 버튼 표시 실패. 직접 로그인 버튼을 이용해 주세요.')}}else{authStatus('Google 로그인 버튼을 불러오지 못했어요. 직접 로그인할 수 있어요.')}}
+async function initAuth(){lockApp('로그인 확인 중이에요.');try{if(await finishLoginRedirect()){await acceptLogin();return}loadSession();if(await ensureSession()){await acceptLogin();return}forgetSession()}catch(e){forgetSession();authStatus(e.message)}const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.onload=loadGoogleButton;script.onerror=()=>authStatus('Google 버튼을 불러오지 못했어요. 직접 로그인하세요.');document.head.append(script);loadGoogleButton()}
+function recordValid(o){return !!(o&&o.schema===SCHEMA&&typeof o.id==='string'&&/^[a-f0-9-]{36}$/.test(o.id)&&typeof o.customer==='string'&&o.customer.length>0&&o.customer.length<80&&typeof o.phone==='string'&&o.phone.length<=40&&/^\d{4}-\d{2}-\d{2}$/.test(o.pickup)&&typeof o.time==='string'&&o.time.length<10&&typeof o.note==='string'&&o.note.length<=1500&&Array.isArray(o.items)&&o.items.length>=1&&o.items.length<=20&&o.items.every(i=>varieties.includes(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999)&&['unknown','unpaid','paid'].includes(o.payment)&&['pending','done','na'].includes(o.reward)&&['pending','done','noshow'].includes(o.visit)&&(!o.completedAt||Number.isFinite(Date.parse(o.completedAt)))&&(!o.deletedAt||Number.isFinite(Date.parse(o.deletedAt))))}
+const isComplete=o=>o.payment==='paid'&&o.visit==='done'&&(o.reward==='done'||o.reward==='na');
+function listActive(){return [...rows.values()].map(v=>v.value).filter(o=>!o.completedAt&&!o.deletedAt)}
+function listCompleted(){return [...rows.values()].map(v=>v.value).filter(o=>!!o.completedAt&&!o.deletedAt)}
+function listDeleted(){return [...rows.values()].map(v=>v.value).filter(o=>!!o.deletedAt)}
+function cloudHeaders(){if(!session?.access_token||!isAllowed(session.email))throw Error('인증 필요');return {apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'}}
+async function api(path,options={}){if(!authenticated||!await ensureSession()){forgetSession();lockApp('로그인 시간이 만료됐어요.');throw Error('로그인을 다시 해 주세요.')}const res=await fetch(SUPABASE_URL+'/rest/v1/app_storage'+path,{...options,headers:{...cloudHeaders(),...(options.headers||{})},cache:'no-store'});if(res.status===401||res.status===403){lockApp('서버 접근 권한을 확인할 수 없어요. 관리자에게 문의해 주세요.');throw Error('서버 접근이 차단되었어요. (권한 확인 필요)')}if(!res.ok)throw Error('서버 연결 실패 ('+res.status+'). 저장되지 않았어요.');const j=await res.json();if(!Array.isArray(j))throw Error('서버 응답 형식 오류');return j}
+const recordKey=id=>RECORD_PREFIX+id;
+async function scan(prefix){const found=new Map();for(let offset=0;offset<5000;offset+=500){const qs='?select=key,value,shared&shared=eq.true&key=like.'+encodeURIComponent(prefix)+'*&order=key.asc&limit=500&offset='+offset;const arr=await api(qs);for(const row of arr){if(!row.key.startsWith(prefix)||typeof row.value!=='string'||found.has(row.key))throw Error('서버 기록 검증 오류');found.set(row.key,row.value)}if(arr.length<500)return found}throw Error('기록이 너무 많습니다. 전체를 불러오지 못해 저장을 차단합니다.')}
+function safetyValid(o){return !!(o&&o.schema==='farm-reservation-safety-v1'&&typeof o.id==='string'&&Number.isFinite(Date.parse(o.at))&&recordValid(o.before))}
+async function loadCloud(){if(requestBusy)return;requestBusy=true;loaded=false;controls();showStatus('서버 예약 기록을 확인 중이에요…');try{const [rr,ss]=await Promise.all([scan(RECORD_PREFIX),scan(SAFETY_PREFIX)]);const newRows=new Map(),newSnap=new Map();for(const [key,raw] of rr){let o;try{o=JSON.parse(raw)}catch{throw Error('예약 데이터 JSON 오류: '+key)}if(!recordValid(o)||recordKey(o.id)!==key)throw Error('예약 기록 검증 실패. 저장을 차단했습니다: '+key);newRows.set(key,{raw,value:o})}for(const [key,raw] of ss){let o;try{o=JSON.parse(raw)}catch{throw Error('백업 기록 JSON 오류: '+key)}if(!safetyValid(o))throw Error('백업 기록 검증 실패. 저장을 차단했습니다: '+key);newSnap.set(key,{raw,value:o})}rows=newRows;snapshots=newSnap;loaded=true;showStatus('서버 연결됨 · '+new Date().toLocaleTimeString('ko-KR')+'에 확인');render();requestBusy=false;controls();await purgeExpired()}catch(e){loaded=false;showStatus('자료를 불러오지 못했어요. '+e.message);requestBusy=false;controls();render()}}
+function controls(){const enabled=authenticated&&loaded&&!requestBusy;document.querySelectorAll('[data-write]').forEach(el=>el.disabled=!enabled);$('#reloadButton').disabled=requestBusy;$('#signoutButton').disabled=requestBusy}
+async function runWrite(task){if(!authenticated||!loaded||requestBusy)return toast('서버 연결 상태를 확인해 주세요.');requestBusy=true;controls();try{const result=await task();render();showStatus('서버 저장 완료 · '+new Date().toLocaleTimeString('ko-KR'));return result}catch(e){toast('저장 실패 · '+e.message);alert('저장하지 못했어요. 기존 데이터는 유지됩니다.\n'+e.message+'\n다시 불러온 후 확인해 주세요.');await loadCloudAfterFail();return false}finally{requestBusy=false;controls()}}
+async function loadCloudAfterFail(){requestBusy=false;await loadCloud();requestBusy=true}
+function uid(){if(!crypto.randomUUID)throw Error('보안 연결(HTTPS)에서 앱을 실행해 주세요.');return crypto.randomUUID()}
+async function createCloudRecord(o){if(!recordValid(o))throw Error('예약 데이터가 올바르지 않습니다.');const key=recordKey(o.id),raw=JSON.stringify(o),backup={schema:'farm-reservation-safety-v1',id:o.id,before:o,at:nowISO()},bk=SAFETY_PREFIX+uid(),bkRaw=JSON.stringify(backup);const payload=[{key,shared:true,value:raw},{key:bk,shared:true,value:bkRaw}];const got=await api('',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)});if(got.length!==2||!payload.every(x=>got.some(y=>x.key===y.key&&x.value===y.value)))throw Error('새 예약/최초 백업을 함께 저장하지 못했어요. 서버를 다시 확인하세요.');rows.set(key,{raw,value:o});snapshots.set(bk,{raw:bkRaw,value:backup});return true}
+async function backupBefore(o){const backup={schema:'farm-reservation-safety-v1',id:o.id,before:o,at:nowISO()};const key=SAFETY_PREFIX+uid(),raw=JSON.stringify(backup);const found=await api('',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify([{key,shared:true,value:raw}])});if(found.length!==1)throw Error('안전 백업 생성 실패. 수정하지 않았습니다.');snapshots.set(key,{raw,value:backup});}
+async function patchCloudRecord(old,next){if(!recordValid(next)||old.id!==next.id)throw Error('예약 데이터 확인 실패');const key=recordKey(old.id),st=rows.get(key);if(!st)throw Error('기존 예약을 찾지 못했습니다.');await backupBefore(old);const raw=JSON.stringify(next);const quoted='"'+st.raw.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';const qs='?'+new URLSearchParams({key:'eq.'+key,shared:'eq.true',value:'in.('+quoted+')'}).toString();let changed=[];let problem=null;try{changed=await api(qs,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({value:raw})})}catch(e){problem=e}if(changed.length!==1||changed[0].key!==key||changed[0].value!==raw){const current=await api('?'+new URLSearchParams({key:'eq.'+key,shared:'eq.true',select:'key,value'}).toString());if(current.length===1&&current[0].value===raw){rows.set(key,{raw,value:next});return true}if(current.length===1&&current[0].value===st.raw)throw Error(problem?.message||'서버가 수정을 반영하지 않았어요.');throw Error('다른 기기에서 예약이 변경됐어요. 새로고침 후 다시 확인하세요.')}rows.set(key,{raw,value:next});return true}
+async function deleteCloudKey(key){const got=await api('?key=eq.'+encodeURIComponent(key)+'&shared=eq.true',{method:'DELETE',headers:{Prefer:'return=representation'}});if(got.length!==1)return false;return true}
+async function purgeExpired(){if(!loaded||requestBusy)return;const threshold=Date.now()-DAYS*864e5;const expired=[...rows.entries()].filter(([_,v])=>{const d=v.value.completedAt||v.value.deletedAt;return d&&Date.parse(d)<threshold});const oldSnaps=[...snapshots.entries()].filter(([_,v])=>Date.parse(v.value.at)<threshold||expired.some(([k])=>v.value.id===rows.get(k)?.value.id));if(!expired.length&&!oldSnaps.length)return;requestBusy=true;controls();let fail=0;for(const [k] of oldSnaps){try{if(await deleteCloudKey(k))snapshots.delete(k);else fail++}catch{fail++}}for(const [k,v] of expired){if([...snapshots.values()].some(s=>s.value.id===v.value.id)) {fail++;continue}try{if(await deleteCloudKey(k))rows.delete(k);else fail++}catch{fail++}}requestBusy=false;controls();render();if(fail)showStatus('완료 기록 자동 삭제 중 일부 오류. 다시 불러와 확인해 주세요.');else showStatus('서버 연결됨 · 만료된 완료 기록 정리됨')}
+function statMessage(o){if(o.visit==='noshow')return ['미수령 · 확인 필요','warn'];if(o.payment!=='paid')return ['결제 확인 필요','warn'];if(o.visit!=='done')return ['방문 확인 필요','warn'];if(o.reward==='pending')return ['적립 처리 필요','warn'];return [o.reward==='na'?'적립 해당 없음 · 마감':'모든 확인 완료','ok']}
+function isPending(o){return o.payment!=='paid'||o.visit!=='done'||o.reward==='pending'}
+function render(){const day=$('#filterDate').value;const all=listActive();const onDay=all.filter(o=>o.pickup===day);$('#stat-total').textContent=onDay.length;$('#stat-pay').textContent=onDay.filter(o=>o.payment!=='paid').length;$('#stat-visit').textContent=onDay.filter(o=>o.visit!=='done').length;$('#stat-reward').textContent=onDay.filter(o=>o.reward==='pending').length;const search=$('#search').value.trim().toLowerCase(),state=$('#filterState').value;const visible=onDay.filter(o=>(!search||o.customer.toLowerCase().includes(search)||o.phone.includes(search))&&(state==='all'||state==='pending'&&isPending(o)||state==='paid'&&o.payment==='paid'||state==='visited'&&o.visit==='done')).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')||a.customer.localeCompare(b.customer,'ko'));$('#listTitle').textContent=day.replace(/-/g,'. ')+' 예약';$('#listCount').textContent=visible.length+'건';$('#list').innerHTML=visible.length?visible.map(o=>{const [message,cls]=statMessage(o),qty=o.items.reduce((a,i)=>a+i.qty,0),sel=(f,labels,vals)=>`<select data-id="${esc(o.id)}" data-field="${f}" data-write aria-label="${esc(o.customer)} ${f}" ${!loaded||requestBusy?'disabled':''}>${vals.map((v,i)=>`<option value="${v}" ${o[f]===v?'selected':''}>${labels[i]}</option>`).join('')}</select>`;return `<article class="card ${cls==='ok'?'good':'focus'}"><div class="cardhead"><div><div class="customer">${esc(o.customer)}</div><div class="sub">${o.time?esc(o.time)+' 픽업 · ':''}${o.phone?esc(o.phone)+' · ':''}총 ${qty}개</div></div><span class="pill warn">확인 필요</span></div><div class="items">${o.items.map(i=>`${esc(i.variety)} ${i.size==='미확인'?'':esc(i.size)+' '}<b>${i.qty}개</b>`).join(' · ')}</div>${o.note?`<div class="sub">📝 ${esc(o.note)}</div>`:''}<div class="checks"><div><label>① 결제</label>${sel('payment',['미확인','미입금','입금 완료'],['unknown','unpaid','paid'])}</div><div><label>② 방문</label>${sel('visit',['방문 전','방문 완료','미수령'],['pending','done','noshow'])}</div><div><label>③ 적립</label>${sel('reward',['미처리','적립 완료','해당 없음'],['pending','done','na'])}</div></div><div class="cardfooter"><span class="message ${cls==='ok'?'ok':''}">${esc(message)}</span><span class="row"><button type="button" class="btn secondary small" data-edit="${esc(o.id)}" data-write>수정</button><button type="button" class="btn danger small" data-delete="${esc(o.id)}" data-write>삭제</button></span></div></article>`}).join(''):'<div class="empty">표시할 예약이 없어요. 로그인 후 ‘+ 예약 등록’으로 등록하세요.</div>';
+const archived=listCompleted().filter(o=>o.pickup===day).sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));$('#completedTitle').textContent=`완료 보관함 · 7일 복구 (${archived.length}건)`;$('#completedList').innerHTML=archived.length?archived.map(o=>`<div class="completed-row"><div class="completed-main"><b>${esc(o.customer)}</b> · ${esc(o.pickup)} · ${o.items.reduce((a,i)=>a+i.qty,0)}개<small>${o.items.map(i=>esc(i.variety)+' '+esc(i.size)+' '+i.qty+'개').join(' · ')}</small><small>완료: ${new Date(o.completedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></div><button type="button" class="btn secondary small" data-restore="${esc(o.id)}" data-write ${!loaded||requestBusy?'disabled':''}>되돌리기</button></div>`).join(''):'<p class="caption">이 날짜의 완료 예약이 없어요.</p>';const deleted=listDeleted();$('#deletedTitle').textContent='최근 삭제 · 7일 복구 ('+deleted.length+'건)';$('#deletedList').innerHTML=deleted.length?deleted.map(o=>`<div class="completed-row"><div class="completed-main"><b>${esc(o.customer)}</b> · ${esc(o.pickup)}<small>삭제: ${new Date(o.deletedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></div><button type="button" class="btn secondary small" data-undelete="${esc(o.id)}" data-write ${!loaded||requestBusy?'disabled':''}>복구</button></div>`).join(''):'<p class="caption">삭제한 예약이 없어요.</p>';controls()}
+function addItemRow(item={variety:'설향',size:'미확인',qty:1}){const row=document.createElement('div');row.className='itemrow';row.innerHTML=`<select aria-label="품종">${varieties.map(v=>`<option ${v===item.variety?'selected':''}>${v}</option>`).join('')}</select><select aria-label="규격">${sizes.map(v=>`<option ${v===item.size?'selected':''}>${v}</option>`).join('')}</select><input type="number" min="1" max="999" aria-label="수량" value="${Number(item.qty)}" required><button type="button" aria-label="품목 삭제">×</button>`;row.querySelector('button').onclick=()=>{if($('#itemRows').children.length<=1)return toast('품목을 최소 하나 입력해 주세요.');row.remove()};$('#itemRows').append(row)}
+function openEditor(id){const o=id?rows.get(recordKey(id))?.value:null;$('#editorTitle').textContent=o?'예약 수정':'예약 등록';$('#editingId').value=o?.id||'';$('#customer').value=o?.customer||'';$('#phone').value=o?.phone||'';$('#pickupDate').value=o?.pickup||$('#filterDate').value;$('#pickupTime').value=o?.time||'';$('#note').value=o?.note||'';$('#itemRows').replaceChildren();(o?.items||[{variety:'설향',size:'미확인',qty:1}]).forEach(addItemRow);$('#editor').showModal();$('#customer').focus()}
+async function submitOrder(e){e.preventDefault();const id=$('#editingId').value,old=id?rows.get(recordKey(id))?.value:null;const o={schema:SCHEMA,id:old?.id||uid(),customer:$('#customer').value.trim(),phone:$('#phone').value.trim(),pickup:$('#pickupDate').value,time:$('#pickupTime').value,note:$('#note').value.trim(),items:[...$('#itemRows').children].map(r=>({variety:r.children[0].value,size:r.children[1].value,qty:Number(r.children[2].value)})),payment:old?.payment||'unknown',visit:old?.visit||'pending',reward:old?.reward||'pending',completedAt:old?.completedAt||null,deletedAt:null,updatedAt:nowISO()};if(!recordValid(o))return alert('고객명, 날짜, 품종과 수량을 확인해 주세요.');const ok=await runWrite(()=>old?patchCloudRecord(old,o):createCloudRecord(o));if(ok){$('#editor').close();$('#filterDate').value=o.pickup;render();toast('서버에 예약을 저장했어요.')}}
+async function updateField(t){const old=rows.get(recordKey(t.dataset.id))?.value;if(!old)return;const field=t.dataset.field,value=t.value;if(!['payment','visit','reward'].includes(field))return;if(field==='reward'&&value==='done'&&(old.payment!=='paid'||old.visit!=='done')){t.value=old[field];return alert('결제·방문 완료를 먼저 확인한 뒤 적립을 완료로 표시해 주세요.')}if(field==='reward'&&value==='na'&&old.visit!=='done'){t.value=old[field];return alert('적립 해당 없음은 방문 완료 뒤 표시해 주세요.')}if((field==='payment'||field==='visit')&&old.reward==='done'&&((field==='payment'&&value!=='paid')||(field==='visit'&&value!=='done'))&&!confirm('적립을 이미 처리한 고객입니다. 상태를 다시 변경할까요?')){t.value=old[field];return}const next={...old,[field]:value,updatedAt:nowISO()};if(isComplete(next))next.completedAt=nowISO();const ok=await runWrite(()=>patchCloudRecord(old,next));if(ok)toast(next.completedAt?'완료 처리돼 7일 보관함으로 옮겼어요.':'상태를 서버에 저장했어요.');else t.value=old[field]}
+async function softDelete(id){const old=rows.get(recordKey(id))?.value;if(!old||!confirm(`${old.customer} 예약을 삭제할까요?\n7일 안에 복구 가능한 안전 백업은 생성됩니다.`))return;const next={...old,deletedAt:nowISO(),updatedAt:nowISO()};const ok=await runWrite(()=>patchCloudRecord(old,next));if(ok)toast('예약을 목록에서 제거했어요. 7일간 백업됩니다.')}
+async function undeleteOrder(id){const old=rows.get(recordKey(id))?.value;if(!old||!old.deletedAt||!confirm(old.customer+' 예약을 복구할까요?'))return;const next={...old,deletedAt:null,updatedAt:nowISO()};const ok=await runWrite(()=>patchCloudRecord(old,next));if(ok)toast('삭제한 예약을 복구했어요.')}
+async function restoreOrder(id){const old=rows.get(recordKey(id))?.value;if(!old||!old.completedAt||!confirm(`${old.customer} 예약을 다시 진행 목록으로 돌릴까요?\n적립은 미처리로 변경하여 재확인합니다.`))return;const next={...old,completedAt:null,reward:'pending',updatedAt:nowISO()};const ok=await runWrite(()=>patchCloudRecord(old,next));if(ok)toast('예약을 다시 진행 목록으로 옮겼어요.')}
+function exportJson(){const data={schema:SCHEMA,exportedAt:nowISO(),orders:[...rows.values()].map(v=>v.value).filter(o=>!o.deletedAt)};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='오늘땄데이_예약서버백업_'+dateK()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+async function importJson(input){const f=input.files?.[0];if(!f)return;try{if(f.size>3e6)throw Error('백업 파일 용량이 너무 큽니다.');const d=JSON.parse(await f.text());if(d.schema!==SCHEMA||!Array.isArray(d.orders)||!d.orders.every(recordValid))throw Error('지원하지 않는 예약 백업 파일입니다.');const existing=new Set(rows.keys()),missing=d.orders.filter(o=>!existing.has(recordKey(o.id))&&!o.deletedAt&&!o.completedAt);if(!missing.length)return toast('추가할 새로운 예약이 없어요.');if(!confirm(`기존 예약은 덮어쓰지 않고, 없는 진행 중 예약 ${missing.length}건만 추가할까요?`))return;let done=0;for(const item of missing){const ok=await runWrite(()=>createCloudRecord(item));if(ok)done++;else break}toast(done+'건을 서버에 추가했어요.')}catch(e){alert('백업 복원 실패: '+e.message)}finally{input.value=''}}
+function showVoiceResult(p){const parts=[];parts.push(`<p><b>고객:</b> ${esc(p.customer||'확인 필요')} · <b>수령일:</b> ${esc(p.pickup||'직접 확인')} ${p.time?'· <b>픽업:</b> '+esc(p.time):''}</p>`);parts.push(`<p><b>상품:</b> ${p.items.map(i=>esc(i.variety)+' '+esc(i.size)+' '+i.qty+'개').join(' / ')||'확인 필요'}</p>`);if(p.corrections.length)parts.push('<p class="voice-transcript">교정: '+p.corrections.map(esc).join(' / ')+'</p>');if(p.warnings.length)parts.push('<ul class="voice-warning">'+p.warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul>');if(p.blocked)parts.push('<p class="voice-warning">여러 고객 또는 날짜가 혼재했을 수 있어 입력이 차단되었습니다.</p>');else parts.push('<p>최종 확인 후에만 서버에 저장됩니다.</p>');$('#voicePreview').innerHTML=parts.join('');$('#voiceApplyBtn').disabled=!p.customer||!p.items.length||p.blocked||!loaded}
+function bind(){
+ $('#directLoginButton').onclick=directLogin;$('#retryLoginButton').onclick=loadGoogleButton;$('#signoutButton').onclick=()=>{if(confirm('공유 로그인 세션에서 로그아웃할까요? 다른 농장 장부도 다시 로그인해야 할 수 있습니다.')){forgetSession();location.reload()}};
+ $('#reloadButton').onclick=loadCloud;$('#newButton').onclick=()=>openEditor();$('#closeDialog').onclick=()=>$('#editor').close();$('#cancelButton').onclick=()=>$('#editor').close();$('#addItem').onclick=()=>addItemRow();$('#orderForm').onsubmit=submitOrder;
+ $('#list').addEventListener('change',e=>{if(e.target.matches('select[data-field]'))updateField(e.target)});$('#list').addEventListener('click',e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit)openEditor(edit.dataset.edit);if(del)softDelete(del.dataset.delete)});
+ $('#completedList').addEventListener('click',e=>{const btn=e.target.closest('[data-restore]');if(btn)restoreOrder(btn.dataset.restore)});$('#deletedList').addEventListener('click',e=>{const btn=e.target.closest('[data-undelete]');if(btn)undeleteOrder(btn.dataset.undelete)});
+ $('#filterDate').onchange=render;$('#filterState').onchange=render;$('#search').oninput=render;
+ $('#todayButton').onclick=()=>{$('#filterDate').value=dateK();render()};$('#tomorrowButton').onclick=()=>{$('#filterDate').value=dateK(1);render()};$('#prevDay').onclick=()=>{$('#filterDate').value=addDays($('#filterDate').value,-1);render()};$('#nextDay').onclick=()=>{$('#filterDate').value=addDays($('#filterDate').value,1);render()};
+ $('#exportButton').onclick=exportJson;$('#importButton').onclick=()=>$('#importInput').click();$('#importInput').onchange=e=>importJson(e.target);
+ $('#voiceParseBtn').onclick=()=>{const content=$('#voiceText').value.trim();if(!content)return toast('먼저 음성 문장을 입력해 주세요.');voiceParsed=window.FarmVoice.parse(content,dateK());showVoiceResult(voiceParsed)};
+ $('#voiceApplyBtn').onclick=()=>{const p=voiceParsed;if(!p||p.blocked||!p.customer||!p.items.length)return;openEditor();$('#customer').value=p.customer;$('#pickupDate').value=p.pickup||'';$('#pickupTime').value=p.time||'';$('#itemRows').replaceChildren();p.items.forEach(addItemRow);$('#note').value=((p.ident?'고객번호(확인 필요): '+p.ident+'\n':'')+'음성 원문: '+p.source).slice(0,600);toast('고객명·품종·수량·수령일을 확인하고 저장하세요.')};
+ $('#voiceClearBtn').onclick=()=>{$('#voiceText').value='';$('#voicePreview').textContent='새 문장을 말한 후 정리 버튼을 누르세요.';$('#voiceApplyBtn').disabled=true;voiceParsed=null};
+ $('#downloadVoiceDict').onclick=()=>{const blob=new Blob([$('#farmVoiceDictionary').textContent],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='오늘땄데이_농장음성교정사전_v1.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)};
+}
+$('#filterDate').value=dateK();bind();controls();initAuth();
+})();
+
+</script>
+</body>
+</html>
