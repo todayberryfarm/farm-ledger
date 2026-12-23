@@ -51,9 +51,9 @@ function primaryItems(){return [...state.items].filter(([key])=>key.startsWith(D
 function backupItems(){return [...state.items].filter(([key])=>key.startsWith(BAK));}
 function controls(){document.querySelectorAll('[data-write],[data-check],[data-action],[data-auc-delete],[data-history-restore]').forEach(b=>b.disabled=!(state.ready&&!state.busy));$('auction-save').disabled=!state.ready||state.busy||!state.auctionDraft.some(x=>x.action!=='same');$('restore-save').disabled=!state.ready||state.busy||!state.restoreDraft.length;$('reload').disabled=state.busy;$('backup-export').disabled=!state.ready||state.busy;$('auction-analyze').disabled=state.busy;if($('record-save')&&state.recordConflict)$('record-save').disabled=true;if($('record-reload'))$('record-reload').disabled=state.busy;if($('record-close'))$('record-close').disabled=state.busy;if($('write-recovery-reload'))$('write-recovery-reload').disabled=state.busy;}
 function status(text){$('sync-status').textContent=text;}
-async function request(path,options={}){
+async function request(path,options={},rpc=false){
  if(!sbSession||!ALLOWED_EMAILS.includes(sbSession.email)||!await ensureFreshSbSession())throw Error('로그인이 만료됐어요. 다시 로그인해 주세요.');
- const res=await fetch(SUPABASE_URL+'/rest/v1/app_storage'+path,{...options,headers:{...headers(),...(options.headers||{})}});
+ const res=await fetch(SUPABASE_URL+'/rest/v1/'+(rpc?'rpc/farm_sales_guarded_save_v1':'app_storage')+path,{...options,headers:{...headers(),...(options.headers||{})}});
  if(!res.ok){
   let code='';try{const body=await res.json();if(typeof body?.code==='string'&&/^[A-Za-z0-9_-]{1,24}$/.test(body.code))code=' · '+body.code;}catch(e){}
   const message=res.status===409?'다른 기기에서 이미 저장한 자료입니다. 다시 불러오세요.':res.status===401||res.status===403?'로그인 또는 서버 수정 권한을 확인해 주세요.':res.status===400?'서버에서 저장 형식을 확인하지 못했어요.':'서버 요청 실패';
@@ -107,11 +107,9 @@ async function writeItem(key,record,expected,reason='수정'){
  try{await ensureBackup(key,previous.value,reason+' 전');}
  catch(e){throw Error('원본 자동 백업 실패로 '+reason+'을 중단했어요. '+e.message);}
  const raw=JSON.stringify(record);
- // PostgREST's quoted single-element IN filter preserves the exact old TEXT across punctuation, quotes and backslashes.
- const quoted='"'+expected.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
- const query='?'+new URLSearchParams({key:'eq.'+key,shared:'eq.true',value:'in.('+quoted+')'}).toString();
+ // Compare the JSONB string in PostgreSQL, not a URL-decoded IN filter.
  let rows=[],patchError=null;
- try{rows=await request(query,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({value:raw})});}
+ try{rows=await request('',{method:'POST',body:JSON.stringify({p_key:key,p_expected:expected,p_value:raw})},true);}
  catch(e){patchError=e;}
  // A dropped response must not trigger a blind overwrite or duplicate retry. Verify this single record on the server.
  if(rows.length!==1||rows[0].key!==key||rows[0].value!==raw){
