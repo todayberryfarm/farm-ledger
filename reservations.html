@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘땄데이딸기농장 | 고객예약관리 v1.6 예약수정 저장 보강</title>
+<title>오늘땄데이딸기농장 | 고객예약관리 v1.7 딸기화분·픽업메모</title>
 <meta name="theme-color" content="#253c32">
 <style>
 :root{--paper:#f8f4e9;--line:#e4ddca;--ink:#293e33;--muted:#6b796d;--leaf:#3b7052;--berry:#bb4544;--gold:#e5b94f;--card:#fffdfa;--soft:#eff3eb;--warn:#ad3b38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:760px;margin:auto;padding:20px 14px 70px}.brand{font-size:12px;letter-spacing:.03em;color:var(--leaf);font-weight:750;margin-bottom:4px}h1{font-size:25px;line-height:1.25;margin:0 0 8px}h2{font-size:17px;margin:0}p{line-height:1.5}.hint{color:var(--muted);font-size:12px;margin:2px 0 16px}.notice{background:#fff2da;border:1px solid #e6c88e;color:#6b522c;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12px;line-height:1.5}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin:12px 0}.btn{background:var(--leaf);border:1px solid var(--leaf);color:#fff;padding:11px 14px;border-radius:10px;font-weight:750;min-height:43px}.btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.danger{background:#fff;color:var(--warn);border-color:#e5b5b0}.btn.small{padding:7px 11px;min-height:35px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center}.stat b{font-size:23px;display:block;margin-bottom:4px}.stat span{font-size:11px;color:var(--muted)}.stat.alert b{color:var(--warn)}.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:680}.field input,.field select,.field textarea{width:100%;border:1px solid #d4dccc;background:#fff;border-radius:9px;padding:10px;color:var(--ink);min-height:43px}.field textarea{min-height:60px;resize:vertical}.search{grid-column:1/-1}.list{display:grid;gap:11px}.empty{background:var(--card);border:1px dashed var(--line);text-align:center;border-radius:13px;padding:30px 12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px #2a3c300b}.card.focus{border-left:5px solid var(--berry)}.card.good{border-left:5px solid var(--leaf)}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.customer{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.items{font-size:14px;margin:10px 0}.pill{display:inline-block;font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:#f5efe2;color:#625d52}.pill.done{background:#e4f2e5;color:#23653c}.pill.warn{background:#fce9e6;color:#a43735}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.checks label{font-size:12px;color:var(--muted);font-weight:750;display:block;margin-bottom:4px}.checks select{min-width:0;width:100%;border:1px solid #cfd9cf;border-radius:8px;padding:9px 4px;background:white;font-size:13px;color:var(--ink)}.cardfooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;flex-wrap:wrap}.message{font-size:12px;font-weight:750;color:var(--warn)}.message.ok{color:var(--leaf)}.message.neutral{color:var(--muted)}.muted{color:var(--muted)}details{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:750}.backup{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}dialog{width:min(96vw,560px);max-height:91vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 12px 55px #20372844}dialog::backdrop{background:#203728aa}.dialoginner{padding:17px 17px 23px;max-height:91vh;overflow:auto}form .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formgrid .wide{grid-column:1/-1}.formsection{margin:15px 0 8px;font-size:14px;font-weight:800}.itemrow{display:grid;grid-template-columns:1.2fr 1fr .65fr auto;gap:5px;margin:7px 0;align-items:end}.itemrow select,.itemrow input{min-width:0;width:100%;padding:10px 5px;border:1px solid #d4dccc;border-radius:8px;background:white}.itemrow button{padding:10px 7px;background:#fff;border:1px solid #e2b1ab;color:#aa3432;border-radius:8px}.bottom{position:sticky;bottom:-23px;padding:13px 0 0;background:var(--card);display:flex;gap:8px}.bottom button{flex:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#273b32;color:white;border-radius:10px;padding:10px 14px;font-size:13px;max-width:90%;z-index:20;display:none}.inlinecheck{display:flex;align-items:center;gap:7px;font-size:13px}.inlinecheck input{width:18px;height:18px}.caption{font-size:12px;color:var(--muted);margin:4px 0}.dangertext{color:var(--warn)}@media(max-width:440px){.checks{gap:4px}.checks select{font-size:12px;padding:8px 1px}.stat b{font-size:21px}.stat span{font-size:10px}.wrap{padding:16px 11px 60px}h1{font-size:22px}.card{padding:11px}.itemrow{grid-template-columns:1.15fr .9fr .6fr auto}}
@@ -39,6 +39,7 @@
 .compact-card .row-more>summary{color:#788178;font-weight:600;font-size:12px;padding:4px 0}
 .compact-card .other-status{margin:8px 0}.compact-card .row-buttons{margin-top:7px}
 @media(max-width:430px){.compact-card .checks{gap:5px}.compact-card .check-unit{font-size:14px;gap:4px;min-height:45px}.compact-card .check-unit input{width:20px;height:20px}.compact-info .customer{font-size:17px}.compact-item{font-size:13px}}
+.quick-pickup-fields{margin:10px 0 7px}.compact-pickup-note{color:#375e42;font-size:14px;line-height:1.55;font-weight:750;margin:6px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.compact-time{font-weight:750}
 </style>
 <style>
 .auth-gate{position:fixed;inset:0;z-index:9999;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -76,11 +77,15 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
   <h2 id="voiceTitle">말하거나 글로 예약하기</h2>
   <p class="voice-steps">입력칸을 누르고 <strong>갤럭시탭 키보드 마이크</strong>로 말해 주세요. 글로 적어도 돼요.</p>
   <label class="sr-only" for="voiceText">예약 문장</label>
-  <textarea id="voiceText" rows="2" placeholder="임경수 서량 대 두 개 오늘" spellcheck="false" autocomplete="off" maxlength="600" aria-describedby="quickHint"></textarea>
-  <p id="quickHint" class="quick-hint">예) 임경수 서량 대 두 개 오늘</p>
+  <textarea id="voiceText" rows="2" placeholder="예: 임미광 내일 화분 두 개 오후 4시 이후" spellcheck="false" autocomplete="off" maxlength="600" aria-describedby="quickHint"></textarea>
+  <p id="quickHint" class="quick-hint">예) 임미광 내일 화분 두 개 오후 4시 이후</p>
   <div id="quickReview" class="quick-review" hidden>
    <div class="quick-review-title"><strong>이렇게 기록할게요</strong><span>저장 전 확인</span></div>
    <div class="quick-summary" id="quickParsedSummary"></div>
+   <div class="quick-grid quick-pickup-fields">
+    <label class="field">픽업 예정 시각 (선택)<input id="quickTime" type="time"></label>
+    <label class="field">픽업 메모 (선택)<input id="quickNote" maxlength="200" placeholder="예: 오후 4시 이후 / 셀프 픽업"></label>
+   </div>
    <details id="quickEditDetails" class="utility quick-edit"><summary>틀린 내용 수정하기</summary>
    <div class="quick-grid">
     <label class="field">고객명<input id="quickName" maxlength="60" autocomplete="off" placeholder="고객명 확인"></label>
@@ -89,16 +94,13 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
    <div class="quick-product-title">품종 · 크기 · 수량</div>
    <div id="quickItemRows"></div>
    <button type="button" id="quickAddItem" class="btn secondary small">+ 품목 추가</button>
-   <details class="utility"><summary>수령 시간·메모 (선택)</summary>
-    <div class="quick-grid" style="margin-top:10px"><label class="field">수령 시간<input id="quickTime" type="time"></label><label class="field">메모<input id="quickNote" maxlength="200" placeholder="특이사항"></label></div>
-   </details>
    </details>
    <div id="voicePreview" class="quick-warnings" aria-live="polite"></div>
    <button id="quickSaveBtn" type="button" class="btn quick-save" data-write disabled>확인하고 예약 저장</button>
   </div>
   <div id="quickSaved" class="quick-saved" role="status" hidden></div>
   <div class="row quick-actions"><button type="button" id="voiceClearBtn" class="btn secondary small">입력 지우기</button></div>
-  <details class="utility"><summary>음성 교정 사전 보기</summary><div class="voice-lexicon"><strong>품종:</strong> 서량·서양·서령 → 설향 / 금시·금시특 → 금실 / 비타·비자킹 → 비타킹 / 김스베리 → 킹스베리<br><strong>수량:</strong> 세계 → 3개 / 한계 → 1개. 고객 이름은 임의로 고치지 않습니다.</div><button type="button" class="btn secondary small" id="downloadVoiceDict">교정 사전 JSON 저장</button></details>
+  <details class="utility"><summary>음성 교정 사전 보기</summary><div class="voice-lexicon"><strong>품종:</strong> 서량·서양·서령 → 설향 / 금시·금시특 → 금실 / 비타·비자킹 → 비타킹 / 김스베리 → 킹스베리<br><strong>화분:</strong> 화분 두 개 → 딸기 화분 2개<br><strong>수량:</strong> 세계 → 3개 / 한계 → 1개. 고객 이름은 임의로 고치지 않습니다.</div><button type="button" class="btn secondary small" id="downloadVoiceDict">교정 사전 JSON 저장</button></details>
  </section>
   </details>
  <section id="list" class="list"></section>
@@ -108,7 +110,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
  <details id="deletedPanel"><summary id="deletedTitle">최근 삭제 · 7일 복구 (0건)</summary><p class="caption">실수로 삭제한 예약은 7일 안에 복구할 수 있어요. 7일이 지나면 서버에서 삭제됩니다.</p><div id="deletedList"></div></details>
  <details class="utility"><summary>서버 저장 · 백업 · 복구</summary><p class="caption">Google 로그인 이후에만 서버에서 예약을 불러옵니다. 예약마다 별도 키로 저장하고, 변경 전에는 7일 안전 백업을 만듭니다. JSON 내보내기는 수동 복구용입니다. 복원은 기존 예약을 덮어쓰지 않고 신규 건만 추가합니다.</p><div class="backup"><button class="btn secondary small" id="exportButton" data-write disabled>JSON 백업 저장</button><button class="btn secondary small" id="importButton" data-write disabled>JSON 백업 복원</button><input id="importInput" type="file" accept=".json,application/json" hidden></div><p class="caption">아직 서버 RLS 정책을 실제 운영 계정/미등록 계정으로 교차 검증하지 못했습니다. 안전 확인 전 실제 고객정보 입력은 피해주세요. 저장된 서버 데이터는 브라우저 파일을 삭제해도 남습니다.</p></details>
 </main>
-<dialog id="editor"><div class="dialoginner"><div class="top"><h2 id="editorTitle">예약 등록</h2><button class="btn secondary small" id="closeDialog" type="button">닫기</button></div><form id="orderForm"><input id="editingId" type="hidden"><div class="formgrid" style="margin-top:13px"><label class="field">고객명 *<input id="customer" required maxlength="60" placeholder="고객명"></label><label class="field">연락처 (선택)<input id="phone" maxlength="30" placeholder="010-0000-0000"></label><label class="field">수령 예정일 *<input id="pickupDate" type="date" required></label><label class="field">수령 시간 (선택)<input id="pickupTime" type="time"></label></div><div class="formsection">품종 · 규격 · 수량</div><div id="itemRows"></div><button class="btn secondary small" id="addItem" type="button">+ 품목 추가</button><p class="caption">품종 미지정 시 설향을 선택하고, 규격을 모르면 ‘미확인’을 선택하세요.</p><div class="formgrid"><label class="field wide">메모<textarea id="note" maxlength="600" placeholder="방문 전·후, 기타 주의사항"></textarea></label></div><div class="bottom"><button class="btn secondary" type="button" id="cancelButton">취소</button><button class="btn" id="editSaveButton" type="submit" data-write disabled>예약 저장</button></div><p id="editSaveStatus" class="caption" role="status" aria-live="polite" style="margin:10px 0 0"></p></form></div></dialog>
+<dialog id="editor"><div class="dialoginner"><div class="top"><h2 id="editorTitle">예약 등록</h2><button class="btn secondary small" id="closeDialog" type="button">닫기</button></div><form id="orderForm"><input id="editingId" type="hidden"><div class="formgrid" style="margin-top:13px"><label class="field">고객명 *<input id="customer" required maxlength="60" placeholder="고객명"></label><label class="field">연락처 (선택)<input id="phone" maxlength="30" placeholder="010-0000-0000"></label><label class="field">수령 예정일 *<input id="pickupDate" type="date" required></label><label class="field">픽업 예정 시각 (선택)<input id="pickupTime" type="time"></label></div><div class="formsection">품종 · 규격 · 수량</div><div id="itemRows"></div><button class="btn secondary small" id="addItem" type="button">+ 품목 추가</button><p class="caption">품종 미지정 시 설향을 선택하고, 규격을 모르면 ‘미확인’을 선택하세요.</p><div class="formgrid"><label class="field wide">메모<textarea id="note" maxlength="600" placeholder="예: 오후 4시 이후, 셀프 픽업, 기타 주의사항"></textarea></label></div><div class="bottom"><button class="btn secondary" type="button" id="cancelButton">취소</button><button class="btn" id="editSaveButton" type="submit" data-write disabled>예약 저장</button></div><p id="editSaveStatus" class="caption" role="status" aria-live="polite" style="margin:10px 0 0"></p></form></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="farmVoiceDictionary">{
   "schema": "todayberry-voice-dictionary-v1",
@@ -157,6 +159,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
       "evidence": "과거 예약/라벨 관련 발화"
     }
   ],
+  "confirmedProductAliases": [{"correct":"딸기 화분","spoken":["화분","딸기화분","딸기 화분"],"evidence":"대표농부의 2026-12-23 화분 판매 및 음성 예약 입력 요청"}],
   "reviewOnlyCultivarCandidates": [
     {
       "spoken": "비타민",
@@ -329,7 +332,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const DICTIONARY_VERSION='2026-12-21-v1.0';
-  const CULTIVARS=['설향','금실','비타킹','킹스베리'];
+  const CULTIVARS=['설향','금실','비타킹','킹스베리','딸기 화분'];
   const suggestions={
     '김재원':'과거 한 주문에서 김재일로 정정됨. 동일인 여부 확인하세요.',
     '다스쿠치':'과거 한 주문에서 파스쿠치로 정정됨. 고객명을 확인하세요.',
@@ -352,12 +355,36 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
     if(m){const week={일:0,월:1,화:2,수:3,목:4,금:5,토:6};const d=new Date(base+'T12:00:00+09:00');const today=d.getUTCDay();let diff=(week[m[2]]-today+7)%7;if(m[1]?.replace(/\s/g,'')==='다음주')diff+=7;return isoShift(base,diff)}
     return '';
   }
-  function parseTime(phrase){const a=String(phrase||'');let m=a.match(/(오전|오후)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})분)?/);if(m){let hour=Number(m[2]);const minute=Number(m[3]||0);if(hour<1||hour>12||minute>59)return {value:'',warning:'시간 표현을 확인하세요.'};hour=hour%12+(m[1]==='오후'?12:0);return {value:String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0'),warning:''}}
-    m=a.match(/(?:^|\s)(\d{1,2})\s*시(?:\s*(\d{1,2})분)?(?=\s|$|픽업|방문|수령)/);if(!m)return {value:'',warning:''};const h=Number(m[1]),mi=Number(m[2]||0);if(h>23||mi>59)return {value:'',warning:'시간 표현을 확인하세요.'};if(h<=12)return {value:'',warning:'‘'+m[1]+'시’가 오전/오후 중 언제인지 확인해 주세요.'};return {value:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'),warning:''};
+  function parseTime(phrase){
+    const a=String(phrase||'');
+    let m=a.match(/(오전|오후)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})분)?\s*(이후|이전|전|부터|쯤|경)?/);
+    if(m){
+      let hour=Number(m[2]),minute=Number(m[3]||0);
+      if(hour<1||hour>12||minute>59)return {value:'',warning:'픽업 시간 표현을 확인하세요.',pickupNote:''};
+      const text=m[0].trim();
+      // '오후 4시 이후'는 16:00 정각 예약이 아니므로 시간 메모만 남깁니다.
+      if(m[4])return {value:'',warning:'',pickupNote:text};
+      hour=hour%12+(m[1]==='오후'?12:0);
+      return {value:String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0'),warning:'',pickupNote:''};
+    }
+    m=a.match(/(?:^|\s)(\d{1,2})\s*시(?:\s*(\d{1,2})분)?\s*(이후|이전|전|부터|쯤|경)?(?=\s|$|픽업|방문|수령)/);
+    if(!m)return {value:'',warning:'',pickupNote:''};
+    const h=Number(m[1]),mi=Number(m[2]||0);
+    if(h>23||mi>59)return {value:'',warning:'픽업 시간 표현을 확인하세요.',pickupNote:''};
+    if(h<=12)return {value:'',warning:'‘'+m[1]+'시’가 오전/오후 중 언제인지 확인해 주세요.',pickupNote:''};
+    if(m[3])return {value:'',warning:'',pickupNote:m[0].trim()};
+    return {value:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'),warning:'',pickupNote:''};
   }
   function normalize(raw){let text=String(raw||'').trim(), corrections=[],warnings=[]; const change=(pattern,word,reason)=>{text=text.replace(pattern,(match)=>{if(match!==word)corrections.push(match+' → '+word+(reason?' ('+reason+')':''));return word})};
     // 길이가 긴 명칭부터, 예약 문맥에서만 사용. 일반 텍스트 교정기로 사용하지 않습니다.
     change(/랭킹스베리|김스베리|킹스\s*배리/g,'킹스베리');
+    const hourWords={'한':'1','두':'2','세':'3','네':'4','다섯':'5','여섯':'6','일곱':'7','여덟':'8','아홉':'9','열':'10','열한':'11','열두':'12'};
+    text=text.replace(/(오전|오후)\s*(열두|열한|여덟|일곱|여섯|다섯|아홉|열|한|두|세|네)\s*시/g,(whole,ampm,hour)=>{
+      const next=ampm+' '+hourWords[hour]+'시';corrections.push(whole+' → '+next);return next;
+    });
+    text=text.replace(/(^|\s)(?:딸기\s*)?화분(?=\s*(?:\d|하나|한\s*개|두|둘|세|셋|세계|네|넷|다섯|개|$))/g,(whole,lead)=>{
+      const term=whole.trim();if(term!=='딸기 화분')corrections.push(term+' → 딸기 화분');return lead+'딸기 화분';
+    });
     change(/비자킹/g,'비타킹');
     change(/서량|서령|설량/g,'설향');
     change(/서양(?=\s*(?:대|중|소|특|상|\d|하나|두|세|세계|개|$))/g,'설향','예약 맥락');
@@ -387,14 +414,15 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
     if(qty===null){for(const p of QUANTITIES){if(p.p.test(t)){qty=p.v;break}}}
     if(qty===null){warnings.push(variety+' 수량을 알아듣지 못했어요. 직접 확인해 주세요.');return null}
     if(qty<1||qty>999){warnings.push(variety+' 수량이 비정상적이에요.');return null}
+    if(variety==='딸기 화분')size='미확인';
     return {variety,size,qty};
   }
   function cleanupHeader(s){return s.replace(/(?:20\d{2}\s*년\s*)?(?:1[0-2]|0?[1-9])\s*월\s*(?:3[01]|[12]?\d)\s*일/g,' ')
     .replace(/(?:이번\s*주|다음\s*주)?\s*[월화수목금토일]요일/g,' ')
     .replace(/(?:^|\s)(?:3[01]|[12]?\d)\s*일(?=\s|$)/g,' ')
     .replace(/오늘|내일|모레/g,' ')
-    .replace(/(?:오전|오후)\s*\d{1,2}\s*시(?:\s*\d{1,2}분)?/g,' ')
-    .replace(/\d{1,2}\s*시(?:\s*\d{1,2}분)?/g,' ')
+    .replace(/(?:오전|오후)\s*\d{1,2}\s*시(?:\s*\d{1,2}분)?\s*(?:이후|이전|전|부터|쯤|경)?/g,' ')
+    .replace(/\d{1,2}\s*시(?:\s*\d{1,2}분)?\s*(?:이후|이전|전|부터|쯤|경)?/g,' ')
     .replace(/픽업|방문수령|방문|수령|예약|할게|주세요/g,' ')
     .replace(/^[\s,.:·]+|[\s,.:·]+$/g,'').replace(/\s+/g,' ')
     .replace(/^(?:어|음)\s+/,'').trim();
@@ -402,7 +430,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
   function parse(input, baseDate){const base=/^\d{4}-\d{2}-\d{2}$/.test(baseDate||'')?baseDate:new Date().toISOString().slice(0,10);const norm=normalize(input);const warnings=[...norm.warnings],items=[];let s=norm.text;let blocked=false;const pickup=parseDate(s,base);const t=parseTime(s);if(t.warning)warnings.push(t.warning);if(!pickup)warnings.push('수령일을 알 수 없어요. 저장 전에 날짜를 선택하세요.');
     // 날짜·시각을 제거한 뒤 고객명과 품종을 분리합니다.
     s=cleanupHeader(s);
-    const matches=[...s.matchAll(/설향|금실|비타킹|킹스베리/g)];let customer='',ident='';
+    const matches=[...s.matchAll(/설향|금실|비타킹|킹스베리|딸기 화분/g)];let customer='',ident='';
     if(matches.length){let head=s.slice(0,matches[0].index).trim();const m=head.match(/^(.*?)\s+(\d{4})$/);if(m){head=m[1];ident=m[2];warnings.push('4자리 숫자 '+ident+'는 전체 전화번호가 아니므로 고객 식별 메모로만 취급하세요.')}customer=head;
       for(let i=0;i<matches.length;i++){
         const m=matches[i],after=s.slice(m.index+m[0].length,i+1<matches.length?matches[i+1].index:undefined);
@@ -423,7 +451,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
     const dateRisk=/\d{1,2}\s*시/.test(input)&&!/(?:오전|오후)/.test(input)&&!t.value;
     if(/입금\s*완료|결제\s*완료|적립\s*완료/.test(input))warnings.push('입금·적립 상태는 음성만으로 자동 확정하지 않습니다. 실제 확인 후 체크하세요.');
     const unique=[];for(const i of items){const x=unique.find(x=>x.variety===i.variety&&x.size===i.size);if(x)x.qty+=i.qty;else unique.push({...i})}
-    return {source:String(input||''),normalized:norm.text,customer,ident,pickup,time:t.value,items:unique,corrections:norm.corrections,warnings:[...new Set(warnings)],dictionaryVersion:DICTIONARY_VERSION,reviewRequired:true,blocked};
+    return {source:String(input||''),normalized:norm.text,customer,ident,pickup,time:t.value,pickupNote:t.pickupNote||'',items:unique,corrections:norm.corrections,warnings:[...new Set(warnings)],dictionaryVersion:DICTIONARY_VERSION,reviewRequired:true,blocked};
   }
   return {parse,normalize,parseDate,parseTime,version:DICTIONARY_VERSION,source:'오늘땄데이딸기농장'};
 });
@@ -448,7 +476,7 @@ const RECORD_PREFIX='farm-reservation-v1-';
 const SAFETY_PREFIX='farm-reservation-safety-v1-';
 const SCHEMA='farm-reservation-cloud-v1';
 const DAYS=7;
-const varieties=['설향','금실','비타킹','킹스베리'];
+const varieties=['설향','금실','비타킹','킹스베리','딸기 화분'];
 const sizes=['미확인','특','상','대','중','소','500g','1kg'];
 let session=null,authBusy=false,authenticated=false,requestBusy=false,loaded=false,refreshTimer=null;
 let rows=new Map(),snapshots=new Map(),toastTimer,voiceParsed=null;
@@ -547,7 +575,8 @@ function render(){
     <div class="compact-info"><b class="customer">${esc(o.customer)}</b>
      <span class="compact-item">${o.items.map(i=>`${esc(i.variety)} ${i.size==='미확인'?'':esc(i.size)+' '}<strong>${i.qty}개</strong>`).join(' · ')}</span>
      <button type="button" class="btn secondary small edit-one-tap" data-edit="${esc(o.id)}" data-write>수정</button></div>
-    ${o.time?`<div class="compact-time">${esc(o.time)} 수령 예정</div>`:''}
+    ${o.time?`<div class="compact-time">🕒 ${esc(o.time)} 픽업 예정</div>`:''}
+    ${o.note.split('\n').filter(line=>line.trim()&&!/^입력 원문:|^음성 원문:/.test(line.trim())).length?`<div class="compact-pickup-note">📝 ${esc(o.note.split('\n').filter(line=>line.trim()&&!/^입력 원문:|^음성 원문:/.test(line.trim())).join(' · '))}</div>`:''}
     <div class="checks" role="group" aria-label="${esc(o.customer)} 진행 확인">
       ${check(o,'payment','결제','paid')}${check(o,'visit','방문','done')}${check(o,'reward','적립','done')}
     </div>
@@ -564,7 +593,7 @@ function render(){
    </article>`;
  }).join(''):'<div class="empty">이 날짜의 진행 중 예약이 없어요. 완료된 예약은 아래 보관함에서 확인하세요.</div>';
 const archived=listCompleted().filter(o=>o.pickup===day).sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));$('#completedTitle').textContent=`완료 보관함 · 7일 복구 (${archived.length}건)`;$('#completedList').innerHTML=archived.length?archived.map(o=>`<div class="completed-row"><div class="completed-main"><b>${esc(o.customer)}</b> · ${esc(o.pickup)} · ${o.items.reduce((a,i)=>a+i.qty,0)}개<small>${o.items.map(i=>esc(i.variety)+' '+esc(i.size)+' '+i.qty+'개').join(' · ')}</small><small>완료: ${new Date(o.completedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></div><button type="button" class="btn secondary small" data-restore="${esc(o.id)}" data-write ${!loaded||requestBusy?'disabled':''}>되돌리기</button></div>`).join(''):'<p class="caption">이 날짜의 완료 예약이 없어요.</p>';const deleted=listDeleted();$('#deletedTitle').textContent='최근 삭제 · 7일 복구 ('+deleted.length+'건)';$('#deletedList').innerHTML=deleted.length?deleted.map(o=>`<div class="completed-row"><div class="completed-main"><b>${esc(o.customer)}</b> · ${esc(o.pickup)}<small>삭제: ${new Date(o.deletedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></div><button type="button" class="btn secondary small" data-undelete="${esc(o.id)}" data-write ${!loaded||requestBusy?'disabled':''}>복구</button></div>`).join(''):'<p class="caption">삭제한 예약이 없어요.</p>';controls()}
-function addItemRow(item={variety:'설향',size:'미확인',qty:1}){const row=document.createElement('div');row.className='itemrow';row.innerHTML=`<select aria-label="품종">${varieties.map(v=>`<option ${v===item.variety?'selected':''}>${v}</option>`).join('')}</select><select aria-label="규격">${sizes.map(v=>`<option ${v===item.size?'selected':''}>${v}</option>`).join('')}</select><input type="number" min="1" max="999" aria-label="수량" value="${Number(item.qty)}" required><button type="button" aria-label="품목 삭제">×</button>`;row.querySelector('button').onclick=()=>{if($('#itemRows').children.length<=1)return toast('품목을 최소 하나 입력해 주세요.');row.remove()};$('#itemRows').append(row)}
+function addItemRow(item={variety:'설향',size:'미확인',qty:1}){const row=document.createElement('div');row.className='itemrow';row.innerHTML=`<select aria-label="품종">${varieties.map(v=>`<option ${v===item.variety?'selected':''}>${v}</option>`).join('')}</select><select aria-label="규격">${sizes.map(v=>`<option ${v===item.size?'selected':''}>${v}</option>`).join('')}</select><input type="number" min="1" max="999" aria-label="수량" value="${Number(item.qty)}" required><button type="button" aria-label="품목 삭제">×</button>`;row.querySelector('button').onclick=()=>{if($('#itemRows').children.length<=1)return toast('품목을 최소 하나 입력해 주세요.');row.remove()};const potSize=()=>{const v=row.children[0],size=row.children[1];if(v.value==='딸기 화분'){size.value='미확인';size.disabled=true;size.title='딸기 화분은 규격을 선택하지 않습니다.';}else{size.disabled=false;size.title='';}};row.children[0].addEventListener('change',potSize);potSize();$('#itemRows').append(row)}
 function openEditor(id){
  const o=id?rows.get(recordKey(id))?.value:null;
  if(id&&!o){toast('예약을 찾지 못했어요. 목록을 다시 불러와 주세요.');return;}
@@ -587,7 +616,7 @@ async function submitOrder(e){
  const message=$('#editSaveStatus');
  message.textContent='';
  if(id&&!old){message.textContent='기존 예약을 찾지 못했어요. 창을 닫고 서버 새로고침 후 다시 시도해 주세요.';return;}
- const o={schema:SCHEMA,id:old?.id||uid(),customer:$('#customer').value.trim(),phone:$('#phone').value.trim(),pickup:$('#pickupDate').value,time:$('#pickupTime').value,note:$('#note').value.trim(),items:[...$('#itemRows').children].map(r=>({variety:r.children[0].value,size:r.children[1].value,qty:Number(r.children[2].value)})),payment:old?.payment||'unknown',visit:old?.visit||'pending',reward:old?.reward||'pending',completedAt:old?.completedAt||null,deletedAt:null,updatedAt:nowISO()};
+ const o={schema:SCHEMA,id:old?.id||uid(),customer:$('#customer').value.trim(),phone:$('#phone').value.trim(),pickup:$('#pickupDate').value,time:$('#pickupTime').value,note:$('#note').value.trim(),items:[...$('#itemRows').children].map(r=>({variety:r.children[0].value,size:r.children[0].value==='딸기 화분'?'미확인':r.children[1].value,qty:Number(r.children[2].value)})),payment:old?.payment||'unknown',visit:old?.visit||'pending',reward:old?.reward||'pending',completedAt:old?.completedAt||null,deletedAt:null,updatedAt:nowISO()};
  if(!recordValid(o)){message.textContent='고객명, 날짜, 품종과 수량을 확인해 주세요.';return;}
  if(old&&JSON.stringify({...old,updatedAt:o.updatedAt})===JSON.stringify(o)){
   message.textContent='변경된 내용이 없어요.';return;
@@ -623,19 +652,19 @@ function createQuickItemRow(item={variety:'설향',size:'미확인',qty:1}){
  v.value=item.variety;size.value=item.size;qty.type='number';qty.min='1';qty.max='999';qty.required=true;qty.value=String(item.qty);
  del.type='button';del.className='btn secondary small';del.textContent='×';del.setAttribute('aria-label','품목 제거');del.onclick=()=>{if($('#quickItemRows').children.length<=1)return toast('품목을 최소 하나 입력해 주세요.');row.remove();quickValidate()};
  for(const control of [v,size,qty])control.addEventListener('change',quickValidate);
- row.append(v,size,qty,del);$('#quickItemRows').append(row);
+  const potSize=()=>{if(v.value==='딸기 화분'){size.value='미확인';size.disabled=true;size.title='화분은 크기 구분 없음';}else{size.disabled=false;size.title='';}quickValidate();};v.addEventListener('change',potSize);row.append(v,size,qty,del);$('#quickItemRows').append(row);if(v.value==='딸기 화분'){size.value='미확인';size.disabled=true;}
 }
 function quickValidate(){
- const items=[...$('#quickItemRows').children].map(r=>({variety:r.children[0].value,size:r.children[1].value,qty:Number(r.children[2].value)}));
+ const items=[...$('#quickItemRows').children].map(r=>({variety:r.children[0].value,size:r.children[0].value==='딸기 화분'?'미확인':r.children[1].value,qty:Number(r.children[2].value)}));
  const readable=items.length?items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(' / '):'품종·수량 확인 필요';
- $('#quickParsedSummary').textContent=($('#quickName').value.trim()||'고객명 확인 필요')+' · '+($('#quickDate').value?$('#quickDate').value.slice(5).replace('-','/')+' 수령':'날짜 확인 필요')+' · '+readable;
+ $('#quickParsedSummary').textContent=($('#quickName').value.trim()||'고객명 확인 필요')+' · '+($('#quickDate').value?$('#quickDate').value.slice(5).replace('-','/')+' 수령':'날짜 확인 필요')+' · '+readable+($('#quickTime').value?' · '+$('#quickTime').value+' 픽업':'')+($('#quickNote').value.trim()?' · '+$('#quickNote').value.trim():'');
  const valid=!!(voiceParsed&&!voiceParsed.blocked&&$('#quickName').value.trim()&&$('#quickName').value.trim().length<=60&&/^\d{4}-\d{2}-\d{2}$/.test($('#quickDate').value)&&items.length>0&&items.every(i=>varieties.includes(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999));
  $('#quickSaveBtn').disabled=!valid||!authenticated||!loaded||requestBusy;
  return valid;
 }
 function showVoiceResult(p){
  $('#quickSaved').hidden=true;$('#quickReview').hidden=false;
- $('#quickName').value=p.customer||'';$('#quickDate').value=p.pickup||'';$('#quickTime').value=p.time||'';$('#quickNote').value='';
+ $('#quickName').value=p.customer||'';$('#quickDate').value=p.pickup||'';$('#quickTime').value=p.time||'';$('#quickNote').value=p.pickupNote?'픽업: '+p.pickupNote:'';
  $('#quickItemRows').replaceChildren();p.items.forEach(createQuickItemRow);
  // 수량을 못 알아들은 경우 임의로 1개를 만들어 저장하지 않습니다. 수동 추가만 허용합니다.
  $('#quickEditDetails').open=!!(p.blocked||!p.customer||!p.pickup||!p.items.length);
@@ -650,7 +679,7 @@ function refreshQuickText(){const content=$('#voiceText').value.trim();if(!conte
 function clearQuick(){voiceParsed=null;$('#voiceText').value='';$('#quickReview').hidden=true;$('#quickSaveBtn').disabled=true;$('#voicePreview').replaceChildren();}
 async function quickSave(){
  if(!quickValidate())return toast('고객명·수령일·수량을 확인해 주세요.');
- const items=[...$('#quickItemRows').children].map(r=>({variety:r.children[0].value,size:r.children[1].value,qty:Number(r.children[2].value)}));
+ const items=[...$('#quickItemRows').children].map(r=>({variety:r.children[0].value,size:r.children[0].value==='딸기 화분'?'미확인':r.children[1].value,qty:Number(r.children[2].value)}));
  const customer=$('#quickName').value.trim(),pickup=$('#quickDate').value;
  // 잘못 두 번 눌러 같은 예약이 만들어지는 것을 방지합니다.
  const duplicates=listActive().filter(o=>o.customer===customer&&o.pickup===pickup&&JSON.stringify(o.items)===JSON.stringify(items));
@@ -687,7 +716,7 @@ function bind(){
  $('#voiceClearBtn').onclick=()=>{clearQuick();$('#quickSaved').hidden=true;$('#voiceText').focus()};
  $('#quickSaveBtn').onclick=quickSave;
  $('#quickAddItem').onclick=()=>{createQuickItemRow();quickValidate()};
- $('#quickName').oninput=quickValidate;$('#quickDate').onchange=quickValidate;
+ $('#quickName').oninput=quickValidate;$('#quickDate').onchange=quickValidate;$('#quickTime').onchange=quickValidate;$('#quickNote').oninput=quickValidate;
  $('#downloadVoiceDict').onclick=()=>{const blob=new Blob([$('#farmVoiceDictionary').textContent],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='오늘땄데이_농장음성교정사전_v1.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)};
 }
 $('#filterDate').value=dateK();bind();controls();initAuth();
