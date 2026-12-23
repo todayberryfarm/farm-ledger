@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘땄데이딸기농장 | 고객예약관리 v2.0 예약 요약 색상 구분</title>
+<title>오늘땄데이딸기농장 | 고객예약관리 v2.1 예약자 목록 가독성</title>
 <meta name="theme-color" content="#253c32">
 <style>
 :root{--paper:#f8f4e9;--line:#e4ddca;--ink:#293e33;--muted:#6b796d;--leaf:#3b7052;--berry:#bb4544;--gold:#e5b94f;--card:#fffdfa;--soft:#eff3eb;--warn:#ad3b38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:760px;margin:auto;padding:20px 14px 70px}.brand{font-size:12px;letter-spacing:.03em;color:var(--leaf);font-weight:750;margin-bottom:4px}h1{font-size:25px;line-height:1.25;margin:0 0 8px}h2{font-size:17px;margin:0}p{line-height:1.5}.hint{color:var(--muted);font-size:12px;margin:2px 0 16px}.notice{background:#fff2da;border:1px solid #e6c88e;color:#6b522c;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12px;line-height:1.5}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin:12px 0}.btn{background:var(--leaf);border:1px solid var(--leaf);color:#fff;padding:11px 14px;border-radius:10px;font-weight:750;min-height:43px}.btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.danger{background:#fff;color:var(--warn);border-color:#e5b5b0}.btn.small{padding:7px 11px;min-height:35px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center}.stat b{font-size:23px;display:block;margin-bottom:4px}.stat span{font-size:11px;color:var(--muted)}.stat.alert b{color:var(--warn)}.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:680}.field input,.field select,.field textarea{width:100%;border:1px solid #d4dccc;background:#fff;border-radius:9px;padding:10px;color:var(--ink);min-height:43px}.field textarea{min-height:60px;resize:vertical}.search{grid-column:1/-1}.list{display:grid;gap:11px}.empty{background:var(--card);border:1px dashed var(--line);text-align:center;border-radius:13px;padding:30px 12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px #2a3c300b}.card.focus{border-left:5px solid var(--berry)}.card.good{border-left:5px solid var(--leaf)}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.customer{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.items{font-size:14px;margin:10px 0}.pill{display:inline-block;font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:#f5efe2;color:#625d52}.pill.done{background:#e4f2e5;color:#23653c}.pill.warn{background:#fce9e6;color:#a43735}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.checks label{font-size:12px;color:var(--muted);font-weight:750;display:block;margin-bottom:4px}.checks select{min-width:0;width:100%;border:1px solid #cfd9cf;border-radius:8px;padding:9px 4px;background:white;font-size:13px;color:var(--ink)}.cardfooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;flex-wrap:wrap}.message{font-size:12px;font-weight:750;color:var(--warn)}.message.ok{color:var(--leaf)}.message.neutral{color:var(--muted)}.muted{color:var(--muted)}details{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:750}.backup{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}dialog{width:min(96vw,560px);max-height:91vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 12px 55px #20372844}dialog::backdrop{background:#203728aa}.dialoginner{padding:17px 17px 23px;max-height:91vh;overflow:auto}form .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formgrid .wide{grid-column:1/-1}.formsection{margin:15px 0 8px;font-size:14px;font-weight:800}.itemrow{display:grid;grid-template-columns:1.2fr 1fr .65fr auto;gap:5px;margin:7px 0;align-items:end}.itemrow select,.itemrow input{min-width:0;width:100%;padding:10px 5px;border:1px solid #d4dccc;border-radius:8px;background:white}.itemrow button{padding:10px 7px;background:#fff;border:1px solid #e2b1ab;color:#aa3432;border-radius:8px}.bottom{position:sticky;bottom:-23px;padding:13px 0 0;background:var(--card);display:flex;gap:8px}.bottom button{flex:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#273b32;color:white;border-radius:10px;padding:10px 14px;font-size:13px;max-width:90%;z-index:20;display:none}.inlinecheck{display:flex;align-items:center;gap:7px;font-size:13px}.inlinecheck input{width:18px;height:18px}.caption{font-size:12px;color:var(--muted);margin:4px 0}.dangertext{color:var(--warn)}@media(max-width:440px){.checks{gap:4px}.checks select{font-size:12px;padding:8px 1px}.stat b{font-size:21px}.stat span{font-size:10px}.wrap{padding:16px 11px 60px}h1{font-size:22px}.card{padding:11px}.itemrow{grid-template-columns:1.15fr .9fr .6fr auto}}
@@ -45,9 +45,6 @@
 .daily-summary-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .daily-summary-eyebrow{color:#d5e6d6;font-size:11px;font-weight:750;letter-spacing:.03em;margin:0 0 3px}
 .daily-summary-head h2{font-size:19px;font-weight:850;line-height:1.35;margin:0;color:inherit}
-.daily-summary-style{display:flex;align-items:center;gap:5px;flex-shrink:0}
-.daily-summary-style button{background:transparent;border:1px solid #adc7b8;color:#e8f2ea;min-height:34px;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:750}
-.daily-summary-style button[aria-pressed="true"]{background:#fff;color:#234a39;border-color:#fff}
 .daily-summary-metrics{display:flex;align-items:baseline;gap:12px;margin-top:13px}
 .daily-summary-total{font-size:37px;font-weight:900;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .daily-summary-total span{font-size:16px;letter-spacing:0;font-weight:650;margin-left:3px}
@@ -62,13 +59,36 @@
 .daily-summary-item[data-variety="킹스베리"]{background:#f0eefe;border-color:#c6bdf0;color:#53488d}
 .daily-summary-item[data-variety="딸기 화분"]{background:#edf5e4;border-color:#c5d9ad;color:#41652c}
 .daily-summary-note{margin:0;padding:10px 12px 11px;font-size:11px;line-height:1.45;color:var(--muted)}
-.daily-summary[data-style="soft"]{border-color:#c7d8c9;box-shadow:0 2px 9px #213b2d0a}
-.daily-summary[data-style="soft"] .daily-summary-head{background:#edf4ed;color:#274c38}
-.daily-summary[data-style="soft"] .daily-summary-eyebrow,.daily-summary[data-style="soft"] .daily-summary-count{color:#53725c}
-.daily-summary[data-style="soft"] .daily-summary-style button{color:#365c45;border-color:#9db9a3}
-.daily-summary[data-style="soft"] .daily-summary-style button[aria-pressed="true"]{background:#2f6149;color:#fff;border-color:#2f6149}
-.daily-summary[data-style="soft"] .daily-summary-item{background:#f8faf7;border-color:#e1e9df;color:#2b4b37;min-height:53px}
-@media(max-width:420px){.daily-summary-head{padding:13px 12px}.daily-summary-head h2{font-size:18px}.daily-summary-style button{font-size:11px;padding:4px 7px}.daily-summary-total{font-size:34px}.daily-summary-items{gap:7px;padding:10px 9px 3px}.daily-summary-item{padding:8px 8px;min-height:58px}.daily-summary-label{font-size:13px}.daily-summary-item strong{font-size:19px}}
+@media(max-width:420px){.daily-summary-head{padding:13px 12px}.daily-summary-head h2{font-size:18px}.daily-summary-total{font-size:34px}.daily-summary-items{gap:7px;padding:10px 9px 3px}.daily-summary-item{padding:8px 8px;min-height:58px}.daily-summary-label{font-size:13px}.daily-summary-item strong{font-size:19px}}
+
+/* v2.1: 예약자 목록은 한 장씩 구분, 상품은 우선 강조, 체크는 낮은 시각적 비중 */
+#list.list{gap:17px;margin:9px 0 15px}
+#list .compact-card{border:2px solid #c4d8c9!important;border-left:6px solid #315e49!important;border-radius:17px!important;background:#fffefd!important;padding:14px 15px 13px!important;box-shadow:0 4px 12px #1c3f291c!important}
+#list .compact-card:nth-child(even){background:#f4f8f3!important;border-color:#b7d0be!important;border-left-color:#629671!important}
+#list .compact-info{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 8px;line-height:1.3}
+#list .compact-info .customer{display:flex;align-items:center;gap:9px;grid-column:1;grid-row:1;font-size:21px;font-weight:850;min-width:0;overflow-wrap:anywhere}
+#list .booking-index{display:inline-flex;align-items:center;justify-content:center;background:#315e49;color:#fff;font-size:12px;font-weight:800;min-width:27px;height:27px;border-radius:8px;flex-shrink:0}
+#list .compact-card:nth-child(even) .booking-index{background:#50755b}
+#list .edit-one-tap{grid-column:2;grid-row:1;margin:0;min-height:38px!important;min-width:61px;font-size:13px!important;padding:7px 9px}
+#list .compact-item{grid-column:1/-1;grid-row:2;display:block;width:100%;margin:0;min-width:0;padding:11px 12px;border:1px solid #d2dfd3;border-radius:11px;background:#edf4ed;color:#233b2b;font-size:18px;font-weight:800;line-height:1.48;word-break:keep-all;overflow-wrap:anywhere}
+#list .compact-item strong{font-size:20px;font-weight:900;color:#1b6541}
+#list .compact-card:nth-child(even) .compact-item{background:#fffefa}
+#list .compact-card .checks{gap:7px;margin-top:11px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#list .compact-card .check-unit{min-height:44px;padding:7px 5px;border-radius:9px;gap:5px;border-width:1px;font-size:13px;font-weight:750;line-height:1.2}
+#list .compact-card .check-unit input{width:18px;height:18px;min-width:18px;flex-shrink:0}
+#list .compact-card .check-unit.checked{border-color:#79ac89;background:#dff0e3}
+#list .compact-card .row-more{margin:9px 0 0;padding-top:6px;border-top:1px solid #e1e9df}
+#list .compact-card .row-more>summary{padding:4px 0;font-size:12px}
+@media(max-width:430px){
+ #list.list{gap:14px}
+ #list .compact-card{padding:12px 11px!important}
+ #list .compact-info .customer{font-size:19px;gap:7px}
+ #list .compact-item{font-size:17px;padding:10px 9px}
+ #list .compact-item strong{font-size:19px}
+ #list .compact-card .checks{gap:5px}
+ #list .compact-card .check-unit{font-size:12px;min-height:44px;padding:7px 3px;gap:4px}
+ #list .compact-card .check-unit input{height:17px;width:17px;min-width:17px}
+}
 
 </style>
 <style>
@@ -100,14 +120,10 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
  <p id="syncStatus" class="caption" role="status">서버 연결 확인 중…</p>
  <div class="row actions"><button class="btn secondary small" id="prevDay">◀ 전날</button><button class="btn secondary small" id="todayButton">오늘</button><button class="btn secondary small" id="tomorrowButton">내일</button><button class="btn secondary small" id="nextDay">다음날 ▶</button></div>
   <div class="date-chooser"><label class="field">수령 예정일<input id="filterDate" type="date"></label><span class="date-guide">날짜를 선택하면 예약자가 바로 표시됩니다.</span></div>
-  <section class="daily-summary" id="dailySummary" data-style="bold" aria-labelledby="dailySummaryTitle" aria-live="polite">
+  <section class="daily-summary" id="dailySummary" aria-labelledby="dailySummaryTitle" aria-live="polite">
     <div class="daily-summary-head">
       <div class="daily-summary-top">
         <div><p class="daily-summary-eyebrow">🍓 선택한 날짜의 준비 수량</p><h2 id="dailySummaryTitle">예약 수량 요약</h2></div>
-        <div class="daily-summary-style" aria-label="요약 화면 스타일">
-          <button type="button" id="summaryStyleBold" data-summary-mode="bold" aria-pressed="true">또렷하게</button>
-          <button type="button" id="summaryStyleSoft" data-summary-mode="soft" aria-pressed="false">차분하게</button>
-        </div>
       </div>
       <div class="daily-summary-metrics"><div class="daily-summary-total"><b id="dailyTotalNumber">0</b><span>개</span></div><span class="daily-summary-count" id="dailySummaryCount">예약 0건</span></div>
     </div>
@@ -598,21 +614,6 @@ async function deleteCloudKey(key){const got=await api('?key=eq.'+encodeURICompo
 async function purgeExpired(){if(!loaded||requestBusy)return;const threshold=Date.now()-DAYS*864e5;const expired=[...rows.entries()].filter(([_,v])=>{const d=v.value.completedAt||v.value.deletedAt;return d&&Date.parse(d)<threshold});const oldSnaps=[...snapshots.entries()].filter(([_,v])=>Date.parse(v.value.at)<threshold||expired.some(([k])=>v.value.id===rows.get(k)?.value.id));if(!expired.length&&!oldSnaps.length)return;requestBusy=true;controls();let fail=0;for(const [k] of oldSnaps){try{if(await deleteCloudKey(k))snapshots.delete(k);else fail++}catch{fail++}}for(const [k,v] of expired){if([...snapshots.values()].some(s=>s.value.id===v.value.id)) {fail++;continue}try{if(await deleteCloudKey(k))rows.delete(k);else fail++}catch{fail++}}requestBusy=false;controls();render();if(fail)showStatus('완료 기록 자동 삭제 중 일부 오류. 다시 불러와 확인해 주세요.');else showStatus('서버 연결됨 · 만료된 완료 기록 정리됨')}
 function statMessage(o){if(o.visit==='noshow')return ['미수령 · 확인 필요','warn'];if(o.payment!=='paid')return ['결제 확인 필요','warn'];if(o.visit!=='done')return ['방문 확인 필요','warn'];if(o.reward==='pending')return ['적립 처리 필요','warn'];return [o.reward==='na'?'적립 해당 없음 · 마감':'모든 확인 완료','ok']}
 function isPending(o){return o.payment!=='paid'||o.visit!=='done'||o.reward==='pending'}
-const SUMMARY_STYLE_KEY='todayberryfarm-reservation-summary-style-v1';
-function setSummaryStyle(mode,persist=false){
- const selected=mode==='soft'?'soft':'bold';
- $('#dailySummary').dataset.style=selected;
- $('#summaryStyleBold').setAttribute('aria-pressed',String(selected==='bold'));
- $('#summaryStyleSoft').setAttribute('aria-pressed',String(selected==='soft'));
- if(persist){try{localStorage.setItem(SUMMARY_STYLE_KEY,selected)}catch{}}
-}
-function initSummaryStyle(){
- let choice='bold';
- try{choice=localStorage.getItem(SUMMARY_STYLE_KEY)||'bold'}catch{}
- setSummaryStyle(choice);
- $('#summaryStyleBold').onclick=()=>setSummaryStyle('bold',true);
- $('#summaryStyleSoft').onclick=()=>setSummaryStyle('soft',true);
-}
 function dailyQuantitySummary(day){
  const orders=[...rows.values()].map(r=>r.value).filter(o=>o.pickup===day&&!o.deletedAt);
  const totals=new Map();
@@ -662,10 +663,10 @@ function render(){
        aria-label="${esc(o.customer)} ${shown}" ${checked?'checked':''} ${!loaded||requestBusy?'disabled':''}>
      <span>${shown}</span></label>`;
  };
- $('#list').innerHTML=visible.length?visible.map(o=>{
+ $('#list').innerHTML=visible.length?visible.map((o,index)=>{
    const qty=o.items.reduce((a,i)=>a+i.qty,0);
    return `<article class="card compact-card" data-booking="${esc(o.id)}">
-    <div class="compact-info"><b class="customer">${esc(o.customer)}</b>
+    <div class="compact-info"><b class="customer"><span class="booking-index" aria-hidden="true">${index+1}</span>${esc(o.customer)}</b>
      <span class="compact-item">${o.items.map(i=>`${esc(i.variety)} ${i.size==='미확인'?'':esc(i.size)+' '}<strong>${i.qty}개</strong>`).join(' · ')}</span>
      <button type="button" class="btn secondary small edit-one-tap" data-edit="${esc(o.id)}" data-write>수정</button></div>
     ${o.time?`<div class="compact-time">🕒 ${esc(o.time)} 픽업 예정</div>`:''}
@@ -812,7 +813,7 @@ function bind(){
  $('#quickName').oninput=quickValidate;$('#quickDate').onchange=quickValidate;$('#quickTime').onchange=quickValidate;$('#quickNote').oninput=quickValidate;
  $('#downloadVoiceDict').onclick=()=>{const blob=new Blob([$('#farmVoiceDictionary').textContent],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='오늘땄데이_농장음성교정사전_v1.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)};
 }
-$('#filterDate').value=dateK();bind();initSummaryStyle();controls();initAuth();
+$('#filterDate').value=dateK();bind();controls();initAuth();
 })();
 
 </script>
