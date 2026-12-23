@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘땄데이딸기농장 | 고객예약관리 v1.7 딸기화분·픽업메모</title>
+<title>오늘땄데이딸기농장 | 고객예약관리 v1.8 예약 수정 서버저장 보완</title>
 <meta name="theme-color" content="#253c32">
 <style>
 :root{--paper:#f8f4e9;--line:#e4ddca;--ink:#293e33;--muted:#6b796d;--leaf:#3b7052;--berry:#bb4544;--gold:#e5b94f;--card:#fffdfa;--soft:#eff3eb;--warn:#ad3b38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:760px;margin:auto;padding:20px 14px 70px}.brand{font-size:12px;letter-spacing:.03em;color:var(--leaf);font-weight:750;margin-bottom:4px}h1{font-size:25px;line-height:1.25;margin:0 0 8px}h2{font-size:17px;margin:0}p{line-height:1.5}.hint{color:var(--muted);font-size:12px;margin:2px 0 16px}.notice{background:#fff2da;border:1px solid #e6c88e;color:#6b522c;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12px;line-height:1.5}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin:12px 0}.btn{background:var(--leaf);border:1px solid var(--leaf);color:#fff;padding:11px 14px;border-radius:10px;font-weight:750;min-height:43px}.btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.danger{background:#fff;color:var(--warn);border-color:#e5b5b0}.btn.small{padding:7px 11px;min-height:35px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center}.stat b{font-size:23px;display:block;margin-bottom:4px}.stat span{font-size:11px;color:var(--muted)}.stat.alert b{color:var(--warn)}.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:680}.field input,.field select,.field textarea{width:100%;border:1px solid #d4dccc;background:#fff;border-radius:9px;padding:10px;color:var(--ink);min-height:43px}.field textarea{min-height:60px;resize:vertical}.search{grid-column:1/-1}.list{display:grid;gap:11px}.empty{background:var(--card);border:1px dashed var(--line);text-align:center;border-radius:13px;padding:30px 12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px #2a3c300b}.card.focus{border-left:5px solid var(--berry)}.card.good{border-left:5px solid var(--leaf)}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.customer{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.items{font-size:14px;margin:10px 0}.pill{display:inline-block;font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:#f5efe2;color:#625d52}.pill.done{background:#e4f2e5;color:#23653c}.pill.warn{background:#fce9e6;color:#a43735}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.checks label{font-size:12px;color:var(--muted);font-weight:750;display:block;margin-bottom:4px}.checks select{min-width:0;width:100%;border:1px solid #cfd9cf;border-radius:8px;padding:9px 4px;background:white;font-size:13px;color:var(--ink)}.cardfooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;flex-wrap:wrap}.message{font-size:12px;font-weight:750;color:var(--warn)}.message.ok{color:var(--leaf)}.message.neutral{color:var(--muted)}.muted{color:var(--muted)}details{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:750}.backup{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}dialog{width:min(96vw,560px);max-height:91vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 12px 55px #20372844}dialog::backdrop{background:#203728aa}.dialoginner{padding:17px 17px 23px;max-height:91vh;overflow:auto}form .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formgrid .wide{grid-column:1/-1}.formsection{margin:15px 0 8px;font-size:14px;font-weight:800}.itemrow{display:grid;grid-template-columns:1.2fr 1fr .65fr auto;gap:5px;margin:7px 0;align-items:end}.itemrow select,.itemrow input{min-width:0;width:100%;padding:10px 5px;border:1px solid #d4dccc;border-radius:8px;background:white}.itemrow button{padding:10px 7px;background:#fff;border:1px solid #e2b1ab;color:#aa3432;border-radius:8px}.bottom{position:sticky;bottom:-23px;padding:13px 0 0;background:var(--card);display:flex;gap:8px}.bottom button{flex:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#273b32;color:white;border-radius:10px;padding:10px 14px;font-size:13px;max-width:90%;z-index:20;display:none}.inlinecheck{display:flex;align-items:center;gap:7px;font-size:13px}.inlinecheck input{width:18px;height:18px}.caption{font-size:12px;color:var(--muted);margin:4px 0}.dangertext{color:var(--warn)}@media(max-width:440px){.checks{gap:4px}.checks select{font-size:12px;padding:8px 1px}.stat b{font-size:21px}.stat span{font-size:10px}.wrap{padding:16px 11px 60px}h1{font-size:22px}.card{padding:11px}.itemrow{grid-template-columns:1.15fr .9fr .6fr auto}}
@@ -524,23 +524,28 @@ async function patchCloudRecord(old,next){
  if(!recordValid(next)||old.id!==next.id)throw Error('예약 데이터 확인 실패');
  const key=recordKey(old.id),st=rows.get(key);
  if(!st)throw Error('기존 예약을 찾지 못했습니다.');
- // 수정 전 백업 성공을 확인한 뒤에만 원본 레코드를 변경합니다.
+ const byKey='?'+new URLSearchParams({key:'eq.'+key,shared:'eq.true'}).toString();
+ const readKey='?'+new URLSearchParams({key:'eq.'+key,shared:'eq.true',select:'key,value,shared'}).toString();
+ // 수정을 시작하기 직전 서버 원본을 확인합니다. 다른 기기의 저장 내용은 덮어쓰지 않습니다.
+ const before=await api(readKey);
+ if(before.length!==1||before[0].key!==key||typeof before[0].value!=='string')throw Error('서버에서 이 예약을 찾지 못했어요. 다시 불러와 주세요.');
+ if(before[0].value!==st.raw)throw Error('다른 기기에서 예약이 변경됐어요. 다시 불러온 뒤 수정해 주세요.');
+ // 저장 전 별도 안전 백업을 검증합니다.
  await backupBefore(old);
  const raw=JSON.stringify(next);
- // eq. 필터는 JSON 텍스트의 쉼표·괄호·따옴표를 한꺼번에 전달할 수 있습니다.
- // 기존 JSON 원문까지 비교하여 다른 기기의 변경을 덮어쓰지 않습니다.
- const qs='?'+new URLSearchParams({key:'eq.'+key,shared:'eq.true',value:'eq.'+st.raw}).toString();
- let changed=[],problem=null;
- try {changed=await api(qs,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({value:raw})});}
+ // PostgREST에서는 JSON 원문을 value=eq.<문자열>로 직접 필터링하면
+ // 쉼표·콜론·괄호 등 예약 문자 때문에 원본이 있어도 0건 수정될 수 있습니다.
+ // 따라서 방금 확인한 불변 키와 shared=true 조건만으로 수정합니다.
+ let result=[],problem=null;
+ try {result=await api(byKey,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({value:raw})});}
  catch(e){problem=e;}
- // 응답이 중간에 끊겨도 맹목적으로 재저장하지 않고 서버의 실제 값을 확인합니다.
+ // 응답이 끊겨도 맹목적으로 재저장하지 않고 서버에 남은 실제 값을 조회합니다.
  let current=[];
- try {current=await api('?'+new URLSearchParams({key:'eq.'+key,shared:'eq.true',select:'key,value,shared'}).toString());}
- catch(e){throw Error('수정 결과를 서버에서 확인하지 못했어요. 다시 불러와 확인해 주세요. '+e.message);}
- if(current.length!==1||current[0].key!==key||typeof current[0].value!=='string')throw Error('수정한 예약을 서버에서 찾지 못했어요. 저장을 확인하지 못했습니다.');
+ try {current=await api(readKey);}catch(e){throw Error('서버 저장 결과를 읽지 못했어요. 다시 불러와 확인해 주세요. '+e.message);}
+ if(current.length!==1||current[0].key!==key||typeof current[0].value!=='string')throw Error('수정한 예약을 서버에서 찾지 못했어요. 다시 불러와 확인해 주세요.');
  if(current[0].value!==raw){
-  if(current[0].value===st.raw)throw Error(problem?.message||'서버에서 수정이 반영되지 않았어요. 기존 예약은 그대로입니다.');
-  throw Error('다른 기기에서 예약이 변경됐어요. 새로고침 후 다시 수정해 주세요.');
+  if(current[0].value===st.raw)throw Error(problem?.message||'서버 수정 권한 또는 저장 요청에 문제가 있어요. 기존 예약은 그대로예요.');
+  throw Error('서버에 다른 변경이 반영됐어요. 새로고침 후 확인해 주세요.');
  }
  rows.set(key,{raw,value:next});
  return true;
