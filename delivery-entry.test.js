@@ -70,8 +70,8 @@ const field=(name,i=0)=>container.children[i].querySelector('[data-field="'+name
  ctx.fetch=async(url,opt={})=>{
   const p=new URL(url).searchParams,m=opt.method||'GET',reply=(data,status=200)=>({ok:status<400,status,json:async()=>data});
   if(m==='GET'){const f=p.get('key');if(f.startsWith('eq.')){const key=f.slice(3);return reply(db.has(key)?[{key,value:db.get(key),shared:true}]:[]);}return reply([...db].filter(([key])=>key.startsWith(f.slice(5,-1))).map(([key,value])=>({key,value,shared:true})))}
+  if(new URL(url).pathname.endsWith('/rpc/farm_sales_guarded_save_v1')){assert.equal(m,'POST');const {p_key:key,p_expected:expected,p_value:raw}=JSON.parse(opt.body);if(rejectPatch)return reply({code:'42501'},403);if(expected!==db.get(key))return reply({code:'40001'},409);db.set(key,raw);return reply([{key,value:raw}]);}
   if(m==='POST'){const payload=JSON.parse(opt.body);for(const r of payload){assert(!db.has(r.key));db.set(r.key,r.value);}return reply(payload);}
-  if(m==='PATCH'){const key=p.get('key').slice(3),filter=p.get('value');assert.match(filter,/^in\.\("/);if(rejectPatch)return reply({code:'42501'},403);if(JSON.parse(filter.slice(4,-1))!==db.get(key))return reply([]);const raw=JSON.parse(opt.body).value;db.set(key,raw);return reply([{key,value:raw,shared:true}]);}
   throw Error(m);
  };
  await ctx.api.loadCloud();openRecord();
