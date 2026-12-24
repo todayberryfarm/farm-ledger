@@ -19,3 +19,14 @@
 #record-error{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:700;background:#F9E7E0;border-radius:8px;padding:10px}
 #write-recovery{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:190;width:min(94vw,500px);padding:12px;background:#FFFDF8;border:2px solid var(--deep);box-shadow:0 4px 24px #24382E30;border-radius:12px;display:grid;gap:8px;color:var(--deep)}
 #write-recovery p{overflow-wrap:anywhere}
+
+/* Compact daily delivery cards: retain type sizes and 44px touch targets. */
+#delivery-list{gap:8px}
+#delivery-list .entry{padding:10px 11px;gap:3px}
+#delivery-list .entry>details>summary{padding:5px 0}
+#delivery-list .entry-footer{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+#delivery-list .entry-footer .check-label{min-height:44px;padding:3px 0;gap:6px;margin:0;white-space:nowrap}
+#delivery-list .entry-footer input[type=checkbox]{flex:none;margin:0}
+#delivery-list .entry-footer .badge{white-space:nowrap}
+#delivery-list .entry-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+#delivery-list .entry-actions button{min-width:44px;min-height:44px;padding:5px 9px;white-space:nowrap}
