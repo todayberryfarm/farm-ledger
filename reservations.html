@@ -858,7 +858,7 @@ async function quickSave(){
  const o={schema:SCHEMA,id:uid(),customer,phone:$('#quickPhone').value.trim(),pickup,time:$('#quickTime').value,note,items,payment:'unknown',visit:'pending',reward:'pending',completedAt:null,deletedAt:null,updatedAt:nowISO()};
  if(!recordValid(o))return toast('기록을 확인해 주세요.');
  const ok=await runWrite(()=>createCloudRecord(o));
- if(ok){clearQuick();$('#quickSaved').hidden=false;$('#quickSaved').textContent=customer+' · '+items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(', ')+' 예약 저장 완료';$('#filterDate').value=pickup;render();toast('예약이 저장됐어요.');}
+ if(ok){$('#filterDate').value=pickup;clearQuick();$('#quickSaved').hidden=false;$('#quickSaved').textContent=customer+' · '+items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(', ')+' 예약 저장 완료';render();toast('예약이 저장됐어요.');}
 }
 function bind(){
  $('#directLoginButton').onclick=directLogin;$('#retryLoginButton').onclick=loadGoogleButton;$('#signoutButton').onclick=()=>{if(confirm('공유 로그인 세션에서 로그아웃할까요? 다른 농장 장부도 다시 로그인해야 할 수 있습니다.')){forgetSession();location.reload()}};
