@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘땄데이딸기농장 | 고객예약관리 v2.9 예약자 한 줄·글자 상태 체크</title>
+<title>오늘땄데이딸기농장 | 고객예약관리 v3.0 예약자 두 줄·큰 상태 글자</title>
 <meta name="theme-color" content="#253c32">
 <style>
 :root{--paper:#f8f4e9;--line:#e4ddca;--ink:#293e33;--muted:#6b796d;--leaf:#3b7052;--berry:#bb4544;--gold:#e5b94f;--card:#fffdfa;--soft:#eff3eb;--warn:#ad3b38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:760px;margin:auto;padding:20px 14px 70px}.brand{font-size:12px;letter-spacing:.03em;color:var(--leaf);font-weight:750;margin-bottom:4px}h1{font-size:25px;line-height:1.25;margin:0 0 8px}h2{font-size:17px;margin:0}p{line-height:1.5}.hint{color:var(--muted);font-size:12px;margin:2px 0 16px}.notice{background:#fff2da;border:1px solid #e6c88e;color:#6b522c;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12px;line-height:1.5}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin:12px 0}.btn{background:var(--leaf);border:1px solid var(--leaf);color:#fff;padding:11px 14px;border-radius:10px;font-weight:750;min-height:43px}.btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.danger{background:#fff;color:var(--warn);border-color:#e5b5b0}.btn.small{padding:7px 11px;min-height:35px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center}.stat b{font-size:23px;display:block;margin-bottom:4px}.stat span{font-size:11px;color:var(--muted)}.stat.alert b{color:var(--warn)}.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:680}.field input,.field select,.field textarea{width:100%;border:1px solid #d4dccc;background:#fff;border-radius:9px;padding:10px;color:var(--ink);min-height:43px}.field textarea{min-height:60px;resize:vertical}.search{grid-column:1/-1}.list{display:grid;gap:11px}.empty{background:var(--card);border:1px dashed var(--line);text-align:center;border-radius:13px;padding:30px 12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px #2a3c300b}.card.focus{border-left:5px solid var(--berry)}.card.good{border-left:5px solid var(--leaf)}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.customer{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.items{font-size:14px;margin:10px 0}.pill{display:inline-block;font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:#f5efe2;color:#625d52}.pill.done{background:#e4f2e5;color:#23653c}.pill.warn{background:#fce9e6;color:#a43735}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.checks label{font-size:12px;color:var(--muted);font-weight:750;display:block;margin-bottom:4px}.checks select{min-width:0;width:100%;border:1px solid #cfd9cf;border-radius:8px;padding:9px 4px;background:white;font-size:13px;color:var(--ink)}.cardfooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;flex-wrap:wrap}.message{font-size:12px;font-weight:750;color:var(--warn)}.message.ok{color:var(--leaf)}.message.neutral{color:var(--muted)}.muted{color:var(--muted)}details{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:750}.backup{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}dialog{width:min(96vw,560px);max-height:91vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 12px 55px #20372844}dialog::backdrop{background:#203728aa}.dialoginner{padding:17px 17px 23px;max-height:91vh;overflow:auto}form .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formgrid .wide{grid-column:1/-1}.formsection{margin:15px 0 8px;font-size:14px;font-weight:800}.itemrow{display:grid;grid-template-columns:1.2fr 1fr .65fr auto;gap:5px;margin:7px 0;align-items:end}.itemrow select,.itemrow input{min-width:0;width:100%;padding:10px 5px;border:1px solid #d4dccc;border-radius:8px;background:white}.itemrow button{padding:10px 7px;background:#fff;border:1px solid #e2b1ab;color:#aa3432;border-radius:8px}.bottom{position:sticky;bottom:-23px;padding:13px 0 0;background:var(--card);display:flex;gap:8px}.bottom button{flex:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#273b32;color:white;border-radius:10px;padding:10px 14px;font-size:13px;max-width:90%;z-index:20;display:none}.inlinecheck{display:flex;align-items:center;gap:7px;font-size:13px}.inlinecheck input{width:18px;height:18px}.caption{font-size:12px;color:var(--muted);margin:4px 0}.dangertext{color:var(--warn)}@media(max-width:440px){.checks{gap:4px}.checks select{font-size:12px;padding:8px 1px}.stat b{font-size:21px}.stat span{font-size:10px}.wrap{padding:16px 11px 60px}h1{font-size:22px}.card{padding:11px}.itemrow{grid-template-columns:1.15fr .9fr .6fr auto}}
@@ -201,6 +201,47 @@
 #list .compact-card .row-more-content .row-buttons{gap:7px;margin-top:8px}
 #list .compact-card .row-more-content .row-buttons button{min-height:40px}
 @media(max-width:430px){#list.list{gap:4px}#list .compact-card{padding:2px 5px!important}#list .compact-info{gap:3px;padding-right:25px}#list .compact-info .customer{font-size:13px;max-width:82px;gap:3px}#list .booking-index{width:17px;min-width:17px;height:17px;font-size:9px}#list .compact-item,#list .compact-item strong{font-size:12px}#list .inline-status{gap:1px}#list .status-word{font-size:11px;padding:0 1px}#list .compact-card .row-more>summary{right:1px;width:25px}}
+
+/* v3.0: 고객 이름·상품 1행 + 크고 명확한 처리 상태 2행 */
+#list.list{gap:7px;margin:6px 0 12px}
+#list .compact-card{position:relative;padding:7px 9px 5px!important;border:1px solid #c8d8cb!important;border-left:4px solid #315e49!important;border-radius:11px!important;box-shadow:none!important;background:#fffefd!important}
+#list .compact-card:nth-child(even){background:#f3f8f3!important;border-left-color:#79a78a!important}
+#list .compact-info{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px;padding-right:32px;min-height:31px;min-width:0}
+#list .compact-info .customer{display:inline-flex;align-items:center;gap:5px;max-width:145px;min-width:0;line-height:1.25;font-size:17px;font-weight:850;white-space:nowrap}
+#list .compact-info .customer-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .booking-index{width:22px;min-width:22px;height:22px;font-size:11px;border-radius:6px}
+#list .compact-item{display:block;min-width:0;width:auto;margin:0;padding:0;border:0;background:transparent!important;font-size:15px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .compact-item strong{font-size:15px;font-weight:900;color:#155b38}
+#list .inline-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:3px;margin-top:2px;min-width:0}
+#list .status-word{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:46px;margin:0;padding:4px 1px;border:0!important;border-radius:6px;background:transparent!important;box-shadow:none!important;color:#4f5c55;font-size:15px;line-height:1.2;font-weight:770;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#list .status-word.done{color:#08713b;font-weight:900}
+#list .status-word.attention{color:#a2542c;font-weight:850}
+#list .status-word.excluded{color:#56645b;text-decoration:line-through}
+#list .status-word:focus-visible{outline:2px solid #397c51;outline-offset:-3px}
+#list .status-word:active{background:#e7f1e6!important}
+#list .status-word:disabled{opacity:.55;cursor:wait}
+#list .compact-card .row-more{margin:0!important;padding:0!important;border:0!important;min-height:0}
+#list .compact-card .row-more>summary{position:absolute;right:3px;top:3px;display:flex;align-items:center;justify-content:center;width:32px;min-height:34px;margin:0;padding:0;border-radius:6px;font-size:21px;color:#657568;cursor:pointer;list-style:none}
+#list .compact-card .row-more>summary::-webkit-details-marker{display:none}
+#list .compact-card .row-more>summary::marker{content:''}
+#list .compact-card .row-more>summary:focus-visible{outline:2px solid #397c51;outline-offset:-3px}
+#list .compact-card .row-more[open]{margin-top:4px!important;padding-top:5px!important;border-top:1px solid #dce6da!important}
+#list .compact-card .row-more-content{padding:5px 3px 7px;font-size:12px;overflow-wrap:anywhere}
+#list .compact-card .row-more-content .detail-products{margin:6px 0;line-height:1.5}
+#list .compact-card .row-more-content .compact-pickup-note{margin:5px 0;font-size:12px;line-height:1.5;white-space:pre-wrap}
+#list .compact-card .row-more-content .booking-method-line{margin:3px 0}
+#list .compact-card .row-more-content .row-buttons{gap:7px;margin-top:8px}
+#list .compact-card .row-more-content .row-buttons button{min-height:40px}
+@media(max-width:430px){
+ #list .compact-card{padding:6px 7px 4px!important}
+ #list .compact-info{gap:5px;padding-right:29px;min-height:30px}
+ #list .compact-info .customer{font-size:15px;max-width:113px}
+ #list .booking-index{width:20px;min-width:20px;height:20px;font-size:10px}
+ #list .compact-item,#list .compact-item strong{font-size:14px}
+ #list .inline-status{gap:2px}
+ #list .status-word{font-size:14px;min-height:46px;padding:4px 1px}
+ #list .compact-card .row-more>summary{right:2px;top:2px;width:28px;min-height:32px}
+}
 
 </style>
 <style>
@@ -836,11 +877,12 @@ function render(){
    const excluded=field==='reward'&&o.reward==='na';
    const completed=o[field]===done||excluded;
    const next=completed?(field==='reward'||field==='visit'?'pending':'unknown'):done;
-   const stateText=excluded?'적립 해당 없음':completed?'완료':'미완료';
+   const stateText=excluded?'적립 제외':completed?'완료':'미완료';
+   const shown=excluded?'— 적립제외':completed?'✓ '+label+'완료':field==='visit'&&o.visit==='noshow'?'△ '+(label==='발송'?'미발송':'미수령'):'○ '+label+'전';
    const hint=esc(o.customer+' '+label+' '+stateText+', 누르면 '+(completed?'미처리로 변경':'완료 처리'));
    return `<button type="button" class="status-word ${completed?'done':'pending'} ${excluded?'excluded':''} ${field==='visit'&&o.visit==='noshow'?'attention':''}"
       data-id="${esc(o.id)}" data-field="${field}" data-state="${next}" data-write
-      aria-pressed="${completed?'true':'false'}" aria-label="${hint}" title="${hint}" ${!loaded||requestBusy?'disabled':''}>${label}</button>`;
+      aria-pressed="${completed?'true':'false'}" aria-label="${hint}" title="${hint}" ${!loaded||requestBusy?'disabled':''}>${shown}</button>`;
  };
  $('#list').innerHTML=visible.length?visible.map((o,index)=>{
    const qty=o.items.reduce((a,i)=>a+i.qty,0);
@@ -848,10 +890,11 @@ function render(){
    const briefNote=o.note.split('\n').filter(line=>line.trim()&&!/^입력 원문:|^음성 원문:/.test(line.trim())).join(' · ');
    return `<article class="card compact-card" data-booking="${esc(o.id)}">
     <div class="compact-info"><b class="customer" title="${esc(o.customer)}"><span class="booking-index" aria-hidden="true">${index+1}</span><span class="customer-name">${esc(o.customer)}</span>${isParcel&&!o.shippingAddress?'<span class="parcel-warning" title="택배 배송지 미입력">!</span>':''}</b>
-     <span class="compact-item">${o.items.map(i=>`${esc(i.variety)} ${i.size==='미확인'?'':esc(i.size)+' '}<strong>${i.qty}개</strong>`).join(' · ')}</span>
-     <div class="inline-status" role="group" aria-label="${esc(o.customer)} 진행 확인">
-       ${check(o,'payment','결제','paid')}${check(o,'visit',isParcel?'발송':'방문','done')}${check(o,'reward','적립','done')}
-     </div></div>
+     <span class="compact-item" title="${esc(o.items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(' · '))}">${o.items.map(i=>`${esc(i.variety)} ${i.size==='미확인'?'':esc(i.size)+' '}<strong>${i.qty}개</strong>`).join(' · ')}</span>
+    </div>
+    <div class="inline-status" role="group" aria-label="${esc(o.customer)} 진행 확인">
+      ${check(o,'payment','결제','paid')}${check(o,'visit',isParcel?'발송':'방문','done')}${check(o,'reward','적립','done')}
+    </div>
     <details class="row-more"><summary aria-label="${esc(o.customer)} 상세 정보와 수정 열기" title="상세 · 수정">⋯</summary>
       <div class="row-more-content">
        <div class="compact-meta">
