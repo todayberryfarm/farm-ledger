@@ -711,11 +711,10 @@ function dailyQuantitySummary(day){
  const sizeOrder=['특','상','대','중','소','500g','1kg','미확인'];
  const groups=[...totals].map(([key,count])=>{const [variety,size]=key.split('\u0000');return {variety,size,count}});
  groups.sort((a,b)=>varieties.indexOf(a.variety)-varieties.indexOf(b.variety)||sizeOrder.indexOf(a.size)-sizeOrder.indexOf(b.size));
- return {orders:pendingOrders.length,total,groups,collected,collectedOrders:collectedOrders.length,allOrders:allOrders.length};
+ return {orders:pendingOrders.length,total,groups,collected,collectedOrders:collectedOrders.length,parcelSent:collectedOrders.filter(o=>orderMethod(o)==='parcel').length,allOrders:allOrders.length};
 }
 function renderDailySummary(day){
- const {orders,total,groups,collected,collectedOrders,allOrders}=dailyQuantitySummary(day);
- const parcelSent=collectedOrders.filter(o=>orderMethod(o)==='parcel').length;
+ const {orders,total,groups,collected,collectedOrders,parcelSent,allOrders}=dailyQuantitySummary(day);
  const pickupCollected=collectedOrders.length-parcelSent;
  $('#dailySummaryTitle').textContent=day?day.slice(5).replace('-','월 ')+'일 남은 준비 수량':'남은 준비 수량';
  $('#dailyTotalNumber').textContent=String(total);
