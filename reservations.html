@@ -122,6 +122,7 @@
 .booking-mode.pickup{background:#e8f2e8;color:#295b3b}
 .booking-mode.parcel{background:#fff0d3;color:#79510b}
 .parcel-needs-address{font-size:12px;font-weight:700;color:#98531f;margin:5px 0 0}
+.booking-method-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:7px 0 4px}
 #editMethod,#quickMethod{min-height:44px;font-size:15px;font-weight:750}
 
 </style>
@@ -239,7 +240,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
   <section class="customer-lookup" aria-label="예약 고객 검색">
    <label for="search">🔎 고객 검색</label>
    <input id="search" type="search" placeholder="이름 또는 전화번호 뒤 4자리" autocomplete="off" spellcheck="false" aria-describedby="searchHint">
-   <p class="caption" id="searchHint">선택한 수령일의 예약에서 이름 · 전화번호 · 고객번호로 검색합니다.</p>
+   <p class="caption" id="searchHint">선택한 수령·발송일의 예약에서 이름 · 전화번호 · 고객번호로 검색합니다.</p>
   </section>
   <details class="utility filter-more"><summary>상태 필터</summary><div class="filters"><label class="field">상태 보기<select id="filterState"><option value="all">전체 예약</option><option value="pending">미완료만</option><option value="paid">입금 완료</option><option value="visited">수령·발송 완료</option></select></label></div></details>
  <section id="list" class="list"></section>
@@ -692,7 +693,7 @@ async function patchCloudRecord(old,next){
 }
 async function deleteCloudKey(key){const got=await api('?key=eq.'+encodeURIComponent(key)+'&shared=eq.true',{method:'DELETE',headers:{Prefer:'return=representation'}});if(got.length!==1)return false;return true}
 async function purgeExpired(){if(!loaded||requestBusy)return;const threshold=Date.now()-DAYS*864e5;const expired=[...rows.entries()].filter(([_,v])=>{const d=v.value.completedAt||v.value.deletedAt;return d&&Date.parse(d)<threshold});const oldSnaps=[...snapshots.entries()].filter(([_,v])=>Date.parse(v.value.at)<threshold||expired.some(([k])=>v.value.id===rows.get(k)?.value.id));if(!expired.length&&!oldSnaps.length)return;requestBusy=true;controls();let fail=0;for(const [k] of oldSnaps){try{if(await deleteCloudKey(k))snapshots.delete(k);else fail++}catch{fail++}}for(const [k,v] of expired){if([...snapshots.values()].some(s=>s.value.id===v.value.id)) {fail++;continue}try{if(await deleteCloudKey(k))rows.delete(k);else fail++}catch{fail++}}requestBusy=false;controls();render();if(fail)showStatus('완료 기록 자동 삭제 중 일부 오류. 다시 불러와 확인해 주세요.');else showStatus('서버 연결됨 · 만료된 완료 기록 정리됨')}
-function statMessage(o){if(o.visit==='noshow')return ['미수령 · 확인 필요','warn'];if(o.payment!=='paid')return ['결제 확인 필요','warn'];if(o.visit!=='done')return ['방문 확인 필요','warn'];if(o.reward==='pending')return ['적립 처리 필요','warn'];return [o.reward==='na'?'적립 해당 없음 · 마감':'모든 확인 완료','ok']}
+function statMessage(o){if(o.visit==='noshow')return [orderMethod(o)==='parcel'?'미발송 · 확인 필요':'미수령 · 확인 필요','warn'];if(o.payment!=='paid')return ['결제 확인 필요','warn'];if(o.visit!=='done')return [orderMethod(o)==='parcel'?'발송 확인 필요':'방문 확인 필요','warn'];if(o.reward==='pending')return ['적립 처리 필요','warn'];return [o.reward==='na'?'적립 해당 없음 · 마감':'모든 확인 완료','ok']}
 function isPending(o){return o.payment!=='paid'||o.visit!=='done'||o.reward==='pending'}
 function dailyQuantitySummary(day){
  // 방문 여부만 기준으로 준비 수량을 계산합니다. 결제·적립·완료 보관함 여부는 차감 조건이 아닙니다.
@@ -714,12 +715,14 @@ function dailyQuantitySummary(day){
 }
 function renderDailySummary(day){
  const {orders,total,groups,collected,collectedOrders,allOrders}=dailyQuantitySummary(day);
+ const parcelSent=collectedOrders.filter(o=>orderMethod(o)==='parcel').length;
+ const pickupCollected=collectedOrders.length-parcelSent;
  $('#dailySummaryTitle').textContent=day?day.slice(5).replace('-','월 ')+'일 남은 준비 수량':'남은 준비 수량';
  $('#dailyTotalNumber').textContent=String(total);
  $('#dailySummaryCount').textContent='남은 예약 '+orders+'건';
- $('#dailySummaryCollected').textContent='방문 수령 완료 '+collectedOrders+'건 · '+collected+'개 차감됨';
+ $('#dailySummaryCollected').textContent='방문 수령 '+pickupCollected+'건 · 택배 발송 '+parcelSent+'건 · 총 '+collected+'개 차감됨';
  const list=$('#dailySummaryItems');list.replaceChildren();
- if(!groups.length){const p=document.createElement('span');p.className='caption';p.textContent=!loaded?'서버 예약을 불러오는 중이에요.':allOrders?'해당 날짜의 예약이 모두 수령 완료됐어요.':'선택한 날짜의 예약이 없어요.';list.append(p);return;}
+ if(!groups.length){const p=document.createElement('span');p.className='caption';p.textContent=!loaded?'서버 예약을 불러오는 중이에요.':allOrders?'해당 날짜의 예약이 모두 수령·발송 완료됐어요.':'선택한 날짜의 예약이 없어요.';list.append(p);return;}
  for(const item of groups){
   const span=document.createElement('div');span.className='daily-summary-item';span.dataset.variety=item.variety;
   const label=document.createElement('span');label.className='daily-summary-label';
@@ -763,28 +766,31 @@ function render(){
  };
  $('#list').innerHTML=visible.length?visible.map((o,index)=>{
    const qty=o.items.reduce((a,i)=>a+i.qty,0);
+   const isParcel=orderMethod(o)==='parcel';
    return `<article class="card compact-card" data-booking="${esc(o.id)}">
     <div class="compact-info"><b class="customer"><span class="booking-index" aria-hidden="true">${index+1}</span>${esc(o.customer)}</b>
      <span class="compact-item">${o.items.map(i=>`${esc(i.variety)} ${i.size==='미확인'?'':esc(i.size)+' '}<strong>${i.qty}개</strong>`).join(' · ')}</span>
      <button type="button" class="btn secondary small edit-one-tap" data-edit="${esc(o.id)}" data-write>수정</button></div>
+    <div class="booking-method-line"><span class="booking-mode ${isParcel?'parcel':'pickup'}">${isParcel?'📦 택배 발송':'🏡 방문수령'}</span>${isParcel&&!o.shippingAddress?'<span class="parcel-needs-address">배송지 미입력 · 확인 필요</span>':''}</div>
     ${o.time?`<div class="compact-time">🕒 ${esc(o.time)} 픽업 예정</div>`:''}
     ${o.note.split('\n').filter(line=>line.trim()&&!/^입력 원문:|^음성 원문:/.test(line.trim())).length?`<div class="compact-pickup-note">📝 ${esc(o.note.split('\n').filter(line=>line.trim()&&!/^입력 원문:|^음성 원문:/.test(line.trim())).join(' · '))}</div>`:''}
     <div class="checks" role="group" aria-label="${esc(o.customer)} 진행 확인">
-      ${check(o,'payment','결제','paid')}${check(o,'visit','방문','done')}${check(o,'reward','적립','done')}
+      ${check(o,'payment','결제','paid')}${check(o,'visit',isParcel?'발송':'방문','done')}${check(o,'reward','적립','done')}
     </div>
     <details class="row-more"><summary>추가 정보 · 기타 상태</summary>
       ${o.phone?`<div class="sub">연락처: ${esc(o.phone)}</div>`:''}
+      ${isParcel?`<div class="sub">배송지: ${o.shippingAddress?esc(o.shippingAddress):'미입력 · 발송 전 확인 필요'}</div>`:''}
       ${o.note?`<div class="sub">메모: ${esc(o.note)}</div>`:''}
       <div class="other-status row">
        <button type="button" data-state="unpaid" data-field="payment" data-id="${esc(o.id)}" data-write class="btn secondary small">미입금 표시</button>
-       <button type="button" data-state="noshow" data-field="visit" data-id="${esc(o.id)}" data-write class="btn secondary small">미수령 표시</button>
+       <button type="button" data-state="noshow" data-field="visit" data-id="${esc(o.id)}" data-write class="btn secondary small" >${isParcel?'미발송 표시':'미수령 표시'}</button>
        <button type="button" data-state="na" data-field="reward" data-id="${esc(o.id)}" data-write class="btn secondary small">적립 해당 없음</button>
       </div>
       <div class="row row-buttons"><button type="button" class="btn danger small" data-delete="${esc(o.id)}" data-write>삭제</button></div>
     </details>
    </article>`;
  }).join(''):'<div class="empty">이 날짜의 진행 중 예약이 없어요. 완료된 예약은 아래 보관함에서 확인하세요.</div>';
-const archived=listCompleted().filter(o=>o.pickup===day).sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));$('#completedTitle').textContent=`완료 보관함 · 7일 복구 (${archived.length}건)`;$('#completedList').innerHTML=archived.length?archived.map(o=>`<div class="completed-row"><div class="completed-main"><b>${esc(o.customer)}</b> · ${esc(o.pickup)} · ${o.items.reduce((a,i)=>a+i.qty,0)}개<small>${o.items.map(i=>esc(i.variety)+' '+esc(i.size)+' '+i.qty+'개').join(' · ')}</small><small>완료: ${new Date(o.completedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></div><button type="button" class="btn secondary small" data-restore="${esc(o.id)}" data-write ${!loaded||requestBusy?'disabled':''}>되돌리기</button></div>`).join(''):'<p class="caption">이 날짜의 완료 예약이 없어요.</p>';const deleted=listDeleted();$('#deletedTitle').textContent='최근 삭제 · 7일 복구 ('+deleted.length+'건)';$('#deletedList').innerHTML=deleted.length?deleted.map(o=>`<div class="completed-row"><div class="completed-main"><b>${esc(o.customer)}</b> · ${esc(o.pickup)}<small>삭제: ${new Date(o.deletedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></div><button type="button" class="btn secondary small" data-undelete="${esc(o.id)}" data-write ${!loaded||requestBusy?'disabled':''}>복구</button></div>`).join(''):'<p class="caption">삭제한 예약이 없어요.</p>';controls()}
+const archived=listCompleted().filter(o=>o.pickup===day).sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));$('#completedTitle').textContent=`완료 보관함 · 7일 복구 (${archived.length}건)`;$('#completedList').innerHTML=archived.length?archived.map(o=>`<div class="completed-row"><div class="completed-main"><b>${esc(o.customer)}</b> · ${esc(o.pickup)} · ${orderMethod(o)==='parcel'?'택배 발송':'방문수령'} · ${o.items.reduce((a,i)=>a+i.qty,0)}개<small>${o.items.map(i=>esc(i.variety)+' '+esc(i.size)+' '+i.qty+'개').join(' · ')}</small><small>완료: ${new Date(o.completedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></div><button type="button" class="btn secondary small" data-restore="${esc(o.id)}" data-write ${!loaded||requestBusy?'disabled':''}>되돌리기</button></div>`).join(''):'<p class="caption">이 날짜의 완료 예약이 없어요.</p>';const deleted=listDeleted();$('#deletedTitle').textContent='최근 삭제 · 7일 복구 ('+deleted.length+'건)';$('#deletedList').innerHTML=deleted.length?deleted.map(o=>`<div class="completed-row"><div class="completed-main"><b>${esc(o.customer)}</b> · ${esc(o.pickup)}<small>삭제: ${new Date(o.deletedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></div><button type="button" class="btn secondary small" data-undelete="${esc(o.id)}" data-write ${!loaded||requestBusy?'disabled':''}>복구</button></div>`).join(''):'<p class="caption">삭제한 예약이 없어요.</p>';controls()}
 function addItemRow(item={variety:'설향',size:'미확인',qty:1}){const row=document.createElement('div');row.className='itemrow';row.innerHTML=`<select aria-label="품종">${varieties.map(v=>`<option ${v===item.variety?'selected':''}>${v}</option>`).join('')}</select><select aria-label="규격">${sizes.map(v=>`<option ${v===item.size?'selected':''}>${v}</option>`).join('')}</select><input type="number" min="1" max="999" aria-label="수량" value="${Number(item.qty)}" required><button type="button" aria-label="품목 삭제">×</button>`;row.querySelector('button').onclick=()=>{if($('#itemRows').children.length<=1)return toast('품목을 최소 하나 입력해 주세요.');row.remove()};const potSize=()=>{const v=row.children[0],size=row.children[1];if(v.value==='딸기 화분'){size.value='미확인';size.disabled=true;size.title='딸기 화분은 규격을 선택하지 않습니다.';}else{size.disabled=false;size.title='';}};row.children[0].addEventListener('change',potSize);potSize();$('#itemRows').append(row)}
 function openEditor(id){
  const o=id?rows.get(recordKey(id))?.value:null;
