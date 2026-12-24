@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>오늘땄데이딸기농장 · 납품장부</title>
 <meta name="theme-color" content="#24382E">
-<link rel="stylesheet" href="delivery.css?v=20261221f">
+<link rel="stylesheet" href="delivery.css?v=20261225compact1">
 <style id="farm-shared-navigation-style">
 /* Shared farm ledger navigation: keep all existing application styles and logic unchanged. */
 .farm-shared-nav {
@@ -35,7 +35,7 @@
 <div id="pw-gate" class="gate">
   <div class="panel auth-card"><h1>납품장부</h1><p>기존 농장장부와 같은 구글 계정으로 로그인하세요.</p><div id="g_id_signin_wrap"></div><button id="google-direct" type="button" class="outline">Google 계정으로 직접 로그인</button><button id="google-retry" type="button">로그인 버튼 다시 불러오기</button><p id="pw-error" role="status" aria-live="polite">Google 로그인 버튼을 준비하는 중입니다.</p></div>
 </div>
-<div class="version">납품장부 v1.2.1 · 2026-12-21</div>
+<div class="version">납품장부 v1.2.2 · 2026-12-25</div>
 <div class="wrap">
 <header><div class="brand">오늘땄데이딸기농장</div><h1>납품장부</h1></header>
 <nav class="farm-shared-nav" aria-label="농장 장부 바로가기">
@@ -113,8 +113,9 @@
 <button type="submit" id="record-save" class="primary" data-write>장부에 저장</button>
 </form></dialog>
 
-<dialog id="import-dialog"><div class="row"><h2>경매 엑셀 등록</h2><button type="button" data-close="import-dialog">닫기</button></div>
+<dialog id="import-dialog"><div class="row"><h2>경매 엑셀 등록</h2><button type="button" id="import-close" data-close="import-dialog">닫기</button></div>
 <p>가락시장 경매 .xlsx 파일을 여러 개 선택하고 각 파일의 경매일을 지정하세요. 날짜 없는 파일은 자동 추정하지 않습니다.</p>
+<p class="muted">엑셀은 이 기기에서 분석하며 서버에는 날짜·법인별 통계만 보관합니다.</p>
 <label>엑셀 파일<input type="file" id="auction-files" multiple accept=".xlsx"></label>
 <div id="file-items" class="stack"></div><button type="button" id="auction-analyze" class="outline">파일 분석 및 미리보기</button>
 <div id="auction-preview" class="stack" aria-live="polite"></div>
@@ -396,7 +397,7 @@ retryButton.addEventListener('click', loadGoogleButton);
 initAuthGate();
 </script>
 <script src="delivery-core.js?v=20261221f"></script>
-<script src="delivery-app.js?v=20261223-jsonb1"></script>
+<script src="delivery-app.js?v=20261225compact1"></script>
 <script src="farm-drive-backup.js?v=20261221g"></script>
 <script>
 if(window.FarmDriveBackup){
