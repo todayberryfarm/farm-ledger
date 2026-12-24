@@ -715,7 +715,7 @@ function dailyQuantitySummary(day){
 }
 function renderDailySummary(day){
  const {orders,total,groups,collected,collectedOrders,parcelSent,allOrders}=dailyQuantitySummary(day);
- const pickupCollected=collectedOrders.length-parcelSent;
+ const pickupCollected=collectedOrders-parcelSent;
  $('#dailySummaryTitle').textContent=day?day.slice(5).replace('-','월 ')+'일 남은 준비 수량':'남은 준비 수량';
  $('#dailyTotalNumber').textContent=String(total);
  $('#dailySummaryCount').textContent='남은 예약 '+orders+'건';
