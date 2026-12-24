@@ -117,6 +117,8 @@
 /* 방문수령·택배의 입력 및 상태 구분. 주소는 접힌 상세에만 노출 */
 .parcel-address{display:flex;margin:9px 0 10px}
 .parcel-address[hidden]{display:none!important}
+#quickPickupTimeField[hidden],#editPickupTimeField[hidden]{display:none!important}
+#quickPickupTimeField[hidden]+label{grid-column:1/-1}
 .parcel-address textarea{min-height:65px;resize:vertical}
 .booking-mode{font-weight:850;font-size:12px;letter-spacing:0;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;line-height:1.2}
 .booking-mode.pickup{background:#e8f2e8;color:#295b3b}
