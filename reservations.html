@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘땄데이딸기농장 | 고객예약관리 v2.5 고객 이름·번호 빠른 검색</title>
+<title>오늘땄데이딸기농장 | 고객예약관리 v2.6 방문수령·택배 예약 통합</title>
 <meta name="theme-color" content="#253c32">
 <style>
 :root{--paper:#f8f4e9;--line:#e4ddca;--ink:#293e33;--muted:#6b796d;--leaf:#3b7052;--berry:#bb4544;--gold:#e5b94f;--card:#fffdfa;--soft:#eff3eb;--warn:#ad3b38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:760px;margin:auto;padding:20px 14px 70px}.brand{font-size:12px;letter-spacing:.03em;color:var(--leaf);font-weight:750;margin-bottom:4px}h1{font-size:25px;line-height:1.25;margin:0 0 8px}h2{font-size:17px;margin:0}p{line-height:1.5}.hint{color:var(--muted);font-size:12px;margin:2px 0 16px}.notice{background:#fff2da;border:1px solid #e6c88e;color:#6b522c;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12px;line-height:1.5}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin:12px 0}.btn{background:var(--leaf);border:1px solid var(--leaf);color:#fff;padding:11px 14px;border-radius:10px;font-weight:750;min-height:43px}.btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.danger{background:#fff;color:var(--warn);border-color:#e5b5b0}.btn.small{padding:7px 11px;min-height:35px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center}.stat b{font-size:23px;display:block;margin-bottom:4px}.stat span{font-size:11px;color:var(--muted)}.stat.alert b{color:var(--warn)}.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:680}.field input,.field select,.field textarea{width:100%;border:1px solid #d4dccc;background:#fff;border-radius:9px;padding:10px;color:var(--ink);min-height:43px}.field textarea{min-height:60px;resize:vertical}.search{grid-column:1/-1}.list{display:grid;gap:11px}.empty{background:var(--card);border:1px dashed var(--line);text-align:center;border-radius:13px;padding:30px 12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px #2a3c300b}.card.focus{border-left:5px solid var(--berry)}.card.good{border-left:5px solid var(--leaf)}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.customer{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.items{font-size:14px;margin:10px 0}.pill{display:inline-block;font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:#f5efe2;color:#625d52}.pill.done{background:#e4f2e5;color:#23653c}.pill.warn{background:#fce9e6;color:#a43735}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.checks label{font-size:12px;color:var(--muted);font-weight:750;display:block;margin-bottom:4px}.checks select{min-width:0;width:100%;border:1px solid #cfd9cf;border-radius:8px;padding:9px 4px;background:white;font-size:13px;color:var(--ink)}.cardfooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;flex-wrap:wrap}.message{font-size:12px;font-weight:750;color:var(--warn)}.message.ok{color:var(--leaf)}.message.neutral{color:var(--muted)}.muted{color:var(--muted)}details{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:750}.backup{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}dialog{width:min(96vw,560px);max-height:91vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 12px 55px #20372844}dialog::backdrop{background:#203728aa}.dialoginner{padding:17px 17px 23px;max-height:91vh;overflow:auto}form .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formgrid .wide{grid-column:1/-1}.formsection{margin:15px 0 8px;font-size:14px;font-weight:800}.itemrow{display:grid;grid-template-columns:1.2fr 1fr .65fr auto;gap:5px;margin:7px 0;align-items:end}.itemrow select,.itemrow input{min-width:0;width:100%;padding:10px 5px;border:1px solid #d4dccc;border-radius:8px;background:white}.itemrow button{padding:10px 7px;background:#fff;border:1px solid #e2b1ab;color:#aa3432;border-radius:8px}.bottom{position:sticky;bottom:-23px;padding:13px 0 0;background:var(--card);display:flex;gap:8px}.bottom button{flex:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#273b32;color:white;border-radius:10px;padding:10px 14px;font-size:13px;max-width:90%;z-index:20;display:none}.inlinecheck{display:flex;align-items:center;gap:7px;font-size:13px}.inlinecheck input{width:18px;height:18px}.caption{font-size:12px;color:var(--muted);margin:4px 0}.dangertext{color:var(--warn)}@media(max-width:440px){.checks{gap:4px}.checks select{font-size:12px;padding:8px 1px}.stat b{font-size:21px}.stat span{font-size:10px}.wrap{padding:16px 11px 60px}h1{font-size:22px}.card{padding:11px}.itemrow{grid-template-columns:1.15fr .9fr .6fr auto}}
@@ -114,6 +114,16 @@
 .customer-lookup #searchHint{margin:0;color:var(--muted);font-size:11px}
 .filter-more .filters{grid-template-columns:1fr;margin:10px 0 0}
 
+/* 방문수령·택배의 입력 및 상태 구분. 주소는 접힌 상세에만 노출 */
+.parcel-address{display:flex;margin:9px 0 10px}
+.parcel-address[hidden]{display:none!important}
+.parcel-address textarea{min-height:65px;resize:vertical}
+.booking-mode{font-weight:850;font-size:12px;letter-spacing:0;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;line-height:1.2}
+.booking-mode.pickup{background:#e8f2e8;color:#295b3b}
+.booking-mode.parcel{background:#fff0d3;color:#79510b}
+.parcel-needs-address{font-size:12px;font-weight:700;color:#98531f;margin:5px 0 0}
+#editMethod,#quickMethod{min-height:44px;font-size:15px;font-weight:750}
+
 </style>
 <style>
 .auth-gate{position:fixed;inset:0;z-index:9999;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -174,17 +184,17 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
  <details class="utility"><summary>로그인·서버 설정</summary><div class="row" style="justify-content:space-between;align-items:center;gap:5px;margin-top:10px"><span id="accountStatus" class="caption"></span><div class="row"><button id="reloadButton" type="button" class="btn secondary small">서버 새로고침</button><button id="signoutButton" type="button" class="btn secondary small">로그아웃</button></div></div></details>
  <p id="syncStatus" class="caption" role="status">서버 연결 확인 중…</p>
  <div class="row actions"><button class="btn secondary small" id="prevDay">◀ 전날</button><button class="btn secondary small" id="todayButton">오늘</button><button class="btn secondary small" id="tomorrowButton">내일</button><button class="btn secondary small" id="nextDay">다음날 ▶</button></div>
-  <div class="date-chooser"><label class="field">수령 예정일<input id="filterDate" type="date"></label><span class="date-guide">날짜를 선택하면 예약자가 바로 표시됩니다.</span></div>
+  <div class="date-chooser"><label class="field">수령·발송 예정일<input id="filterDate" type="date"></label><span class="date-guide">방문수령일 또는 택배 발송일을 선택하면 예약자가 표시됩니다.</span></div>
   <section class="daily-summary" id="dailySummary" aria-labelledby="dailySummaryTitle" aria-live="polite">
     <div class="daily-summary-head">
       <div class="daily-summary-top">
-        <div><p class="daily-summary-eyebrow">🍓 수령 전 준비할 품종별 수량</p><h2 id="dailySummaryTitle">예약 수량 요약</h2></div>
+        <div><p class="daily-summary-eyebrow">🍓 수령·발송 전 준비할 품종별 수량</p><h2 id="dailySummaryTitle">예약 수량 요약</h2></div>
       </div>
       <div class="daily-summary-metrics"><div class="daily-summary-total"><b id="dailyTotalNumber">0</b><span>개</span></div><span class="daily-summary-count" id="dailySummaryCount">남은 예약 0건</span></div>
       <p class="daily-summary-collected" id="dailySummaryCollected">수령 완료 0개</p>
     </div>
     <div id="dailySummaryItems" class="daily-summary-items"><span class="caption">서버 예약을 불러오는 중이에요.</span></div>
-    <p class="daily-summary-note">방문 체크하면 준비 수량에서 차감 · 체크를 해제하면 복원 · 예약 기록은 삭제되지 않아요.</p>
+    <p class="daily-summary-note">방문수령은 ‘방문’, 택배는 ‘발송’을 체크하면 차감됩니다. 체크 해제 시 복원돼요.</p>
   </section>
   
  <div class="row" style="justify-content:space-between;margin:18px 0 8px"><h2 id="listTitle">예약 목록</h2><span class="caption" id="listCount"></span></div>
@@ -201,17 +211,19 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
   <div id="quickReview" class="quick-review">
    <div class="quick-review-title"><strong>예약 내용 확인 · 직접 입력</strong><span>저장 전 확인</span></div>
    <div class="quick-summary" id="quickParsedSummary"></div>
+   <label class="field">예약 구분<select id="quickMethod"><option value="pickup">방문수령</option><option value="parcel">택배 발송</option></select></label>
    <div class="quick-grid quick-pickup-fields">
-    <label class="field">픽업 예정 시각 (선택)<input id="quickTime" type="time"></label>
-    <label class="field">픽업 메모 (선택)<input id="quickNote" maxlength="200" placeholder="예: 오후 4시 이후 / 셀프 픽업"></label>
+    <label class="field" id="quickPickupTimeField">픽업 예정 시각 (선택)<input id="quickTime" type="time"></label>
+    <label class="field">예약 메모 (선택)<input id="quickNote" maxlength="200" placeholder="예: 오후 4시 이후 / 택배 포장 주의"></label>
    </div>
+   <label class="field parcel-address" id="quickParcelFields" hidden>택배 배송지 주소 (확인 후 입력)<textarea id="quickAddress" rows="2" maxlength="500" placeholder="받는 분 주소. 미확정이면 비워두고 나중에 수정할 수 있어요."></textarea></label>
    <div id="quickEditDetails" class="quick-edit">
    <h3>고객 정보 · 품종 · 수량</h3>
    <div class="quick-grid">
     <label class="field">고객명 *<input id="quickName" maxlength="60" autocomplete="off" placeholder="고객명"></label>
-    <label class="field">수령일 *<input id="quickDate" type="date"></label>
+    <label class="field">수령일 / 택배 발송일 *<input id="quickDate" type="date"></label>
    </div>
-   <label class="field" style="margin-top:9px">연락처 (선택)<input id="quickPhone" maxlength="30" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+   <label class="field" style="margin-top:9px">고객·받는 분 연락처 (선택)<input id="quickPhone" maxlength="30" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
    <div class="quick-product-title">품종 · 크기 · 수량</div>
    <div id="quickItemRows"></div>
    <button type="button" id="quickAddItem" class="btn secondary small">+ 품목 추가</button>
@@ -229,15 +241,15 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
    <input id="search" type="search" placeholder="이름 또는 전화번호 뒤 4자리" autocomplete="off" spellcheck="false" aria-describedby="searchHint">
    <p class="caption" id="searchHint">선택한 수령일의 예약에서 이름 · 전화번호 · 고객번호로 검색합니다.</p>
   </section>
-  <details class="utility filter-more"><summary>상태 필터</summary><div class="filters"><label class="field">상태 보기<select id="filterState"><option value="all">전체 예약</option><option value="pending">미완료만</option><option value="paid">입금 완료</option><option value="visited">방문 완료</option></select></label></div></details>
+  <details class="utility filter-more"><summary>상태 필터</summary><div class="filters"><label class="field">상태 보기<select id="filterState"><option value="all">전체 예약</option><option value="pending">미완료만</option><option value="paid">입금 완료</option><option value="visited">수령·발송 완료</option></select></label></div></details>
  <section id="list" class="list"></section>
- <div class="stats" aria-live="polite"><div class="stat"><b id="stat-total">0</b><span>선택일 예약</span></div><div class="stat alert"><b id="stat-pay">0</b><span>결제 미완료</span></div><div class="stat alert"><b id="stat-visit">0</b><span>방문 미확인</span></div><div class="stat alert"><b id="stat-reward">0</b><span>적립 미처리</span></div></div>
+ <div class="stats" aria-live="polite"><div class="stat"><b id="stat-total">0</b><span>선택일 예약</span></div><div class="stat alert"><b id="stat-pay">0</b><span>결제 미완료</span></div><div class="stat alert"><b id="stat-visit">0</b><span>수령·발송 미확인</span></div><div class="stat alert"><b id="stat-reward">0</b><span>적립 미처리</span></div></div>
 
- <details id="completedPanel"><summary id="completedTitle">완료 보관함 · 7일 복구 (0건)</summary><p class="completed-note">입금 완료 + 수령 완료 + 적립 완료(또는 적립 해당 없음)가 되면 예약은 여기로 자동 이동해요. 7일 이내에는 되돌릴 수 있어요. 7일이 지나면 다음 실행 시 영구 삭제됩니다.</p><div id="completedList"></div></details>
+ <details id="completedPanel"><summary id="completedTitle">완료 보관함 · 7일 복구 (0건)</summary><p class="completed-note">입금 완료 + 수령·발송 완료 + 적립 완료(또는 적립 해당 없음)가 되면 예약은 여기로 자동 이동해요. 7일 이내에는 되돌릴 수 있어요. 7일이 지나면 다음 실행 시 영구 삭제됩니다.</p><div id="completedList"></div></details>
  <details id="deletedPanel"><summary id="deletedTitle">최근 삭제 · 7일 복구 (0건)</summary><p class="caption">실수로 삭제한 예약은 7일 안에 복구할 수 있어요. 7일이 지나면 서버에서 삭제됩니다.</p><div id="deletedList"></div></details>
  <details class="utility"><summary>서버 저장 · 백업 · 복구</summary><p class="caption">Google 로그인 이후에만 서버에서 예약을 불러옵니다. 예약마다 별도 키로 저장하고, 변경 전에는 7일 안전 백업을 만듭니다. JSON 내보내기는 수동 복구용입니다. 복원은 기존 예약을 덮어쓰지 않고 신규 건만 추가합니다.</p><div class="backup"><button class="btn secondary small" id="exportButton" data-write disabled>JSON 백업 저장</button><button class="btn secondary small" id="importButton" data-write disabled>JSON 백업 복원</button><input id="importInput" type="file" accept=".json,application/json" hidden></div><p class="caption">아직 서버 RLS 정책을 실제 운영 계정/미등록 계정으로 교차 검증하지 못했습니다. 안전 확인 전 실제 고객정보 입력은 피해주세요. 저장된 서버 데이터는 브라우저 파일을 삭제해도 남습니다.</p></details>
 </main>
-<dialog id="editor"><div class="dialoginner"><div class="top"><h2 id="editorTitle">예약 등록</h2><button class="btn secondary small" id="closeDialog" type="button">닫기</button></div><form id="orderForm"><input id="editingId" type="hidden"><div class="formgrid" style="margin-top:13px"><label class="field">고객명 *<input id="customer" required maxlength="60" placeholder="고객명"></label><label class="field">연락처 (선택)<input id="phone" maxlength="30" placeholder="010-0000-0000"></label><label class="field">수령 예정일 *<input id="pickupDate" type="date" required></label><label class="field">픽업 예정 시각 (선택)<input id="pickupTime" type="time"></label></div><div class="formsection">품종 · 규격 · 수량</div><div id="itemRows"></div><button class="btn secondary small" id="addItem" type="button">+ 품목 추가</button><p class="caption">품종 미지정 시 설향을 선택하고, 규격을 모르면 ‘미확인’을 선택하세요.</p><div class="formgrid"><label class="field wide">메모<textarea id="note" maxlength="600" placeholder="예: 오후 4시 이후, 셀프 픽업, 기타 주의사항"></textarea></label></div><div class="bottom"><button class="btn secondary" type="button" id="cancelButton">취소</button><button class="btn" id="editSaveButton" type="submit" data-write disabled>예약 저장</button></div><p id="editSaveStatus" class="caption" role="status" aria-live="polite" style="margin:10px 0 0"></p></form></div></dialog>
+<dialog id="editor"><div class="dialoginner"><div class="top"><h2 id="editorTitle">예약 등록</h2><button class="btn secondary small" id="closeDialog" type="button">닫기</button></div><form id="orderForm"><input id="editingId" type="hidden"><label class="field">예약 구분<select id="editMethod"><option value="pickup">방문수령</option><option value="parcel">택배 발송</option></select></label><div class="formgrid" style="margin-top:13px"><label class="field">고객명 *<input id="customer" required maxlength="60" placeholder="고객명"></label><label class="field">연락처 (선택)<input id="phone" maxlength="30" placeholder="010-0000-0000"></label><label class="field">수령일 / 택배 발송일 *<input id="pickupDate" type="date" required></label><label class="field" id="editPickupTimeField">픽업 예정 시각 (선택)<input id="pickupTime" type="time"></label></div><label class="field parcel-address" id="editParcelFields" hidden>택배 배송지 주소 (확인 후 입력)<textarea id="editAddress" maxlength="500" rows="3" placeholder="받는 분 주소. 예약 수정에서 추가할 수 있어요."></textarea></label><div class="formsection">품종 · 규격 · 수량</div><div id="itemRows"></div><button class="btn secondary small" id="addItem" type="button">+ 품목 추가</button><p class="caption">품종 미지정 시 설향을 선택하고, 규격을 모르면 ‘미확인’을 선택하세요.</p><div class="formgrid"><label class="field wide">메모<textarea id="note" maxlength="600" placeholder="예: 오후 4시 이후, 셀프 픽업, 기타 주의사항"></textarea></label></div><div class="bottom"><button class="btn secondary" type="button" id="cancelButton">취소</button><button class="btn" id="editSaveButton" type="submit" data-write disabled>예약 저장</button></div><p id="editSaveStatus" class="caption" role="status" aria-live="polite" style="margin:10px 0 0"></p></form></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="farmVoiceDictionary">{
   "schema": "todayberry-voice-dictionary-v1",
