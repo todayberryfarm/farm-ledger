@@ -1245,7 +1245,7 @@ function bind(){
  $('#exportButton').onclick=exportJson;$('#importButton').onclick=()=>$('#importInput').click();$('#importInput').onchange=e=>importJson(e.target);
  $('#voiceText').addEventListener('input',refreshQuickText);
  $('#voiceText').addEventListener('change',refreshQuickText);
- $('#voiceClearBtn').onclick=()=>{clearQuick();$('#quickSaved').hidden=true;$('#voiceText').focus()};
+ $('#voiceClearBtn').onclick=()=>{clearQuick();$('#quickSaved').hidden=true;$('#quickName').focus()};
  $('#quickSaveBtn').onclick=quickSave;
  $('#quickMethod').onchange=()=>{syncMethodUI('quick');quickValidate()};$('#editMethod').onchange=()=>syncMethodUI('edit');$('#quickAddress').oninput=quickValidate;$('#quickName').oninput=quickValidate;$('#quickDate').onchange=quickValidate;$('#quickNote').oninput=quickValidate;
  $('#downloadVoiceDict').onclick=()=>{const blob=new Blob([$('#farmVoiceDictionary').textContent],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='오늘땄데이_농장음성교정사전_v1.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)};
