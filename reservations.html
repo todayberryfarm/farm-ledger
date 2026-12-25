@@ -1072,23 +1072,94 @@ async function undeleteOrder(id){const old=rows.get(recordKey(id))?.value;if(!ol
 async function restoreOrder(id){const old=rows.get(recordKey(id))?.value;if(!old||!old.completedAt||!confirm(`${old.customer} 예약을 다시 진행 목록으로 돌릴까요?\n적립은 미처리로 변경하여 재확인합니다.`))return;const next={...old,completedAt:null,reward:'pending',updatedAt:nowISO()};const ok=await runWrite(()=>patchCloudRecord(old,next));if(ok)toast('예약을 다시 진행 목록으로 옮겼어요.')}
 function exportJson(){const data={schema:SCHEMA,exportedAt:nowISO(),orders:[...rows.values()].map(v=>v.value).filter(o=>!o.deletedAt)};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='오늘땄데이_예약서버백업_'+dateK()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 async function importJson(input){const f=input.files?.[0];if(!f)return;try{if(f.size>3e6)throw Error('백업 파일 용량이 너무 큽니다.');const d=JSON.parse(await f.text());if(d.schema!==SCHEMA||!Array.isArray(d.orders)||!d.orders.every(recordValid))throw Error('지원하지 않는 예약 백업 파일입니다.');const existing=new Set(rows.keys()),missing=d.orders.filter(o=>!existing.has(recordKey(o.id))&&!o.deletedAt&&!o.completedAt);if(!missing.length)return toast('추가할 새로운 예약이 없어요.');if(!confirm(`기존 예약은 덮어쓰지 않고, 없는 진행 중 예약 ${missing.length}건만 추가할까요?`))return;let done=0;for(const item of missing){const ok=await runWrite(()=>createCloudRecord(item));if(ok)done++;else break}toast(done+'건을 서버에 추가했어요.')}catch(e){alert('백업 복원 실패: '+e.message)}finally{input.value=''}}
-function createQuickItemRow(item={variety:'설향',size:'미확인',qty:1}){
- const row=document.createElement('div');row.className='quick-item';
- const variety=document.createElement('select'),size=document.createElement('select');
- variety.setAttribute('aria-label','품종');size.setAttribute('aria-label','규격');
- for(const name of varieties){const opt=document.createElement('option');opt.value=name;opt.textContent=name;variety.append(opt)}
- for(const name of sizes){const opt=document.createElement('option');opt.value=name;opt.textContent=name;size.append(opt)}
- variety.value=item.variety;size.value=item.size;
- const stepper=createQuantityStepper(row,item.qty,'#quickItemRows',quickValidate);
- const potSize=()=>{if(variety.value==='딸기 화분'){size.value='미확인';size.disabled=true;size.title='화분은 크기 구분 없음';}else{size.disabled=false;size.title='';}quickValidate();};
- variety.addEventListener('change',potSize);size.addEventListener('change',quickValidate);
- row.append(variety,size,stepper);$('#quickItemRows').append(row);
- if(variety.value==='딸기 화분'){size.value='미확인';size.disabled=true;}
+const QUICK_SIZES={
+ '설향':['대','중','소','미확인'],
+ '금실':['특','상','미확인'],
+ '킹스베리':['특','상','미확인'],
+ '비타킹':['특','상','미확인'],
+ '딸기 화분':['미확인']
+};
+const QUICK_VARIETIES=['설향','금실','킹스베리','비타킹','딸기 화분'];
+function formatDateWithWeekday(iso){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||''))return '날짜 선택';
+ const [y,m,d]=iso.split('-').map(Number),day=new Date(Date.UTC(y,m-1,d));
+ if(day.getUTCFullYear()!==y||day.getUTCMonth()!==m-1||day.getUTCDate()!==d)return '날짜 확인';
+ return m+'월 '+d+'일 '+['일','월','화','수','목','금','토'][day.getUTCDay()]+'요일';
+}
+function updateDateLabels(){
+ $('#quickDateWeekday').textContent=formatDateWithWeekday($('#quickDate').value);
+ $('#filterDateWeekday').textContent=formatDateWithWeekday($('#filterDate').value);
+}
+function createQuickVarietyRow(variety){
+ const available=QUICK_SIZES[variety];
+ const row=document.createElement('div');row.className='quick-variety-row';row.dataset.variety=variety;
+ row._counts=Object.fromEntries(available.map(size=>[size,0]));
+ row._selected=available[0];
+ const label=document.createElement('strong');label.className='quick-variety-name';label.textContent=variety;
+ const tabs=document.createElement('div');tabs.className='quick-size-tabs';
+ const counter=document.createElement('div');counter.className='quick-row-counter';
+ const minus=document.createElement('button'),value=document.createElement('output'),plus=document.createElement('button');
+ minus.type='button';minus.textContent='−';minus.setAttribute('aria-label',variety+' 수량 1개 빼기');
+ plus.type='button';plus.className='plus';plus.textContent='+';plus.setAttribute('aria-label',variety+' 수량 1개 더하기');
+ value.setAttribute('aria-label',variety+' 선택한 크기의 개수');
+ const buttons=[];
+ const redraw=()=>{
+  for(const [size,button] of buttons){
+   const n=row._counts[size],selected=row._selected===size;
+   button.classList.toggle('selected',selected);button.classList.toggle('has-qty',n>0);
+   button.setAttribute('aria-pressed',String(selected));
+   button.textContent=(size==='미확인'?'미정':size)+(n>0?'·'+n:'');
+   button.setAttribute('aria-label',variety+' '+(size==='미확인'?'규격 미정':size)+' '+n+'개');
+  }
+  const n=row._counts[row._selected];value.textContent=String(n);minus.disabled=n===0;plus.disabled=n>=999;
+ };
+ for(const size of available){
+  const button=document.createElement('button');button.type='button';button.className='quick-size-tab';
+  button.onclick=()=>{row._selected=size;redraw();quickValidate()};
+  tabs.append(button);buttons.push([size,button]);
+ }
+ minus.onclick=()=>{const size=row._selected;row._counts[size]=Math.max(0,row._counts[size]-1);redraw();quickValidate()};
+ plus.onclick=()=>{const size=row._selected;row._counts[size]=Math.min(999,row._counts[size]+1);redraw();quickValidate()};
+ counter.append(minus,value,plus);row.append(label,tabs,counter);
+ row._redraw=redraw;redraw();$('#quickItemRows').append(row);
+}
+function resetQuickProducts(){
+ $('#quickItemRows').replaceChildren();
+ for(const variety of QUICK_VARIETIES)createQuickVarietyRow(variety);
+}
+function getQuickItems(){
+ const items=[];
+ for(const row of $('#quickItemRows').children){
+  const variety=row.dataset.variety;
+  for(const size of QUICK_SIZES[variety]){
+   const qty=row._counts[size];
+   if(qty>0)items.push({variety,size,qty});
+  }
+ }
+ return items;
+}
+function applyQuickProducts(items){
+ for(const row of $('#quickItemRows').children){
+  for(const size of QUICK_SIZES[row.dataset.variety])row._counts[size]=0;
+  row._selected=QUICK_SIZES[row.dataset.variety][0];
+ }
+ const issues=[];
+ for(const item of items){
+  const row=[...$('#quickItemRows').children].find(r=>r.dataset.variety===item.variety);
+  if(!row){issues.push('알 수 없는 품종: '+item.variety);continue}
+  const size=QUICK_SIZES[item.variety].includes(item.size)?item.size:'미확인';
+  if(size!==item.size)issues.push(item.variety+'의 '+item.size+' 규격은 직접 확인이 필요해 미정으로 표시했어요.');
+  row._selected=size;
+  row._counts[size]=Math.min(999,row._counts[size]+item.qty);
+ }
+ for(const row of $('#quickItemRows').children)row._redraw();
+ quickValidate();
+ return issues;
 }
 function syncMethodUI(kind){
  const method=$('#'+(kind==='edit'?'editMethod':'quickMethod')).value;
  $('#'+(kind==='edit'?'editParcelFields':'quickParcelFields')).hidden=method!=='parcel';
- $('#'+(kind==='edit'?'editPickupTimeField':'quickPickupTimeField')).hidden=method==='parcel';
+ if(kind==='edit')$('#editPickupTimeField').hidden=method==='parcel';
 }
 function quickValidate(){
  const items=[...$('#quickItemRows').children].map(r=>({variety:r.children[0].value,size:r.children[0].value==='딸기 화분'?'미확인':r.children[1].value,qty:getItemQty(r)}));
