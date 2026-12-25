@@ -1296,45 +1296,73 @@ function syncMethodUI(kind){
  $('#'+(kind==='edit'?'editParcelFields':'quickParcelFields')).hidden=method!=='parcel';
  if(kind==='edit')$('#editPickupTimeField').hidden=method==='parcel';
 }
+function looksLikeBookingSentence(raw){
+ const text=String(raw||'').trim();
+ const hasDate=/(?:오늘|내일|모레|\d{1,2}\s*월\s*\d{1,2}\s*일|[월화수목금토일]요일)/.test(text);
+ const mentionsProduct=/(?:설향|서량|서양|서령|금실|금시|킹스베리|김스베리|비타킹|비자킹|화분|딸기)/.test(text)
+    ||QUICK_VARIETIES.some(name=>text.includes(name)&&text!==name);
+ const number=/(?:\d+\s*(?:개|팩|박스)|\d+\s*(?:특|상|대|중|소)|하나|한\s*개|두\s*개|둘|세\s*개|세계|네\s*개|다섯\s*개)/.test(text);
+ return (mentionsProduct&&(number||hasDate))||(hasDate&&text.includes(' '));
+}
+function showSpeechMessage(message,isWarning=false){
+ const notice=$('#quickSpeechNotice');
+ notice.hidden=!message;notice.textContent=message||'';
+ notice.style.color=isWarning?'#9d4a29':'#235b3d';
+}
 function quickValidate(){
  const items=getQuickItems();
+ const name=$('#quickName').value.trim();
  const readable=items.length?items.map(i=>i.variety+' '+(i.size==='미확인'?'크기 미정 ':i.size+' ')+i.qty+'개').join(' · '):'품종을 선택하고 +로 수량을 올려주세요.';
- $('#quickParsedSummary').textContent=($('#quickName').value.trim()||'고객 이름 필요')+' · '+readable+' · '+formatDateWithWeekday($('#quickDate').value)+($('#quickNote').value.trim()?' · '+$('#quickNote').value.trim():'');
+ $('#quickParsedSummary').textContent=(name||'고객 이름 필요')+' · '+readable+' · '+formatDateWithWeekday($('#quickDate').value)+($('#quickNote').value.trim()?' · '+$('#quickNote').value.trim():'');
  updateDateLabels();
- const valid=!!((!voiceParsed||!voiceParsed.blocked)&&$('#quickName').value.trim()&&$('#quickName').value.trim().length<=60&&/^\d{4}-\d{2}-\d{2}$/.test($('#quickDate').value)&&items.length>0&&items.length<=20&&items.every(i=>varieties.includes(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999));
+ const valid=!!(!looksLikeBookingSentence(name)&&(!voiceParsed||!voiceParsed.blocked)&&name&&name.length<=60&&/^\d{4}-\d{2}-\d{2}$/.test($('#quickDate').value)&&items.length>0&&items.length<=20&&items.every(i=>safeVarietyName(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999));
  $('#quickSaveBtn').disabled=!valid||!authenticated||!loaded||requestBusy;
  return valid;
 }
-function showVoiceResult(p){
- $('#quickSaved').hidden=true;
- $('#quickName').value=p.customer||'';
- if(p.pickup)$('#quickDate').value=p.pickup;
- const spoken=$('#voiceText').value;
- if(/택배|배송|발송/.test(spoken)&&!/(?:택배|배송|발송)\s*(?:안|아니|취소|빼)/.test(spoken))$('#quickMethod').value='parcel';
+function applySpeechBooking(raw){
+ const content=String(raw||'').trim();
+ if(!looksLikeBookingSentence(content))return false;
+ const result=window.FarmVoice.parse(content,dateK());
+ if(result.blocked||!result.customer||result.items.length===0){
+  voiceParsed=null;
+  showSpeechMessage('이름·품종·수량을 정확히 확인하지 못했어요. 문장을 수정하거나 이름만 직접 입력하세요.',true);
+  quickValidate();return false;
+ }
+ voiceParsed=result;inlineSpeechSource=content;
+ $('#quickName').value=result.customer;
+ if(result.pickup)$('#quickDate').value=result.pickup;
+ if(/택배|배송|발송/.test(content)&&!/(?:택배|배송|발송)\s*(?:안|아니|취소|빼)/.test(content))$('#quickMethod').value='parcel';
  else $('#quickMethod').value='pickup';
  syncMethodUI('quick');
- $('#quickNote').value=p.pickupNote|| (p.time?'픽업 '+p.time:'');
- const mapWarnings=applyQuickProducts(p.items);
- const warnings=[...p.warnings,...mapWarnings];
- if(p.blocked)warnings.unshift('여러 고객이나 날짜가 섞여 있어 저장할 수 없어요. 한 분씩 입력해 주세요.');
- const parts=[];
- if(p.corrections.length)parts.push('<span class="quick-correct">자동 교정: '+p.corrections.map(esc).join(' / ')+'</span>');
- if(warnings.length)parts.push('<div class="voice-warning">'+warnings.map(w=>'<div>⚠ '+esc(w)+'</div>').join('')+'</div>');
- $('#voicePreview').innerHTML=parts.join('');
+ if(result.pickupNote||result.time)$('#quickNote').value=result.pickupNote||'픽업 '+result.time;
+ const productWarnings=applyQuickProducts(result.items);
+ const warnings=[...result.warnings,...productWarnings];
+ if(warnings.length){
+  showSpeechMessage('이름·상품을 입력했어요. 확인: '+warnings.join(' / '),true);
+ }else showSpeechMessage('이름·날짜·상품 수량을 채웠어요. 정확한지 확인한 뒤 저장하세요.');
+ quickValidate();return true;
+}
+let speechInputTimer=null;
+function handleQuickNameInput(){
+ if(speechInputTimer){clearTimeout(speechInputTimer);speechInputTimer=null;}
+ voiceParsed=null;inlineSpeechSource='';
+ const input=$('#quickName').value.trim();
+ if(looksLikeBookingSentence(input)){
+  showSpeechMessage('예약 문장을 인식하는 중이에요…');
+  speechInputTimer=setTimeout(()=>{speechInputTimer=null;applySpeechBooking($('#quickName').value)},650);
+ }else showSpeechMessage('');
  quickValidate();
 }
-function refreshQuickText(){
- const content=$('#voiceText').value.trim();
- if(!content){voiceParsed=null;$('#voicePreview').replaceChildren();quickValidate();return;}
- voiceParsed=window.FarmVoice.parse(content,dateK());showVoiceResult(voiceParsed);
+function commitQuickNameSpeech(){
+ if(speechInputTimer){clearTimeout(speechInputTimer);speechInputTimer=null;applySpeechBooking($('#quickName').value);}
 }
 function clearQuick(){
- voiceParsed=null;
- $('#voiceText').value='';$('#quickName').value='';
+ if(speechInputTimer){clearTimeout(speechInputTimer);speechInputTimer=null;}
+ voiceParsed=null;inlineSpeechSource='';
+ $('#quickName').value='';showSpeechMessage('');
  $('#quickDate').value=$('#filterDate').value||dateK();
  $('#quickNote').value='';$('#quickMethod').value='pickup';$('#quickAddress').value='';syncMethodUI('quick');
- resetQuickProducts();
- $('#voicePreview').replaceChildren();quickValidate();
+ resetQuickProducts();quickValidate();
 }
 function toggleUnifiedEntry(){
  const panel=$('#reservationEntryPanel'),opening=panel.hidden;
@@ -1350,7 +1378,7 @@ async function quickSave(){
  // 잘못 두 번 눌러 같은 예약이 만들어지는 것을 방지합니다.
  const duplicates=listActive().filter(o=>o.customer===customer&&o.pickup===pickup&&orderMethod(o)===$('#quickMethod').value&&JSON.stringify(o.items)===JSON.stringify(items));
  if(duplicates.length&&!confirm(`${customer} 고객의 같은 날짜·품목 예약이 이미 있어요. 별도 예약으로 추가할까요?`))return;
- const original=$('#voiceText').value.trim(),extra=$('#quickNote').value.trim();
+ const original=inlineSpeechSource,extra=$('#quickNote').value.trim();
  const note=[extra,voiceParsed?.ident?'고객번호(확인 필요): '+voiceParsed.ident:'',original?'입력 원문: '+original:''].filter(Boolean).join('\n').slice(0,600);
  const o={schema:SCHEMA,id:uid(),customer,phone:'',pickup,time:'',note,items,deliveryMethod:$('#quickMethod').value,shippingAddress:$('#quickMethod').value==='parcel'?$('#quickAddress').value.trim():'',createdAt:nowISO(),payment:'unknown',visit:'pending',reward:'pending',completedAt:null,deletedAt:null,updatedAt:nowISO()};
  if(!recordValid(o))return toast('기록을 확인해 주세요.');
@@ -1377,11 +1405,12 @@ function bind(){
  $('#filterDate').onchange=render;$('#filterState').onchange=render;$('#search').oninput=render;
  $('#todayButton').onclick=()=>{$('#filterDate').value=dateK();render()};$('#tomorrowButton').onclick=()=>{$('#filterDate').value=dateK(1);render()};$('#prevDay').onclick=()=>{$('#filterDate').value=addDays($('#filterDate').value,-1);render()};$('#nextDay').onclick=()=>{$('#filterDate').value=addDays($('#filterDate').value,1);render()};
  $('#exportButton').onclick=exportJson;$('#importButton').onclick=()=>$('#importInput').click();$('#importInput').onchange=e=>importJson(e.target);
- $('#voiceText').addEventListener('input',refreshQuickText);
- $('#voiceText').addEventListener('change',refreshQuickText);
+ $('#quickName').addEventListener('change',commitQuickNameSpeech);
+ $('#quickName').addEventListener('blur',commitQuickNameSpeech);
  $('#voiceClearBtn').onclick=()=>{clearQuick();$('#quickSaved').hidden=true;$('#quickName').focus()};
  $('#quickSaveBtn').onclick=quickSave;
- $('#quickMethod').onchange=()=>{syncMethodUI('quick');quickValidate()};$('#editMethod').onchange=()=>syncMethodUI('edit');$('#quickAddress').oninput=quickValidate;$('#quickName').oninput=quickValidate;$('#quickDate').onchange=quickValidate;$('#quickNote').oninput=quickValidate;
+ $('#quickCatalogAdd').onclick=addCatalogProduct;$('#quickCatalogSave').onclick=saveCatalog;
+ $('#quickMethod').onchange=()=>{syncMethodUI('quick');quickValidate()};$('#editMethod').onchange=()=>syncMethodUI('edit');$('#quickAddress').oninput=quickValidate;$('#quickName').oninput=handleQuickNameInput;$('#quickDate').onchange=quickValidate;$('#quickNote').oninput=quickValidate;
  $('#downloadVoiceDict').onclick=()=>{const blob=new Blob([$('#farmVoiceDictionary').textContent],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='오늘땄데이_농장음성교정사전_v1.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)};
 }
 $('#filterDate').value=dateK();bind();clearQuick();controls();initAuth();
