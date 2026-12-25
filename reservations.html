@@ -404,7 +404,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
         <div id="quickItemRows" class="quick-variety-list"></div>
         <details id="quickCatalogPanel" class="quick-catalog-panel">
           <summary>상품 목록 수정 · 새 상품 추가</summary>
-          <p class="caption">상품명을 바꾸거나 추가하면 다음 예약부터 사용해요. 이전 예약에 저장된 상품명은 변경되지 않습니다.</p>
+          <p class="caption">상품명을 바꾸거나 추가하면 다음 예약부터 적용돼요. 이전 예약은 그대로 유지됩니다. 새 이름의 음성인식은 지원하지 않으니 수량 버튼으로 입력해 주세요.</p>
           <div id="quickCatalogRows" class="quick-catalog-rows"></div>
           <div class="row quick-catalog-actions">
             <button id="quickCatalogAdd" type="button" class="btn secondary small" data-write disabled>＋ 새 상품</button>
@@ -1179,7 +1179,7 @@ function addCatalogEditRow(item){
  type.value=catalogProfile(item);
  const hide=document.createElement('button');hide.type='button';hide.className='catalog-hide';
  const redraw=()=>{const active=row.dataset.active==='true';hide.textContent=active?'숨김':'표시';hide.classList.toggle('is-hidden',!active);name.disabled=!active;type.disabled=!active;};
- hide.onclick=()=>{if(row.dataset.active==='true'&&!confirm('이 상품을 앞으로의 새 예약 목록에서 숨길까요? 이전 예약은 변경되지 않습니다.'))return;row.dataset.active=row.dataset.active==='true'?'false':'true';redraw()};
+ hide.onclick=()=>{if(row.dataset.unsaved==='true'){row.remove();return;}if(row.dataset.active==='true'&&!confirm('이 상품을 앞으로의 새 예약 목록에서 숨길까요? 이전 예약은 변경되지 않습니다.'))return;row.dataset.active=row.dataset.active==='true'?'false':'true';redraw()};
  row.append(name,type,hide);redraw();$('#quickCatalogRows').append(row);
 }
 function renderCatalogEditor(){
@@ -1191,7 +1191,9 @@ function addCatalogProduct(){
  const rowCount=$('#quickCatalogRows').children.length;
  if(rowCount>=20)return toast('상품은 최대 20개까지 관리할 수 있어요.');
  addCatalogEditRow({name:'',sizes:[...SIZE_PROFILES.premium],active:true});
- $('#quickCatalogRows').lastElementChild?.querySelector('input')?.focus();
+ const row=$('#quickCatalogRows').lastElementChild;
+ row.dataset.unsaved='true';row.children[2].textContent='취소';row.children[2].classList.add('is-hidden');
+ row.querySelector('input')?.focus();
 }
 async function saveCatalog(){
  const pending=[];
