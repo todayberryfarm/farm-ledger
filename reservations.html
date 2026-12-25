@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘땄데이딸기농장 | 고객예약관리 v3.3 간편 등록·품종별 수량·요일 표시</title>
+<title>오늘땄데이딸기농장 | 고객예약관리 v3.4 이름칸 음성 입력·상품목록 편집</title>
 <meta name="theme-color" content="#253c32">
 <style>
 :root{--paper:#f8f4e9;--line:#e4ddca;--ink:#293e33;--muted:#6b796d;--leaf:#3b7052;--berry:#bb4544;--gold:#e5b94f;--card:#fffdfa;--soft:#eff3eb;--warn:#ad3b38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:760px;margin:auto;padding:20px 14px 70px}.brand{font-size:12px;letter-spacing:.03em;color:var(--leaf);font-weight:750;margin-bottom:4px}h1{font-size:25px;line-height:1.25;margin:0 0 8px}h2{font-size:17px;margin:0}p{line-height:1.5}.hint{color:var(--muted);font-size:12px;margin:2px 0 16px}.notice{background:#fff2da;border:1px solid #e6c88e;color:#6b522c;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12px;line-height:1.5}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin:12px 0}.btn{background:var(--leaf);border:1px solid var(--leaf);color:#fff;padding:11px 14px;border-radius:10px;font-weight:750;min-height:43px}.btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.danger{background:#fff;color:var(--warn);border-color:#e5b5b0}.btn.small{padding:7px 11px;min-height:35px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center}.stat b{font-size:23px;display:block;margin-bottom:4px}.stat span{font-size:11px;color:var(--muted)}.stat.alert b{color:var(--warn)}.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:680}.field input,.field select,.field textarea{width:100%;border:1px solid #d4dccc;background:#fff;border-radius:9px;padding:10px;color:var(--ink);min-height:43px}.field textarea{min-height:60px;resize:vertical}.search{grid-column:1/-1}.list{display:grid;gap:11px}.empty{background:var(--card);border:1px dashed var(--line);text-align:center;border-radius:13px;padding:30px 12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px #2a3c300b}.card.focus{border-left:5px solid var(--berry)}.card.good{border-left:5px solid var(--leaf)}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.customer{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.items{font-size:14px;margin:10px 0}.pill{display:inline-block;font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:#f5efe2;color:#625d52}.pill.done{background:#e4f2e5;color:#23653c}.pill.warn{background:#fce9e6;color:#a43735}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.checks label{font-size:12px;color:var(--muted);font-weight:750;display:block;margin-bottom:4px}.checks select{min-width:0;width:100%;border:1px solid #cfd9cf;border-radius:8px;padding:9px 4px;background:white;font-size:13px;color:var(--ink)}.cardfooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;flex-wrap:wrap}.message{font-size:12px;font-weight:750;color:var(--warn)}.message.ok{color:var(--leaf)}.message.neutral{color:var(--muted)}.muted{color:var(--muted)}details{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:750}.backup{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}dialog{width:min(96vw,560px);max-height:91vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 12px 55px #20372844}dialog::backdrop{background:#203728aa}.dialoginner{padding:17px 17px 23px;max-height:91vh;overflow:auto}form .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formgrid .wide{grid-column:1/-1}.formsection{margin:15px 0 8px;font-size:14px;font-weight:800}.itemrow{display:grid;grid-template-columns:1.2fr 1fr .65fr auto;gap:5px;margin:7px 0;align-items:end}.itemrow select,.itemrow input{min-width:0;width:100%;padding:10px 5px;border:1px solid #d4dccc;border-radius:8px;background:white}.itemrow button{padding:10px 7px;background:#fff;border:1px solid #e2b1ab;color:#aa3432;border-radius:8px}.bottom{position:sticky;bottom:-23px;padding:13px 0 0;background:var(--card);display:flex;gap:8px}.bottom button{flex:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#273b32;color:white;border-radius:10px;padding:10px 14px;font-size:13px;max-width:90%;z-index:20;display:none}.inlinecheck{display:flex;align-items:center;gap:7px;font-size:13px}.inlinecheck input{width:18px;height:18px}.caption{font-size:12px;color:var(--muted);margin:4px 0}.dangertext{color:var(--warn)}@media(max-width:440px){.checks{gap:4px}.checks select{font-size:12px;padding:8px 1px}.stat b{font-size:21px}.stat span{font-size:10px}.wrap{padding:16px 11px 60px}h1{font-size:22px}.card{padding:11px}.itemrow{grid-template-columns:1.15fr .9fr .6fr auto}}
@@ -285,6 +285,34 @@
  .quick-date-line .date-weekday{font-size:12px;max-width:88px}
 }
 
+/* v3.4: 이름 한 칸에서 음성/문장 입력, 상품 편집 및 더 큰 상품 글자 */
+.quick-entry .quick-name-field input{font-size:17px}
+.quick-entry #quickNameHint{font-size:12px;line-height:1.45;margin:4px 0 3px}
+.quick-entry .quick-speech-notice{font-size:13px;font-weight:750;color:#235b3d;margin:4px 0 9px;padding:7px 8px;background:#ecf4ec;border-radius:7px}
+.quick-entry .quick-speech-notice[hidden]{display:none}
+.quick-entry #voicePreview[hidden]{display:none}
+.quick-entry .quick-variety-name{font-size:16px;font-weight:900;color:#183e2a}
+.quick-entry .quick-size-tabs .quick-size-tab{font-size:14px}
+.quick-entry .quick-row-counter output{font-size:21px}
+#list .compact-item,#list .compact-item strong{font-size:19px}
+.quick-catalog-panel{margin:12px 0 16px;padding:8px 9px;border:1px solid #cbdacf;border-radius:10px;background:#fafcf9}
+.quick-catalog-panel>summary{min-height:34px;font-size:14px;font-weight:800;color:#255b3b;cursor:pointer}
+.quick-catalog-panel .caption{font-size:12px;line-height:1.45;margin:7px 0}
+.quick-catalog-rows{display:grid;gap:7px;margin-top:9px}
+.quick-catalog-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;align-items:center;gap:5px}
+.quick-catalog-row input,.quick-catalog-row select{width:100%;min-width:0;min-height:43px;border:1px solid #b8cdbc;border-radius:7px;background:#fff;color:#1d442d;font-size:14px;font-weight:750;padding:7px}
+.quick-catalog-row .catalog-hide{min-width:45px;min-height:43px;padding:4px 5px;border:1px solid #c7d6ca;border-radius:7px;background:#fff;color:#6a3939;font-size:12px;font-weight:800}
+.quick-catalog-row .catalog-hide.is-hidden{background:#e7ece7;color:#4f6853}
+.quick-catalog-actions{margin-top:10px;justify-content:flex-end}
+#quickCatalogStatus{margin-top:7px}
+@media(max-width:430px){
+ .quick-entry .quick-variety-name{font-size:15px}
+ .quick-entry .quick-size-tabs .quick-size-tab{font-size:13px}
+ .quick-entry .quick-row-counter output{font-size:19px}
+ #list .compact-item,#list .compact-item strong{font-size:18px}
+ .quick-catalog-row input,.quick-catalog-row select{font-size:12px;padding:5px}
+}
+
 </style>
 <style>
 .auth-gate{position:fixed;inset:0;z-index:9999;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -368,10 +396,22 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
     <p class="quick-hint">이름을 적고 품종·크기를 누른 뒤 +로 수량을 올리세요. 처음에는 모두 0개예요.</p>
     <div id="quickReview" class="quick-review">
       <div id="quickEditDetails" class="quick-edit">
-        <label class="field quick-name-field">① 고객 이름 *<input id="quickName" maxlength="60" autocomplete="off" placeholder="예약자 이름"></label>
+        <label class="field quick-name-field">① 고객 이름 · 말로 예약 입력 *<input id="quickName" maxlength="160" autocomplete="off" placeholder="이름 또는 말로: 김경희 내일 설향 2개 금실 1개" aria-describedby="quickNameHint quickSpeechNotice"></label>
+        <p id="quickNameHint" class="quick-hint">이름만 적어도 되고, 이 칸에서 갤럭시 키보드 마이크로 예약 전체를 말해도 돼요.</p>
+        <p id="quickSpeechNotice" class="quick-speech-notice" role="status" aria-live="polite" hidden></p>
         <div class="quick-product-title">② 품종 · 크기 · 수량</div>
         <p class="caption">크기를 누른 뒤 +/-로 조절하세요. 다른 크기도 동시에 예약할 수 있어요.</p>
         <div id="quickItemRows" class="quick-variety-list"></div>
+        <details id="quickCatalogPanel" class="quick-catalog-panel">
+          <summary>상품 목록 수정 · 새 상품 추가</summary>
+          <p class="caption">상품명을 바꾸거나 추가하면 다음 예약부터 사용해요. 이전 예약에 저장된 상품명은 변경되지 않습니다.</p>
+          <div id="quickCatalogRows" class="quick-catalog-rows"></div>
+          <div class="row quick-catalog-actions">
+            <button id="quickCatalogAdd" type="button" class="btn secondary small" data-write disabled>＋ 새 상품</button>
+            <button id="quickCatalogSave" type="button" class="btn small" data-write disabled>상품 목록 저장</button>
+          </div>
+          <p id="quickCatalogStatus" class="caption" role="status" aria-live="polite"></p>
+        </details>
         <label class="field quick-date-field">③ 수령·택배 발송 날짜 *
           <div class="quick-date-line"><input id="quickDate" type="date" required><output id="quickDateWeekday" class="date-weekday" aria-live="polite"></output></div>
         </label>
@@ -379,13 +419,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
         <label class="field quick-memo-field">④ 메모 (선택)<textarea id="quickNote" rows="2" maxlength="200" placeholder="예: 오후 4시 이후 셀프 픽업 / 택배 포장 주의"></textarea></label>
         <label class="field parcel-address" id="quickParcelFields" hidden>택배 배송지 주소 (선택)<textarea id="quickAddress" rows="2" maxlength="500" placeholder="배송지가 정해지면 입력하세요."></textarea></label>
       </div>
-      <details class="quick-voice-toggle" id="quickVoicePanel">
-        <summary>🎙 말로 입력하거나 문장 붙여넣기 (선택)</summary>
-        <label class="sr-only" for="voiceText">예약 문장</label>
-        <textarea id="voiceText" rows="2" placeholder="예: 김경희 12월 27일 설향 대 2개 금실 특 1개" spellcheck="false" autocomplete="off" maxlength="600" aria-describedby="quickHint"></textarea>
-        <p id="quickHint" class="quick-hint">갤럭시 키보드 마이크로 말하거나 문장을 적으면 위의 고객 이름·수량·날짜를 채워요. 저장 전 확인해 주세요.</p>
-        <div id="voicePreview" class="quick-warnings" aria-live="polite"></div>
-      </details>
+      <p id="voicePreview" class="quick-warnings" role="status" aria-live="polite" hidden></p>
       <p class="quick-summary" id="quickParsedSummary" role="status"></p>
       <button id="quickSaveBtn" type="button" class="btn quick-save" data-write disabled>예약 저장</button>
     </div>
