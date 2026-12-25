@@ -1162,22 +1162,26 @@ function syncMethodUI(kind){
  if(kind==='edit')$('#editPickupTimeField').hidden=method==='parcel';
 }
 function quickValidate(){
- const items=[...$('#quickItemRows').children].map(r=>({variety:r.children[0].value,size:r.children[0].value==='딸기 화분'?'미확인':r.children[1].value,qty:getItemQty(r)}));
- const readable=items.length?items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(' / '):'품종·수량 확인 필요';
- $('#quickParsedSummary').textContent=($('#quickName').value.trim()||'고객명 확인 필요')+' · '+($('#quickDate').value?$('#quickDate').value.slice(5).replace('-','/')+($('#quickMethod').value==='parcel'?' 발송':' 수령'):'날짜 확인 필요')+' · '+readable+($('#quickMethod').value==='pickup'&&$('#quickTime').value?' · '+$('#quickTime').value+' 픽업':'')+($('#quickNote').value.trim()?' · '+$('#quickNote').value.trim():'');
- const valid=!!((!voiceParsed||!voiceParsed.blocked)&&$('#quickName').value.trim()&&$('#quickName').value.trim().length<=60&&/^\d{4}-\d{2}-\d{2}$/.test($('#quickDate').value)&&items.length>0&&items.every(i=>varieties.includes(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999));
+ const items=getQuickItems();
+ const readable=items.length?items.map(i=>i.variety+' '+(i.size==='미확인'?'크기 미정 ':i.size+' ')+i.qty+'개').join(' · '):'품종을 선택하고 +로 수량을 올려주세요.';
+ $('#quickParsedSummary').textContent=($('#quickName').value.trim()||'고객 이름 필요')+' · '+readable+' · '+formatDateWithWeekday($('#quickDate').value)+($('#quickNote').value.trim()?' · '+$('#quickNote').value.trim():'');
+ updateDateLabels();
+ const valid=!!((!voiceParsed||!voiceParsed.blocked)&&$('#quickName').value.trim()&&$('#quickName').value.trim().length<=60&&/^\d{4}-\d{2}-\d{2}$/.test($('#quickDate').value)&&items.length>0&&items.length<=20&&items.every(i=>varieties.includes(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999));
  $('#quickSaveBtn').disabled=!valid||!authenticated||!loaded||requestBusy;
  return valid;
 }
 function showVoiceResult(p){
  $('#quickSaved').hidden=true;
- $('#quickName').value=p.customer||'';$('#quickDate').value=p.pickup||'';$('#quickTime').value=p.time||'';$('#quickNote').value=p.pickupNote?'픽업: '+p.pickupNote:'';
+ $('#quickName').value=p.customer||'';
+ if(p.pickup)$('#quickDate').value=p.pickup;
  const spoken=$('#voiceText').value;
  if(/택배|배송|발송/.test(spoken)&&!/(?:택배|배송|발송)\s*(?:안|아니|취소|빼)/.test(spoken))$('#quickMethod').value='parcel';
+ else $('#quickMethod').value='pickup';
  syncMethodUI('quick');
- $('#quickItemRows').replaceChildren();p.items.forEach(createQuickItemRow);
- // 수량을 못 알아들은 경우 임의로 1개를 만들어 저장하지 않습니다. 수동 추가만 허용합니다.
- const warnings=[...p.warnings];if(p.blocked)warnings.unshift('여러 고객이나 날짜가 섞여 있어 이 문장은 저장할 수 없어요. 한 분씩 입력해 주세요.');
+ $('#quickNote').value=p.pickupNote|| (p.time?'픽업 '+p.time:'');
+ const mapWarnings=applyQuickProducts(p.items);
+ const warnings=[...p.warnings,...mapWarnings];
+ if(p.blocked)warnings.unshift('여러 고객이나 날짜가 섞여 있어 저장할 수 없어요. 한 분씩 입력해 주세요.');
  const parts=[];
  if(p.corrections.length)parts.push('<span class="quick-correct">자동 교정: '+p.corrections.map(esc).join(' / ')+'</span>');
  if(warnings.length)parts.push('<div class="voice-warning">'+warnings.map(w=>'<div>⚠ '+esc(w)+'</div>').join('')+'</div>');
@@ -1191,10 +1195,10 @@ function refreshQuickText(){
 }
 function clearQuick(){
  voiceParsed=null;
- $('#voiceText').value='';$('#quickName').value='';$('#quickPhone').value='';
+ $('#voiceText').value='';$('#quickName').value='';
  $('#quickDate').value=$('#filterDate').value||dateK();
- $('#quickTime').value='';$('#quickNote').value='';$('#quickMethod').value='pickup';$('#quickAddress').value='';syncMethodUI('quick');
- $('#quickItemRows').replaceChildren();createQuickItemRow({variety:'설향',size:'미확인',qty:1});
+ $('#quickNote').value='';$('#quickMethod').value='pickup';$('#quickAddress').value='';syncMethodUI('quick');
+ resetQuickProducts();
  $('#voicePreview').replaceChildren();quickValidate();
 }
 function toggleUnifiedEntry(){
