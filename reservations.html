@@ -806,11 +806,14 @@ const PKCE_KEY='farm-reservation-google-pkce-v1';
 const RECORD_PREFIX='farm-reservation-v1-';
 const SAFETY_PREFIX='farm-reservation-safety-v1-';
 const SCHEMA='farm-reservation-cloud-v1';
+const CATALOG_KEY='farm-reservation-catalog-v1';
+const CATALOG_SCHEMA='farm-reservation-catalog-v1';
+const CATALOG_BACKUP_PREFIX='farm-reservation-catalog-backup-v1-';
 const DAYS=7;
 const varieties=['설향','금실','비타킹','킹스베리','딸기 화분'];
 const sizes=['미확인','특','상','대','중','소','500g','1kg'];
 let session=null,authBusy=false,authenticated=false,requestBusy=false,loaded=false,refreshTimer=null;
-let rows=new Map(),snapshots=new Map(),toastTimer,voiceParsed=null;
+let rows=new Map(),snapshots=new Map(),toastTimer,voiceParsed=null,catalogRaw=null,inlineSpeechSource='';
 const nowISO=()=>new Date().toISOString();
 const dateK=(delta=0)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=k=>p.find(x=>x.type===k).value;const d=new Date(`${get('year')}-${get('month')}-${get('day')}T12:00:00+09:00`);d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10)};
 const addDays=(date,n)=>{const d=new Date(date+'T12:00:00+09:00');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -835,7 +838,8 @@ async function finishLoginRedirect(){const u=new URL(location.href);if(u.searchP
 function loadGoogleButton(){if(authenticated)return;const slot=$('#googleButton');slot.replaceChildren();if(window.google?.accounts?.id){try{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async v=>{if(authBusy)return;authBusy=true;authStatus('계정을 확인하는 중이에요.');try{await exchangeIdToken(v.credential);await acceptLogin()}catch(e){forgetSession();authStatus(e.message)}finally{authBusy=false}}});google.accounts.id.renderButton(slot,{theme:'outline',size:'large',text:'signin_with',locale:'ko'});authStatus('등록된 Google 계정으로 로그인하세요.')}catch{authStatus('Google 버튼 표시 실패. 직접 로그인 버튼을 이용해 주세요.')}}else{authStatus('Google 로그인 버튼을 불러오지 못했어요. 직접 로그인할 수 있어요.')}}
 async function initAuth(){lockApp('로그인 확인 중이에요.');try{if(await finishLoginRedirect()){await acceptLogin();return}loadSession();if(await ensureSession()){await acceptLogin();return}forgetSession()}catch(e){forgetSession();authStatus(e.message)}const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.onload=loadGoogleButton;script.onerror=()=>authStatus('Google 버튼을 불러오지 못했어요. 직접 로그인하세요.');document.head.append(script);loadGoogleButton()}
 const orderMethod=o=>o?.deliveryMethod==='parcel'?'parcel':'pickup';
-function recordValid(o){return !!(o&&o.schema===SCHEMA&&typeof o.id==='string'&&/^[a-f0-9-]{36}$/.test(o.id)&&typeof o.customer==='string'&&o.customer.length>0&&o.customer.length<80&&typeof o.phone==='string'&&o.phone.length<=40&&/^\d{4}-\d{2}-\d{2}$/.test(o.pickup)&&typeof o.time==='string'&&o.time.length<10&&typeof o.note==='string'&&o.note.length<=1500&&Array.isArray(o.items)&&o.items.length>=1&&o.items.length<=20&&o.items.every(i=>varieties.includes(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999)&&(!('deliveryMethod' in o)||['pickup','parcel'].includes(o.deliveryMethod))&&(!('shippingAddress' in o)||(typeof o.shippingAddress==='string'&&o.shippingAddress.length<=500))&&(!('createdAt' in o)||(typeof o.createdAt==='string'&&Number.isFinite(Date.parse(o.createdAt))))&&['unknown','unpaid','paid'].includes(o.payment)&&['pending','done','na'].includes(o.reward)&&['pending','done','noshow'].includes(o.visit)&&(!o.completedAt||Number.isFinite(Date.parse(o.completedAt)))&&(!o.deletedAt||Number.isFinite(Date.parse(o.deletedAt))))}
+function safeVarietyName(name){return typeof name==='string'&&name.length>0&&name.length<=24&&name.trim()===name&&/^[가-힣A-Za-z0-9 _().-]+$/.test(name)}
+function recordValid(o){return !!(o&&o.schema===SCHEMA&&typeof o.id==='string'&&/^[a-f0-9-]{36}$/.test(o.id)&&typeof o.customer==='string'&&o.customer.length>0&&o.customer.length<80&&typeof o.phone==='string'&&o.phone.length<=40&&/^\d{4}-\d{2}-\d{2}$/.test(o.pickup)&&typeof o.time==='string'&&o.time.length<10&&typeof o.note==='string'&&o.note.length<=1500&&Array.isArray(o.items)&&o.items.length>=1&&o.items.length<=20&&o.items.every(i=>safeVarietyName(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999)&&(!('deliveryMethod' in o)||['pickup','parcel'].includes(o.deliveryMethod))&&(!('shippingAddress' in o)||(typeof o.shippingAddress==='string'&&o.shippingAddress.length<=500))&&(!('createdAt' in o)||(typeof o.createdAt==='string'&&Number.isFinite(Date.parse(o.createdAt))))&&['unknown','unpaid','paid'].includes(o.payment)&&['pending','done','na'].includes(o.reward)&&['pending','done','noshow'].includes(o.visit)&&(!o.completedAt||Number.isFinite(Date.parse(o.completedAt)))&&(!o.deletedAt||Number.isFinite(Date.parse(o.deletedAt))))}
 const isComplete=o=>o.payment==='paid'&&o.visit==='done'&&(o.reward==='done'||o.reward==='na');
 // 신규 예약은 createdAt을 이용해 등록순을 확정합니다.
 // 이전 예약은 남은 안전 백업의 최초 시각과 기존 updatedAt 중 가장 이른 기록을 사용합니다.
@@ -1114,7 +1118,34 @@ const QUICK_SIZES={
  '비타킹':['특','상','미확인'],
  '딸기 화분':['미확인']
 };
-const QUICK_VARIETIES=['설향','금실','킹스베리','비타킹','딸기 화분'];
+let QUICK_VARIETIES=['설향','금실','킹스베리','비타킹','딸기 화분'];
+const DEFAULT_CATALOG_ITEMS=QUICK_VARIETIES.map(name=>({name,sizes:[...QUICK_SIZES[name]],active:true}));
+let catalogItems=DEFAULT_CATALOG_ITEMS.map(x=>({...x,sizes:[...x.sizes]}));
+const SIZE_PROFILES={
+ 'large':['대','중','소','미확인'],
+ 'premium':['특','상','미확인'],
+ 'single':['미확인']
+};
+function catalogValid(o){
+ if(!o||o.schema!==CATALOG_SCHEMA||!Array.isArray(o.items)||o.items.length<1||o.items.length>20)return false;
+ const seen=new Set(),validSizes=Object.values(SIZE_PROFILES).map(v=>v.join('|'));
+ let active=0;
+ for(const x of o.items){
+  if(!x||!safeVarietyName(x.name)||seen.has(x.name)||typeof x.active!=='boolean'||!Array.isArray(x.sizes)||!validSizes.includes(x.sizes.join('|')))return false;
+  seen.add(x.name);if(x.active)active++;
+ }
+ return active>0;
+}
+function applyCatalog(c){
+ if(!catalogValid(c))throw Error('상품 목록 검증 실패');
+ catalogItems=c.items.map(x=>({name:x.name,sizes:[...x.sizes],active:x.active}));
+ for(const k of Object.keys(QUICK_SIZES))delete QUICK_SIZES[k];
+ QUICK_VARIETIES=catalogItems.filter(x=>x.active).map(x=>x.name);
+ for(const item of catalogItems)if(item.active)QUICK_SIZES[item.name]=[...item.sizes];
+ varieties.splice(0,varieties.length,...new Set([...DEFAULT_CATALOG_ITEMS.map(x=>x.name),...catalogItems.map(x=>x.name)]));
+}
+function makeCatalog(items){return {schema:CATALOG_SCHEMA,items:items.map(x=>({name:x.name,sizes:[...x.sizes],active:x.active}))}}
+
 function formatDateWithWeekday(iso){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||''))return '날짜 선택';
  const [y,m,d]=iso.split('-').map(Number),day=new Date(Date.UTC(y,m-1,d));
