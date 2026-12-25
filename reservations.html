@@ -926,6 +926,7 @@ function matchesCustomerLookup(o,keyword){
  return !!(identifier&&identifier[1].includes(digits));
 }
 function render(){
+ updateDateLabels();
  const day=$('#filterDate').value,all=listActive(),onDay=all.filter(o=>o.pickup===day);
  renderDailySummary(day);
  $('#stat-total').textContent=onDay.length;
@@ -1210,14 +1211,14 @@ function toggleUnifiedEntry(){
 }
 async function quickSave(){
  if(!quickValidate())return toast('고객명·수령일·수량을 확인해 주세요.');
- const items=[...$('#quickItemRows').children].map(r=>({variety:r.children[0].value,size:r.children[0].value==='딸기 화분'?'미확인':r.children[1].value,qty:getItemQty(r)}));
+ const items=getQuickItems();
  const customer=$('#quickName').value.trim(),pickup=$('#quickDate').value;
  // 잘못 두 번 눌러 같은 예약이 만들어지는 것을 방지합니다.
  const duplicates=listActive().filter(o=>o.customer===customer&&o.pickup===pickup&&orderMethod(o)===$('#quickMethod').value&&JSON.stringify(o.items)===JSON.stringify(items));
  if(duplicates.length&&!confirm(`${customer} 고객의 같은 날짜·품목 예약이 이미 있어요. 별도 예약으로 추가할까요?`))return;
  const original=$('#voiceText').value.trim(),extra=$('#quickNote').value.trim();
  const note=[extra,voiceParsed?.ident?'고객번호(확인 필요): '+voiceParsed.ident:'',original?'입력 원문: '+original:''].filter(Boolean).join('\n').slice(0,600);
- const o={schema:SCHEMA,id:uid(),customer,phone:$('#quickPhone').value.trim(),pickup,time:$('#quickMethod').value==='parcel'?'':$('#quickTime').value,note,items,deliveryMethod:$('#quickMethod').value,shippingAddress:$('#quickMethod').value==='parcel'?$('#quickAddress').value.trim():'',createdAt:nowISO(),payment:'unknown',visit:'pending',reward:'pending',completedAt:null,deletedAt:null,updatedAt:nowISO()};
+ const o={schema:SCHEMA,id:uid(),customer,phone:'',pickup,time:'',note,items,deliveryMethod:$('#quickMethod').value,shippingAddress:$('#quickMethod').value==='parcel'?$('#quickAddress').value.trim():'',createdAt:nowISO(),payment:'unknown',visit:'pending',reward:'pending',completedAt:null,deletedAt:null,updatedAt:nowISO()};
  if(!recordValid(o))return toast('기록을 확인해 주세요.');
  const ok=await runWrite(()=>createCloudRecord(o));
  if(ok){$('#filterDate').value=pickup;clearQuick();$('#quickSaved').hidden=false;$('#quickSaved').textContent=customer+' · '+items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(', ')+' 예약 저장 완료';render();toast('예약이 저장됐어요.');}
@@ -1246,8 +1247,7 @@ function bind(){
  $('#voiceText').addEventListener('change',refreshQuickText);
  $('#voiceClearBtn').onclick=()=>{clearQuick();$('#quickSaved').hidden=true;$('#voiceText').focus()};
  $('#quickSaveBtn').onclick=quickSave;
- $('#quickAddItem').onclick=()=>{createQuickItemRow();quickValidate()};
- $('#quickMethod').onchange=()=>{syncMethodUI('quick');quickValidate()};$('#editMethod').onchange=()=>syncMethodUI('edit');$('#quickAddress').oninput=quickValidate;$('#quickName').oninput=quickValidate;$('#quickPhone').oninput=quickValidate;$('#quickDate').onchange=quickValidate;$('#quickTime').onchange=quickValidate;$('#quickNote').oninput=quickValidate;
+ $('#quickMethod').onchange=()=>{syncMethodUI('quick');quickValidate()};$('#editMethod').onchange=()=>syncMethodUI('edit');$('#quickAddress').oninput=quickValidate;$('#quickName').oninput=quickValidate;$('#quickDate').onchange=quickValidate;$('#quickNote').oninput=quickValidate;
  $('#downloadVoiceDict').onclick=()=>{const blob=new Blob([$('#farmVoiceDictionary').textContent],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='오늘땄데이_농장음성교정사전_v1.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)};
 }
 $('#filterDate').value=dateK();bind();clearQuick();controls();initAuth();
