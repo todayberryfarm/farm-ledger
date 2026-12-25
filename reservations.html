@@ -869,7 +869,13 @@ async function api(path,options={}){if(!authenticated||!await ensureSession()){f
 const recordKey=id=>RECORD_PREFIX+id;
 async function scan(prefix){const found=new Map();for(let offset=0;offset<5000;offset+=500){const qs='?select=key,value,shared&shared=eq.true&key=like.'+encodeURIComponent(prefix)+'*&order=key.asc&limit=500&offset='+offset;const arr=await api(qs);for(const row of arr){if(!row.key.startsWith(prefix)||typeof row.value!=='string'||found.has(row.key))throw Error('서버 기록 검증 오류');found.set(row.key,row.value)}if(arr.length<500)return found}throw Error('기록이 너무 많습니다. 전체를 불러오지 못해 저장을 차단합니다.')}
 function safetyValid(o){return !!(o&&o.schema==='farm-reservation-safety-v1'&&typeof o.id==='string'&&Number.isFinite(Date.parse(o.at))&&recordValid(o.before))}
-async function loadCloud(){if(requestBusy)return;requestBusy=true;loaded=false;controls();showStatus('서버 예약 기록을 확인 중이에요…');try{const [rr,ss]=await Promise.all([scan(RECORD_PREFIX),scan(SAFETY_PREFIX)]);const newRows=new Map(),newSnap=new Map();for(const [key,raw] of rr){let o;try{o=JSON.parse(raw)}catch{throw Error('예약 데이터 JSON 오류: '+key)}if(!recordValid(o)||recordKey(o.id)!==key)throw Error('예약 기록 검증 실패. 저장을 차단했습니다: '+key);newRows.set(key,{raw,value:o})}for(const [key,raw] of ss){let o;try{o=JSON.parse(raw)}catch{throw Error('백업 기록 JSON 오류: '+key)}if(!safetyValid(o))throw Error('백업 기록 검증 실패. 저장을 차단했습니다: '+key);newSnap.set(key,{raw,value:o})}rows=newRows;snapshots=newSnap;loaded=true;showStatus('서버 연결됨 · '+new Date().toLocaleTimeString('ko-KR')+'에 확인');render();requestBusy=false;controls();await purgeExpired()}catch(e){loaded=false;showStatus('자료를 불러오지 못했어요. '+e.message);requestBusy=false;controls();render()}}
+async function loadCloud(){if(requestBusy)return;requestBusy=true;loaded=false;controls();showStatus('서버 예약 기록을 확인 중이에요…');try{const [rr,ss,cc]=await Promise.all([scan(RECORD_PREFIX),scan(SAFETY_PREFIX),api('?select=key,value,shared&shared=eq.true&key=eq.'+encodeURIComponent(CATALOG_KEY))]);const newRows=new Map(),newSnap=new Map();for(const [key,raw] of rr){let o;try{o=JSON.parse(raw)}catch{throw Error('예약 데이터 JSON 오류: '+key)}if(!recordValid(o)||recordKey(o.id)!==key)throw Error('예약 기록 검증 실패. 저장을 차단했습니다: '+key);newRows.set(key,{raw,value:o})}for(const [key,raw] of ss){let o;try{o=JSON.parse(raw)}catch{throw Error('백업 기록 JSON 오류: '+key)}if(!safetyValid(o))throw Error('백업 기록 검증 실패. 저장을 차단했습니다: '+key);newSnap.set(key,{raw,value:o})}if(cc.length>1||cc.some(x=>x.key!==CATALOG_KEY||typeof x.value!=='string'))throw Error('상품 목록 서버 응답이 올바르지 않습니다.');
+ const savedCatalog=cc.length?JSON.parse(cc[0].value):makeCatalog(DEFAULT_CATALOG_ITEMS);
+ if(!catalogValid(savedCatalog))throw Error('상품 목록을 검증하지 못했습니다. 예약 저장을 차단했습니다.');
+ rows=newRows;snapshots=newSnap;catalogRaw=cc.length?cc[0].value:null;
+ applyCatalog(savedCatalog);
+ if($('#quickItemRows').children.length===0||getQuickItems().length===0)resetQuickProducts();
+ renderCatalogEditor();loaded=true;showStatus('서버 연결됨 · '+new Date().toLocaleTimeString('ko-KR')+'에 확인');render();requestBusy=false;controls();await purgeExpired()}catch(e){loaded=false;showStatus('자료를 불러오지 못했어요. '+e.message);requestBusy=false;controls();render()}}
 function controls(){const enabled=authenticated&&loaded&&!requestBusy;document.querySelectorAll('[data-write]').forEach(el=>el.disabled=!enabled);$('#reloadButton').disabled=requestBusy;$('#signoutButton').disabled=requestBusy;quickValidate()}
 async function runWrite(task){if(!authenticated||!loaded||requestBusy)return toast('서버 연결 상태를 확인해 주세요.');requestBusy=true;controls();try{const result=await task();render();showStatus('서버 저장 완료 · '+new Date().toLocaleTimeString('ko-KR'));return result}catch(e){toast('저장 실패 · '+e.message);alert('저장하지 못했어요. 기존 데이터는 유지됩니다.\n'+e.message+'\n다시 불러온 후 확인해 주세요.');await loadCloudAfterFail();return false}finally{requestBusy=false;controls()}}
 async function loadCloudAfterFail(){requestBusy=false;await loadCloud();requestBusy=true}
@@ -1155,6 +1161,69 @@ function formatDateWithWeekday(iso){
 function updateDateLabels(){
  $('#quickDateWeekday').textContent=formatDateWithWeekday($('#quickDate').value);
  $('#filterDateWeekday').textContent=formatDateWithWeekday($('#filterDate').value);
+}
+
+function catalogProfile(item){return Object.entries(SIZE_PROFILES).find(([_,sizes])=>sizes.join('|')===item.sizes.join('|'))?.[0]||'premium'}
+function addCatalogEditRow(item){
+ const row=document.createElement('div');row.className='quick-catalog-row';row.dataset.active=String(item.active);
+ const name=document.createElement('input');name.type='text';name.maxLength=24;name.value=item.name;name.placeholder='상품명';name.setAttribute('aria-label','상품명');
+ const type=document.createElement('select');type.setAttribute('aria-label',item.name+' 규격 종류');
+ for(const [key,label] of [['premium','특 · 상'],['large','대 · 중 · 소'],['single','규격 없음']]){
+  const option=document.createElement('option');option.value=key;option.textContent=label;type.append(option);
+ }
+ type.value=catalogProfile(item);
+ const hide=document.createElement('button');hide.type='button';hide.className='catalog-hide';
+ const redraw=()=>{const active=row.dataset.active==='true';hide.textContent=active?'숨김':'표시';hide.classList.toggle('is-hidden',!active);name.disabled=!active;type.disabled=!active;};
+ hide.onclick=()=>{if(row.dataset.active==='true'&&!confirm('이 상품을 앞으로의 새 예약 목록에서 숨길까요? 이전 예약은 변경되지 않습니다.'))return;row.dataset.active=row.dataset.active==='true'?'false':'true';redraw()};
+ row.append(name,type,hide);redraw();$('#quickCatalogRows').append(row);
+}
+function renderCatalogEditor(){
+ const box=$('#quickCatalogRows');if(!box)return;
+ box.replaceChildren();catalogItems.forEach(addCatalogEditRow);
+ $('#quickCatalogStatus').textContent='상품명·규격을 변경한 뒤 ‘상품 목록 저장’을 눌러야 반영돼요.';
+}
+function addCatalogProduct(){
+ const rowCount=$('#quickCatalogRows').children.length;
+ if(rowCount>=20)return toast('상품은 최대 20개까지 관리할 수 있어요.');
+ addCatalogEditRow({name:'',sizes:[...SIZE_PROFILES.premium],active:true});
+ $('#quickCatalogRows').lastElementChild?.querySelector('input')?.focus();
+}
+async function saveCatalog(){
+ const pending=[];
+ for(const row of $('#quickCatalogRows').children){
+  const [nameEl,typeEl]=row.children;
+  const name=nameEl.value.trim(),sizes=SIZE_PROFILES[typeEl.value];
+  pending.push({name,sizes:[...(sizes||[])],active:row.dataset.active==='true'});
+ }
+ const next=makeCatalog(pending);
+ if(!catalogValid(next)){toast('상품명·중복·규격을 확인해 주세요. 상품명은 최대 24자예요.');return}
+ if(getQuickItems().length){toast('예약에 선택된 상품 수량이 있어요. 먼저 예약을 저장하거나 입력을 초기화한 뒤 목록을 수정해 주세요.');return}
+ if(JSON.stringify(next.items)===JSON.stringify(catalogItems)){toast('수정할 상품 목록이 없습니다.');return}
+ if(!confirm('상품 목록 변경을 서버에 저장할까요? 이전 고객 예약 기록은 변경되지 않습니다.'))return;
+ const ok=await runWrite(async()=>{
+  const qs='?select=key,value,shared&shared=eq.true&key=eq.'+encodeURIComponent(CATALOG_KEY);
+  const current=await api(qs);
+  if(current.length>1||(catalogRaw===null?current.length!==0:current.length!==1||current[0].value!==catalogRaw))throw Error('다른 기기에서 상품 목록이 변경됐어요. 다시 불러와 주세요.');
+  const raw=JSON.stringify(next);
+  if(catalogRaw!==null){
+   const backup={schema:CATALOG_SCHEMA,at:nowISO(),before:catalogItems};
+   const backed=await api('',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify([{key:CATALOG_BACKUP_PREFIX+uid(),shared:true,value:JSON.stringify(backup)}])});
+   if(backed.length!==1)throw Error('상품 목록 안전 백업 생성 실패');
+  }
+  const payload={key:CATALOG_KEY,shared:true,value:raw};
+  if(catalogRaw===null){
+   const created=await api('',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify([payload])});
+   if(created.length!==1||created[0].key!==CATALOG_KEY)throw Error('상품 목록 신규 저장 실패');
+  }else{
+   const changed=await api('?'+new URLSearchParams({key:'eq.'+CATALOG_KEY,shared:'eq.true'}),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({value:raw})});
+   if(changed.length!==1)throw Error('상품 목록 수정 실패');
+  }
+  const check=await api(qs);
+  if(check.length!==1||check[0].value!==raw)throw Error('상품 목록 서버 저장 결과를 확인하지 못했어요. 새로고침해 주세요.');
+  catalogRaw=raw;applyCatalog(next);resetQuickProducts();renderCatalogEditor();
+  return true;
+ });
+ if(ok){$('#quickCatalogStatus').textContent='상품 목록이 저장됐어요. 다른 기기에서 새로고침하면 함께 적용됩니다.';toast('상품 목록 저장 완료')}
 }
 function createQuickVarietyRow(variety){
  const available=QUICK_SIZES[variety];
