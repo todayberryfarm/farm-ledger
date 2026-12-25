@@ -872,9 +872,14 @@ function safetyValid(o){return !!(o&&o.schema==='farm-reservation-safety-v1'&&ty
 async function loadCloud(){if(requestBusy)return;requestBusy=true;loaded=false;controls();showStatus('서버 예약 기록을 확인 중이에요…');try{const [rr,ss,cc]=await Promise.all([scan(RECORD_PREFIX),scan(SAFETY_PREFIX),api('?select=key,value,shared&shared=eq.true&key=eq.'+encodeURIComponent(CATALOG_KEY))]);const newRows=new Map(),newSnap=new Map();for(const [key,raw] of rr){let o;try{o=JSON.parse(raw)}catch{throw Error('예약 데이터 JSON 오류: '+key)}if(!recordValid(o)||recordKey(o.id)!==key)throw Error('예약 기록 검증 실패. 저장을 차단했습니다: '+key);newRows.set(key,{raw,value:o})}for(const [key,raw] of ss){let o;try{o=JSON.parse(raw)}catch{throw Error('백업 기록 JSON 오류: '+key)}if(!safetyValid(o))throw Error('백업 기록 검증 실패. 저장을 차단했습니다: '+key);newSnap.set(key,{raw,value:o})}if(cc.length>1||cc.some(x=>x.key!==CATALOG_KEY||typeof x.value!=='string'))throw Error('상품 목록 서버 응답이 올바르지 않습니다.');
  const savedCatalog=cc.length?JSON.parse(cc[0].value):makeCatalog(DEFAULT_CATALOG_ITEMS);
  if(!catalogValid(savedCatalog))throw Error('상품 목록을 검증하지 못했습니다. 예약 저장을 차단했습니다.');
+ const previouslySelected=$('#quickItemRows').children.length?getQuickItems():[];
  rows=newRows;snapshots=newSnap;catalogRaw=cc.length?cc[0].value:null;
  applyCatalog(savedCatalog);
- if($('#quickItemRows').children.length===0||getQuickItems().length===0)resetQuickProducts();
+ resetQuickProducts();
+ if(previouslySelected.length){
+  const issues=applyQuickProducts(previouslySelected);
+  if(issues.length)toast('상품 목록이 변경되어 입력 중이던 품종을 확인해 주세요. '+issues.join(' / '));
+ }
  renderCatalogEditor();loaded=true;showStatus('서버 연결됨 · '+new Date().toLocaleTimeString('ko-KR')+'에 확인');render();requestBusy=false;controls();await purgeExpired()}catch(e){loaded=false;showStatus('자료를 불러오지 못했어요. '+e.message);requestBusy=false;controls();render()}}
 function controls(){const enabled=authenticated&&loaded&&!requestBusy;document.querySelectorAll('[data-write]').forEach(el=>el.disabled=!enabled);$('#reloadButton').disabled=requestBusy;$('#signoutButton').disabled=requestBusy;quickValidate()}
 async function runWrite(task){if(!authenticated||!loaded||requestBusy)return toast('서버 연결 상태를 확인해 주세요.');requestBusy=true;controls();try{const result=await task();render();showStatus('서버 저장 완료 · '+new Date().toLocaleTimeString('ko-KR'));return result}catch(e){toast('저장 실패 · '+e.message);alert('저장하지 못했어요. 기존 데이터는 유지됩니다.\n'+e.message+'\n다시 불러온 후 확인해 주세요.');await loadCloudAfterFail();return false}finally{requestBusy=false;controls()}}
@@ -1059,7 +1064,7 @@ function addItemRow(item={variety:'설향',size:'미확인',qty:1}){
  const row=document.createElement('div');row.className='itemrow';
  const variety=document.createElement('select'),size=document.createElement('select');
  variety.setAttribute('aria-label','품종');size.setAttribute('aria-label','규격');
- for(const name of varieties){const opt=document.createElement('option');opt.value=name;opt.textContent=name;variety.append(opt)}
+ for(const name of [...new Set([...varieties,item.variety])]){const opt=document.createElement('option');opt.value=name;opt.textContent=name;variety.append(opt)}
  for(const name of sizes){const opt=document.createElement('option');opt.value=name;opt.textContent=name;size.append(opt)}
  variety.value=item.variety;size.value=item.size;
  const stepper=createQuantityStepper(row,item.qty,'#itemRows',()=>{$('#editSaveStatus').textContent='';});
