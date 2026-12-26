@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘땄데이딸기농장 | 고객예약관리 v3.4 이름칸 음성 입력·상품목록 편집</title>
+<title>오늘땄데이딸기농장 | 고객예약관리 v3.5 로그인·장부 이동 오류 수정</title>
 <meta name="theme-color" content="#253c32">
 <style>
 :root{--paper:#f8f4e9;--line:#e4ddca;--ink:#293e33;--muted:#6b796d;--leaf:#3b7052;--berry:#bb4544;--gold:#e5b94f;--card:#fffdfa;--soft:#eff3eb;--warn:#ad3b38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:760px;margin:auto;padding:20px 14px 70px}.brand{font-size:12px;letter-spacing:.03em;color:var(--leaf);font-weight:750;margin-bottom:4px}h1{font-size:25px;line-height:1.25;margin:0 0 8px}h2{font-size:17px;margin:0}p{line-height:1.5}.hint{color:var(--muted);font-size:12px;margin:2px 0 16px}.notice{background:#fff2da;border:1px solid #e6c88e;color:#6b522c;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12px;line-height:1.5}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin:12px 0}.btn{background:var(--leaf);border:1px solid var(--leaf);color:#fff;padding:11px 14px;border-radius:10px;font-weight:750;min-height:43px}.btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.danger{background:#fff;color:var(--warn);border-color:#e5b5b0}.btn.small{padding:7px 11px;min-height:35px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center}.stat b{font-size:23px;display:block;margin-bottom:4px}.stat span{font-size:11px;color:var(--muted)}.stat.alert b{color:var(--warn)}.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:680}.field input,.field select,.field textarea{width:100%;border:1px solid #d4dccc;background:#fff;border-radius:9px;padding:10px;color:var(--ink);min-height:43px}.field textarea{min-height:60px;resize:vertical}.search{grid-column:1/-1}.list{display:grid;gap:11px}.empty{background:var(--card);border:1px dashed var(--line);text-align:center;border-radius:13px;padding:30px 12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px #2a3c300b}.card.focus{border-left:5px solid var(--berry)}.card.good{border-left:5px solid var(--leaf)}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.customer{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.items{font-size:14px;margin:10px 0}.pill{display:inline-block;font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:#f5efe2;color:#625d52}.pill.done{background:#e4f2e5;color:#23653c}.pill.warn{background:#fce9e6;color:#a43735}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.checks label{font-size:12px;color:var(--muted);font-weight:750;display:block;margin-bottom:4px}.checks select{min-width:0;width:100%;border:1px solid #cfd9cf;border-radius:8px;padding:9px 4px;background:white;font-size:13px;color:var(--ink)}.cardfooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;flex-wrap:wrap}.message{font-size:12px;font-weight:750;color:var(--warn)}.message.ok{color:var(--leaf)}.message.neutral{color:var(--muted)}.muted{color:var(--muted)}details{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:750}.backup{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}dialog{width:min(96vw,560px);max-height:91vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 12px 55px #20372844}dialog::backdrop{background:#203728aa}.dialoginner{padding:17px 17px 23px;max-height:91vh;overflow:auto}form .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formgrid .wide{grid-column:1/-1}.formsection{margin:15px 0 8px;font-size:14px;font-weight:800}.itemrow{display:grid;grid-template-columns:1.2fr 1fr .65fr auto;gap:5px;margin:7px 0;align-items:end}.itemrow select,.itemrow input{min-width:0;width:100%;padding:10px 5px;border:1px solid #d4dccc;border-radius:8px;background:white}.itemrow button{padding:10px 7px;background:#fff;border:1px solid #e2b1ab;color:#aa3432;border-radius:8px}.bottom{position:sticky;bottom:-23px;padding:13px 0 0;background:var(--card);display:flex;gap:8px}.bottom button{flex:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#273b32;color:white;border-radius:10px;padding:10px 14px;font-size:13px;max-width:90%;z-index:20;display:none}.inlinecheck{display:flex;align-items:center;gap:7px;font-size:13px}.inlinecheck input{width:18px;height:18px}.caption{font-size:12px;color:var(--muted);margin:4px 0}.dangertext{color:var(--warn)}@media(max-width:440px){.checks{gap:4px}.checks select{font-size:12px;padding:8px 1px}.stat b{font-size:21px}.stat span{font-size:10px}.wrap{padding:16px 11px 60px}h1{font-size:22px}.card{padding:11px}.itemrow{grid-template-columns:1.15fr .9fr .6fr auto}}
@@ -320,6 +320,15 @@
 .auth-panel h1{margin:6px 0 7px}.auth-panel p{font-size:13px;line-height:1.5;color:var(--muted)}
 .auth-panel .btn{margin-top:8px;width:100%}#syncStatus{padding:4px 0 8px}
 nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-decoration:underline}
+/* 로그인 화면에서도 나머지 장부로 안전하게 이동할 수 있게 표시 */
+.auth-gate{overflow-y:auto;align-items:safe center}
+.auth-panel{margin:auto}
+.auth-ledger-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:17px 0 12px}
+.auth-panel .auth-ledger-links a{display:flex;align-items:center;justify-content:center;min-height:47px;padding:8px 5px;border:1px solid #a8c4ae;border-radius:9px;background:#f4f9f4;color:#25563b;font-size:14px;font-weight:850;text-decoration:none}
+.auth-panel .auth-ledger-links a:focus-visible{outline:3px solid #c99943;outline-offset:2px}
+.auth-panel .auth-ledger-links a:active{background:#d9eadb}
+@media(max-height:650px){.auth-panel{padding:15px 17px}.auth-panel .auth-ledger-links{margin:10px 0}}
+
 </style>
 <style id="farm-shared-navigation-style">
 /* Shared farm ledger navigation: keep all existing application styles and logic unchanged. */
@@ -357,7 +366,14 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
   <button type="button" class="btn secondary" id="directLoginButton">Google 계정으로 직접 로그인</button>
   <button type="button" class="btn secondary" id="retryLoginButton">로그인 버튼 다시 불러오기</button>
   <p id="authStatus" role="status" class="caption">로그인을 준비하고 있습니다.</p>
-  <p class="caption">기존 농장 장부와 동일한 Supabase 로그인·저장 기반입니다. 서버 접근 권한 정책은 배포 전 별도 확인해야 합니다.</p>
+  <p class="caption">Google 버튼이 작동하지 않으면 ‘Google 계정으로 직접 로그인’을 이용하세요.</p>
+  <nav class="auth-ledger-links" aria-label="로그인하지 않고 다른 농장 장부로 이동">
+   <a href="/farm-journal/?v=20261227navfix">농장일지</a>
+   <a href="/farm-harvest/?v=20261227navfix">수확량장부</a>
+   <a href="/farm-ledger/?v=20261227navfix">지출장부</a>
+   <a href="/farm-ledger/delivery.html?v=20261227navfix">납품장부</a>
+  </nav>
+  <p class="caption">장부 간 이동은 가능하지만, 예약 자료 열람과 저장에는 인증된 Google 로그인이 필요합니다.</p>
  </div>
 </div>
 <main class="wrap" id="appMain" inert>
@@ -828,15 +844,137 @@ function forgetSession(){session=null;clearRefresh();saveSession()}
 function scheduleRefresh(expiresIn){clearRefresh();refreshTimer=setTimeout(()=>{refreshSession().then(ok=>{if(!ok)lockApp('로그인이 만료되었습니다. 다시 로그인해 주세요.')})},Math.max(30,(expiresIn||3600)-120)*1000)}
 function setSession(data){const email=data?.user?.email||session?.email;if(!data?.access_token||!data?.refresh_token||!isAllowed(email))throw Error('등록된 Google 계정인지 확인해 주세요.');session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:Math.floor(Date.now()/1000)+(data.expires_in||3600),email:String(email).toLowerCase()};saveSession();scheduleRefresh(data.expires_in)}
 async function exchangeIdToken(idToken){const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=id_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({provider:'google',id_token:idToken})});if(!r.ok)throw Error('Google 인증에 실패했습니다.');setSession(await r.json())}
-async function refreshSession(){if(!session?.refresh_token)return false;try{const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});if(!r.ok)throw Error('만료');setSession(await r.json());return true}catch{forgetSession();return false}}
-async function ensureSession(){if(!session?.access_token||!isAllowed(session.email))return false;if(session.expires_at-Math.floor(Date.now()/1000)>65)return true;return refreshSession()}
+// 지출·납품장부가 같은 Google 세션을 갱신한 경우 새 토큰을 다시 읽어 충돌을 방지합니다.
+function syncSharedSession(){
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{}
+ if(saved?.access_token&&saved?.refresh_token&&isAllowed(saved.email)&&saved.refresh_token!==session?.refresh_token){
+  session=saved;return true;
+ }
+ return false;
+}
+async function refreshSession(){
+ if(!session?.refresh_token)return false;
+ syncSharedSession();
+ if(session.expires_at-Math.floor(Date.now()/1000)>65)return true;
+ try{
+  const attempted=session.refresh_token;
+  const response=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:attempted})});
+  if(!response.ok)throw Error('세션 갱신 실패');
+  setSession(await response.json());
+  return true;
+ }catch{
+  // 다른 탭이 그 사이 토큰을 갱신했으면 공유 세션을 지우지 않고 새 세션을 사용합니다.
+  if(syncSharedSession())return ensureSession();
+  forgetSession();return false;
+ }
+}
+async function ensureSession(){
+ if(!session?.access_token||!isAllowed(session.email))return false;
+ syncSharedSession();
+ if(session.expires_at-Math.floor(Date.now()/1000)>65)return true;
+ return refreshSession();
+}
 function lockApp(message='등록된 계정으로 로그인해 주세요.') {authenticated=false;loaded=false;rows.clear();snapshots.clear();$('#appMain').inert=true;$('#authGate').hidden=false;$('#authGate').style.display='flex';$('#accountStatus').textContent='';showStatus('로그인 필요');authStatus(message)}
 async function acceptLogin(){if(!await ensureSession()){lockApp();return;}const response=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token},cache:'no-store'});if(!response.ok)throw Error('서버 인증을 확인하지 못했어요.');const user=await response.json();if(!isAllowed(user?.email)){forgetSession();lockApp('허용되지 않은 Google 계정입니다.');return}session.email=String(user.email).toLowerCase();saveSession();authenticated=true;$('#authGate').hidden=true;$('#authGate').style.display='none';$('#appMain').inert=false;$('#accountStatus').textContent='로그인: '+session.email;await loadCloud()}
 function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'')}
-async function directLogin(){if(authBusy)return;authBusy=true;authStatus('Google 로그인 화면으로 이동하고 있어요.');try{const secret=base64url(crypto.getRandomValues(new Uint8Array(48)));const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))));sessionStorage.setItem(PKCE_KEY,secret);const target=new URL(SUPABASE_URL+'/auth/v1/authorize');target.search=new URLSearchParams({provider:'google',redirect_to:new URL('reservations.html?oauth=1',location.href).href,code_challenge:challenge,code_challenge_method:'s256'}).toString();location.assign(target.href)}catch(e){authStatus('직접 로그인에 실패했어요. Chrome에서 다시 시도해 주세요.');authBusy=false}}
-async function finishLoginRedirect(){const u=new URL(location.href);if(u.searchParams.get('oauth')!=='1')return false;const code=u.searchParams.get('code');let verifier='';try{verifier=sessionStorage.getItem(PKCE_KEY)||'';sessionStorage.removeItem(PKCE_KEY)}catch{}history.replaceState(null,'',u.pathname);if(!code||!verifier)throw Error('로그인 인증 정보가 만료됐어요.');const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:verifier})});if(!r.ok)throw Error('Google 로그인 연결에 실패했어요.');setSession(await r.json());return true}
-function loadGoogleButton(){if(authenticated)return;const slot=$('#googleButton');slot.replaceChildren();if(window.google?.accounts?.id){try{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async v=>{if(authBusy)return;authBusy=true;authStatus('계정을 확인하는 중이에요.');try{await exchangeIdToken(v.credential);await acceptLogin()}catch(e){forgetSession();authStatus(e.message)}finally{authBusy=false}}});google.accounts.id.renderButton(slot,{theme:'outline',size:'large',text:'signin_with',locale:'ko'});authStatus('등록된 Google 계정으로 로그인하세요.')}catch{authStatus('Google 버튼 표시 실패. 직접 로그인 버튼을 이용해 주세요.')}}else{authStatus('Google 로그인 버튼을 불러오지 못했어요. 직접 로그인할 수 있어요.')}}
-async function initAuth(){lockApp('로그인 확인 중이에요.');try{if(await finishLoginRedirect()){await acceptLogin();return}loadSession();if(await ensureSession()){await acceptLogin();return}forgetSession()}catch(e){forgetSession();authStatus(e.message)}const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.onload=loadGoogleButton;script.onerror=()=>authStatus('Google 버튼을 불러오지 못했어요. 직접 로그인하세요.');document.head.append(script);loadGoogleButton()}
+async function directLogin(){
+ if(authBusy)return;
+ authBusy=true;authStatus('Google 계정 로그인 화면으로 이동하고 있어요.');
+ try{
+  const secret=base64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))));
+  sessionStorage.setItem(PKCE_KEY,secret);
+  const target=new URL(SUPABASE_URL+'/auth/v1/authorize');
+  // 쿼리 파라미터가 허용된 리디렉션 주소와 불일치하지 않도록 페이지 주소 그대로 사용합니다.
+  const callback=new URL('reservations.html',location.href);
+  callback.search='';callback.hash='';
+  target.search=new URLSearchParams({provider:'google',redirect_to:callback.href,code_challenge:challenge,code_challenge_method:'s256'}).toString();
+  location.assign(target.href);
+ }catch(e){
+  authStatus('Google 계정으로 이동하지 못했어요. Chrome에서 다시 시도해 주세요.');
+  authBusy=false;
+ }
+}
+async function finishLoginRedirect(){
+ const u=new URL(location.href);
+ const fragment=new URLSearchParams(u.hash.replace(/^#/,''));
+ const code=u.searchParams.get('code');
+ const fragmentToken=fragment.get('access_token');
+ const error=u.searchParams.get('error_description')||u.searchParams.get('error')||fragment.get('error_description')||fragment.get('error');
+ // Supabase가 oauth=1 쿼리를 붙이지 않고 돌아와도 ?code 또는 #access_token으로 콜백을 인식합니다.
+ if(!code&&!fragmentToken&&!error&&u.searchParams.get('oauth')!=='1')return false;
+ const clean=new URL(u.href);
+ for(const param of ['oauth','code','error','error_code','error_description'])clean.searchParams.delete(param);
+ clean.hash='';
+ history.replaceState(null,'',clean.pathname+clean.search);
+ if(error)throw Error('Google 로그인이 취소되었거나 인증되지 않았어요. 다시 시도해 주세요.');
+ if(fragmentToken){
+  // 다른 장부에서 쓰던 Supabase 반환 형식도 인식하되, 토큰·사용자를 서버에서 검증합니다.
+  const refreshToken=fragment.get('refresh_token');
+  if(!refreshToken)throw Error('로그인 정보가 불완전해요. Google 계정으로 다시 로그인해 주세요.');
+  const response=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+fragmentToken},cache:'no-store'});
+  if(!response.ok)throw Error('Google 계정 인증을 서버에서 확인하지 못했어요.');
+  const user=await response.json();
+  if(!isAllowed(user?.email))throw Error('등록된 Google 계정인지 확인해 주세요.');
+  const expiresIn=Number(fragment.get('expires_in')||3600);
+  setSession({access_token:fragmentToken,refresh_token:refreshToken,expires_in:Number.isFinite(expiresIn)&&expiresIn>0?expiresIn:3600,user});
+  return true;
+ }
+ if(!code)throw Error('로그인 인증 정보가 없어요. Google 계정으로 다시 로그인해 주세요.');
+ let verifier='';
+ try{verifier=sessionStorage.getItem(PKCE_KEY)||''}catch{}
+ if(!verifier)throw Error('로그인 인증 정보가 만료됐어요. 시작한 Chrome 탭에서 다시 로그인해 주세요.');
+ const response=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:verifier})});
+ if(!response.ok)throw Error('Google 로그인 연결에 실패했어요. 직접 로그인 버튼으로 다시 시도해 주세요.');
+ setSession(await response.json());
+ try{sessionStorage.removeItem(PKCE_KEY)}catch{}
+ return true;
+}
+function loadGoogleButton(){
+ if(authenticated||authBusy)return;
+ const slot=$('#googleButton');slot.replaceChildren();
+ if(window.google?.accounts?.id){
+  try{
+   window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async result=>{
+    if(authBusy)return;
+    authBusy=true;authStatus('Google 계정을 확인하는 중이에요.');
+    try{await exchangeIdToken(result.credential);await acceptLogin()}
+    catch(e){forgetSession();authStatus('Google 로그인 실패: '+(e?.message||'인증을 확인해 주세요.')+' 직접 로그인도 이용할 수 있어요.')}
+    finally{authBusy=false}
+   }});
+   window.google.accounts.id.renderButton(slot,{theme:'outline',size:'large',text:'signin_with',locale:'ko'});
+   authStatus('등록된 Google 계정으로 로그인하세요.');
+  }catch(e){authStatus('Google 로그인 버튼을 표시하지 못했어요. 아래 직접 로그인 버튼을 이용해 주세요.')}
+ }else{
+  authStatus('Google 로그인 버튼을 불러오는 중이에요. 작동하지 않으면 직접 로그인하세요.');
+ }
+}
+let googleScriptAttempt=0;
+function retryGoogleButton(){
+ if(authenticated||authBusy)return;
+ if(window.google?.accounts?.id){loadGoogleButton();return;}
+ const attempt=++googleScriptAttempt;
+ const previous=document.querySelector('script[data-reservation-google-script]');
+ if(previous)previous.remove();
+ const script=document.createElement('script');
+ script.src='https://accounts.google.com/gsi/client';script.async=true;
+ script.setAttribute('data-reservation-google-script','');
+ script.onload=()=>{if(attempt===googleScriptAttempt)loadGoogleButton()};
+ script.onerror=()=>{if(attempt===googleScriptAttempt)authStatus('Google 로그인 버튼을 불러오지 못했어요. Chrome에서 직접 로그인을 사용하세요.')};
+ document.head.append(script);
+ authStatus('Google 로그인 버튼을 불러오고 있어요…');
+}
+async function initAuth(){
+ lockApp('로그인 확인 중이에요.');
+ try{
+  if(await finishLoginRedirect()){await acceptLogin();return;}
+  loadSession();
+  if(await ensureSession()){await acceptLogin();return;}
+  forgetSession();
+ }catch(e){forgetSession();authStatus(e?.message||'로그인 확인 중 오류가 생겼어요.');}
+ retryGoogleButton();
+}
 const orderMethod=o=>o?.deliveryMethod==='parcel'?'parcel':'pickup';
 function safeVarietyName(name){return typeof name==='string'&&name.length>0&&name.length<=24&&name.trim()===name&&/^[가-힣A-Za-z0-9 _().-]+$/.test(name)}
 function recordValid(o){return !!(o&&o.schema===SCHEMA&&typeof o.id==='string'&&/^[a-f0-9-]{36}$/.test(o.id)&&typeof o.customer==='string'&&o.customer.length>0&&o.customer.length<80&&typeof o.phone==='string'&&o.phone.length<=40&&/^\d{4}-\d{2}-\d{2}$/.test(o.pickup)&&typeof o.time==='string'&&o.time.length<10&&typeof o.note==='string'&&o.note.length<=1500&&Array.isArray(o.items)&&o.items.length>=1&&o.items.length<=20&&o.items.every(i=>safeVarietyName(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999)&&(!('deliveryMethod' in o)||['pickup','parcel'].includes(o.deliveryMethod))&&(!('shippingAddress' in o)||(typeof o.shippingAddress==='string'&&o.shippingAddress.length<=500))&&(!('createdAt' in o)||(typeof o.createdAt==='string'&&Number.isFinite(Date.parse(o.createdAt))))&&['unknown','unpaid','paid'].includes(o.payment)&&['pending','done','na'].includes(o.reward)&&['pending','done','noshow'].includes(o.visit)&&(!o.completedAt||Number.isFinite(Date.parse(o.completedAt)))&&(!o.deletedAt||Number.isFinite(Date.parse(o.deletedAt))))}
@@ -1393,7 +1531,7 @@ async function quickSave(){
  if(ok){$('#filterDate').value=pickup;clearQuick();$('#quickSaved').hidden=false;$('#quickSaved').textContent=customer+' · '+items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(', ')+' 예약 저장 완료';render();toast('예약이 저장됐어요.');}
 }
 function bind(){
- $('#directLoginButton').onclick=directLogin;$('#retryLoginButton').onclick=loadGoogleButton;$('#signoutButton').onclick=()=>{if(confirm('공유 로그인 세션에서 로그아웃할까요? 다른 농장 장부도 다시 로그인해야 할 수 있습니다.')){forgetSession();location.reload()}};
+ $('#directLoginButton').onclick=directLogin;$('#retryLoginButton').onclick=retryGoogleButton;$('#signoutButton').onclick=()=>{if(confirm('공유 로그인 세션에서 로그아웃할까요? 다른 농장 장부도 다시 로그인해야 할 수 있습니다.')){forgetSession();location.reload()}};
  $('#reloadButton').onclick=loadCloud;$('#newButton').onclick=toggleUnifiedEntry;$('#closeDialog').onclick=()=>$('#editor').close();$('#cancelButton').onclick=()=>$('#editor').close();$('#addItem').onclick=()=>addItemRow();$('#orderForm').onsubmit=submitOrder;$('#orderForm').addEventListener('input',()=>$('#editSaveStatus').textContent='');
   $('#list').addEventListener('change',e=>{
     const t=e.target;if(!t.matches('input[type="checkbox"][data-field]'))return;
