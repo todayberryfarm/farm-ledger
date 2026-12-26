@@ -849,10 +849,103 @@ async function ensureSession(){if(!session?.access_token||!isAllowed(session.ema
 function lockApp(message='등록된 계정으로 로그인해 주세요.') {authenticated=false;loaded=false;rows.clear();snapshots.clear();$('#appMain').inert=true;$('#authGate').hidden=false;$('#authGate').style.display='flex';$('#accountStatus').textContent='';showStatus('로그인 필요');authStatus(message)}
 async function acceptLogin(){if(!await ensureSession()){lockApp();return;}const response=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token},cache:'no-store'});if(!response.ok)throw Error('서버 인증을 확인하지 못했어요.');const user=await response.json();if(!isAllowed(user?.email)){forgetSession();lockApp('허용되지 않은 Google 계정입니다.');return}session.email=String(user.email).toLowerCase();saveSession();authenticated=true;$('#authGate').hidden=true;$('#authGate').style.display='none';$('#appMain').inert=false;$('#accountStatus').textContent='로그인: '+session.email;await loadCloud()}
 function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'')}
-async function directLogin(){if(authBusy)return;authBusy=true;authStatus('Google 로그인 화면으로 이동하고 있어요.');try{const secret=base64url(crypto.getRandomValues(new Uint8Array(48)));const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))));sessionStorage.setItem(PKCE_KEY,secret);const target=new URL(SUPABASE_URL+'/auth/v1/authorize');target.search=new URLSearchParams({provider:'google',redirect_to:new URL('reservations.html?oauth=1',location.href).href,code_challenge:challenge,code_challenge_method:'s256'}).toString();location.assign(target.href)}catch(e){authStatus('직접 로그인에 실패했어요. Chrome에서 다시 시도해 주세요.');authBusy=false}}
-async function finishLoginRedirect(){const u=new URL(location.href);if(u.searchParams.get('oauth')!=='1')return false;const code=u.searchParams.get('code');let verifier='';try{verifier=sessionStorage.getItem(PKCE_KEY)||'';sessionStorage.removeItem(PKCE_KEY)}catch{}history.replaceState(null,'',u.pathname);if(!code||!verifier)throw Error('로그인 인증 정보가 만료됐어요.');const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:verifier})});if(!r.ok)throw Error('Google 로그인 연결에 실패했어요.');setSession(await r.json());return true}
-function loadGoogleButton(){if(authenticated)return;const slot=$('#googleButton');slot.replaceChildren();if(window.google?.accounts?.id){try{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async v=>{if(authBusy)return;authBusy=true;authStatus('계정을 확인하는 중이에요.');try{await exchangeIdToken(v.credential);await acceptLogin()}catch(e){forgetSession();authStatus(e.message)}finally{authBusy=false}}});google.accounts.id.renderButton(slot,{theme:'outline',size:'large',text:'signin_with',locale:'ko'});authStatus('등록된 Google 계정으로 로그인하세요.')}catch{authStatus('Google 버튼 표시 실패. 직접 로그인 버튼을 이용해 주세요.')}}else{authStatus('Google 로그인 버튼을 불러오지 못했어요. 직접 로그인할 수 있어요.')}}
-async function initAuth(){lockApp('로그인 확인 중이에요.');try{if(await finishLoginRedirect()){await acceptLogin();return}loadSession();if(await ensureSession()){await acceptLogin();return}forgetSession()}catch(e){forgetSession();authStatus(e.message)}const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.onload=loadGoogleButton;script.onerror=()=>authStatus('Google 버튼을 불러오지 못했어요. 직접 로그인하세요.');document.head.append(script);loadGoogleButton()}
+async function directLogin(){
+ if(authBusy)return;
+ authBusy=true;authStatus('Google 계정 로그인 화면으로 이동하고 있어요.');
+ try{
+  const secret=base64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))));
+  sessionStorage.setItem(PKCE_KEY,secret);
+  const target=new URL(SUPABASE_URL+'/auth/v1/authorize');
+  // 쿼리 파라미터가 허용된 리디렉션 주소와 불일치하지 않도록 페이지 주소 그대로 사용합니다.
+  const callback=new URL('reservations.html',location.href);
+  callback.search='';callback.hash='';
+  target.search=new URLSearchParams({provider:'google',redirect_to:callback.href,code_challenge:challenge,code_challenge_method:'s256'}).toString();
+  location.assign(target.href);
+ }catch(e){
+  authStatus('Google 계정으로 이동하지 못했어요. Chrome에서 다시 시도해 주세요.');
+  authBusy=false;
+ }
+}
+async function finishLoginRedirect(){
+ const u=new URL(location.href);
+ const fragment=new URLSearchParams(u.hash.replace(/^#/,''));
+ const code=u.searchParams.get('code');
+ const fragmentToken=fragment.get('access_token');
+ const error=u.searchParams.get('error_description')||u.searchParams.get('error')||fragment.get('error_description')||fragment.get('error');
+ // Supabase가 oauth=1 쿼리를 붙이지 않고 돌아와도 ?code 또는 #access_token으로 콜백을 인식합니다.
+ if(!code&&!fragmentToken&&!error&&u.searchParams.get('oauth')!=='1')return false;
+ const clean=new URL(u.href);
+ for(const param of ['oauth','code','error','error_code','error_description'])clean.searchParams.delete(param);
+ clean.hash='';
+ history.replaceState(null,'',clean.pathname+clean.search);
+ if(error)throw Error('Google 로그인이 취소되었거나 인증되지 않았어요. 다시 시도해 주세요.');
+ if(fragmentToken){
+  // 다른 장부에서 쓰던 Supabase 반환 형식도 인식하되, 토큰·사용자를 서버에서 검증합니다.
+  const refreshToken=fragment.get('refresh_token');
+  if(!refreshToken)throw Error('로그인 정보가 불완전해요. Google 계정으로 다시 로그인해 주세요.');
+  const response=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+fragmentToken},cache:'no-store'});
+  if(!response.ok)throw Error('Google 계정 인증을 서버에서 확인하지 못했어요.');
+  const user=await response.json();
+  if(!isAllowed(user?.email))throw Error('등록된 Google 계정인지 확인해 주세요.');
+  const expiresIn=Number(fragment.get('expires_in')||3600);
+  setSession({access_token:fragmentToken,refresh_token:refreshToken,expires_in:Number.isFinite(expiresIn)&&expiresIn>0?expiresIn:3600,user});
+  return true;
+ }
+ if(!code)throw Error('로그인 인증 정보가 없어요. Google 계정으로 다시 로그인해 주세요.');
+ let verifier='';
+ try{verifier=sessionStorage.getItem(PKCE_KEY)||''}catch{}
+ if(!verifier)throw Error('로그인 인증 정보가 만료됐어요. 시작한 Chrome 탭에서 다시 로그인해 주세요.');
+ const response=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:verifier})});
+ if(!response.ok)throw Error('Google 로그인 연결에 실패했어요. 직접 로그인 버튼으로 다시 시도해 주세요.');
+ setSession(await response.json());
+ try{sessionStorage.removeItem(PKCE_KEY)}catch{}
+ return true;
+}
+function loadGoogleButton(){
+ if(authenticated||authBusy)return;
+ const slot=$('#googleButton');slot.replaceChildren();
+ if(window.google?.accounts?.id){
+  try{
+   window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async result=>{
+    if(authBusy)return;
+    authBusy=true;authStatus('Google 계정을 확인하는 중이에요.');
+    try{await exchangeIdToken(result.credential);await acceptLogin()}
+    catch(e){forgetSession();authStatus('Google 로그인 실패: '+(e?.message||'인증을 확인해 주세요.')+' 직접 로그인도 이용할 수 있어요.')}
+    finally{authBusy=false}
+   }});
+   window.google.accounts.id.renderButton(slot,{theme:'outline',size:'large',text:'signin_with',locale:'ko'});
+   authStatus('등록된 Google 계정으로 로그인하세요.');
+  }catch(e){authStatus('Google 로그인 버튼을 표시하지 못했어요. 아래 직접 로그인 버튼을 이용해 주세요.')}
+ }else{
+  authStatus('Google 로그인 버튼을 불러오는 중이에요. 작동하지 않으면 직접 로그인하세요.');
+ }
+}
+let googleScriptAttempt=0;
+function retryGoogleButton(){
+ if(authenticated||authBusy)return;
+ if(window.google?.accounts?.id){loadGoogleButton();return;}
+ const attempt=++googleScriptAttempt;
+ const previous=document.querySelector('script[data-reservation-google-script]');
+ if(previous)previous.remove();
+ const script=document.createElement('script');
+ script.src='https://accounts.google.com/gsi/client';script.async=true;
+ script.setAttribute('data-reservation-google-script','');
+ script.onload=()=>{if(attempt===googleScriptAttempt)loadGoogleButton()};
+ script.onerror=()=>{if(attempt===googleScriptAttempt)authStatus('Google 로그인 버튼을 불러오지 못했어요. Chrome에서 직접 로그인을 사용하세요.')};
+ document.head.append(script);
+ authStatus('Google 로그인 버튼을 불러오고 있어요…');
+}
+async function initAuth(){
+ lockApp('로그인 확인 중이에요.');
+ try{
+  if(await finishLoginRedirect()){await acceptLogin();return;}
+  loadSession();
+  if(await ensureSession()){await acceptLogin();return;}
+  forgetSession();
+ }catch(e){forgetSession();authStatus(e?.message||'로그인 확인 중 오류가 생겼어요.');}
+ retryGoogleButton();
+}
 const orderMethod=o=>o?.deliveryMethod==='parcel'?'parcel':'pickup';
 function safeVarietyName(name){return typeof name==='string'&&name.length>0&&name.length<=24&&name.trim()===name&&/^[가-힣A-Za-z0-9 _().-]+$/.test(name)}
 function recordValid(o){return !!(o&&o.schema===SCHEMA&&typeof o.id==='string'&&/^[a-f0-9-]{36}$/.test(o.id)&&typeof o.customer==='string'&&o.customer.length>0&&o.customer.length<80&&typeof o.phone==='string'&&o.phone.length<=40&&/^\d{4}-\d{2}-\d{2}$/.test(o.pickup)&&typeof o.time==='string'&&o.time.length<10&&typeof o.note==='string'&&o.note.length<=1500&&Array.isArray(o.items)&&o.items.length>=1&&o.items.length<=20&&o.items.every(i=>safeVarietyName(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999)&&(!('deliveryMethod' in o)||['pickup','parcel'].includes(o.deliveryMethod))&&(!('shippingAddress' in o)||(typeof o.shippingAddress==='string'&&o.shippingAddress.length<=500))&&(!('createdAt' in o)||(typeof o.createdAt==='string'&&Number.isFinite(Date.parse(o.createdAt))))&&['unknown','unpaid','paid'].includes(o.payment)&&['pending','done','na'].includes(o.reward)&&['pending','done','noshow'].includes(o.visit)&&(!o.completedAt||Number.isFinite(Date.parse(o.completedAt)))&&(!o.deletedAt||Number.isFinite(Date.parse(o.deletedAt))))}
@@ -1409,7 +1502,7 @@ async function quickSave(){
  if(ok){$('#filterDate').value=pickup;clearQuick();$('#quickSaved').hidden=false;$('#quickSaved').textContent=customer+' · '+items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(', ')+' 예약 저장 완료';render();toast('예약이 저장됐어요.');}
 }
 function bind(){
- $('#directLoginButton').onclick=directLogin;$('#retryLoginButton').onclick=loadGoogleButton;$('#signoutButton').onclick=()=>{if(confirm('공유 로그인 세션에서 로그아웃할까요? 다른 농장 장부도 다시 로그인해야 할 수 있습니다.')){forgetSession();location.reload()}};
+ $('#directLoginButton').onclick=directLogin;$('#retryLoginButton').onclick=retryGoogleButton;$('#signoutButton').onclick=()=>{if(confirm('공유 로그인 세션에서 로그아웃할까요? 다른 농장 장부도 다시 로그인해야 할 수 있습니다.')){forgetSession();location.reload()}};
  $('#reloadButton').onclick=loadCloud;$('#newButton').onclick=toggleUnifiedEntry;$('#closeDialog').onclick=()=>$('#editor').close();$('#cancelButton').onclick=()=>$('#editor').close();$('#addItem').onclick=()=>addItemRow();$('#orderForm').onsubmit=submitOrder;$('#orderForm').addEventListener('input',()=>$('#editSaveStatus').textContent='');
   $('#list').addEventListener('change',e=>{
     const t=e.target;if(!t.matches('input[type="checkbox"][data-field]'))return;
