@@ -844,8 +844,37 @@ function forgetSession(){session=null;clearRefresh();saveSession()}
 function scheduleRefresh(expiresIn){clearRefresh();refreshTimer=setTimeout(()=>{refreshSession().then(ok=>{if(!ok)lockApp('로그인이 만료되었습니다. 다시 로그인해 주세요.')})},Math.max(30,(expiresIn||3600)-120)*1000)}
 function setSession(data){const email=data?.user?.email||session?.email;if(!data?.access_token||!data?.refresh_token||!isAllowed(email))throw Error('등록된 Google 계정인지 확인해 주세요.');session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:Math.floor(Date.now()/1000)+(data.expires_in||3600),email:String(email).toLowerCase()};saveSession();scheduleRefresh(data.expires_in)}
 async function exchangeIdToken(idToken){const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=id_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({provider:'google',id_token:idToken})});if(!r.ok)throw Error('Google 인증에 실패했습니다.');setSession(await r.json())}
-async function refreshSession(){if(!session?.refresh_token)return false;try{const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});if(!r.ok)throw Error('만료');setSession(await r.json());return true}catch{forgetSession();return false}}
-async function ensureSession(){if(!session?.access_token||!isAllowed(session.email))return false;if(session.expires_at-Math.floor(Date.now()/1000)>65)return true;return refreshSession()}
+// 지출·납품장부가 같은 Google 세션을 갱신한 경우 새 토큰을 다시 읽어 충돌을 방지합니다.
+function syncSharedSession(){
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{}
+ if(saved?.access_token&&saved?.refresh_token&&isAllowed(saved.email)&&saved.refresh_token!==session?.refresh_token){
+  session=saved;return true;
+ }
+ return false;
+}
+async function refreshSession(){
+ if(!session?.refresh_token)return false;
+ syncSharedSession();
+ if(session.expires_at-Math.floor(Date.now()/1000)>65)return true;
+ try{
+  const attempted=session.refresh_token;
+  const response=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:attempted})});
+  if(!response.ok)throw Error('세션 갱신 실패');
+  setSession(await response.json());
+  return true;
+ }catch{
+  // 다른 탭이 그 사이 토큰을 갱신했으면 공유 세션을 지우지 않고 새 세션을 사용합니다.
+  if(syncSharedSession())return ensureSession();
+  forgetSession();return false;
+ }
+}
+async function ensureSession(){
+ if(!session?.access_token||!isAllowed(session.email))return false;
+ syncSharedSession();
+ if(session.expires_at-Math.floor(Date.now()/1000)>65)return true;
+ return refreshSession();
+}
 function lockApp(message='등록된 계정으로 로그인해 주세요.') {authenticated=false;loaded=false;rows.clear();snapshots.clear();$('#appMain').inert=true;$('#authGate').hidden=false;$('#authGate').style.display='flex';$('#accountStatus').textContent='';showStatus('로그인 필요');authStatus(message)}
 async function acceptLogin(){if(!await ensureSession()){lockApp();return;}const response=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token},cache:'no-store'});if(!response.ok)throw Error('서버 인증을 확인하지 못했어요.');const user=await response.json();if(!isAllowed(user?.email)){forgetSession();lockApp('허용되지 않은 Google 계정입니다.');return}session.email=String(user.email).toLowerCase();saveSession();authenticated=true;$('#authGate').hidden=true;$('#authGate').style.display='none';$('#appMain').inert=false;$('#accountStatus').textContent='로그인: '+session.email;await loadCloud()}
 function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'')}
