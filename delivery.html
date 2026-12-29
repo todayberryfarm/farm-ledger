@@ -35,7 +35,7 @@
 <div id="pw-gate" class="gate">
   <div class="panel auth-card"><h1>납품장부</h1><p>기존 농장장부와 같은 구글 계정으로 로그인하세요.</p><div id="g_id_signin_wrap"></div><button id="google-direct" type="button" class="outline">Google 계정으로 직접 로그인</button><button id="google-retry" type="button">로그인 버튼 다시 불러오기</button><p id="pw-error" role="status" aria-live="polite">Google 로그인 버튼을 준비하는 중입니다.</p></div>
 </div>
-<div class="version">납품장부 v1.2.2 · 2026-12-25</div>
+<div class="version">납품장부 v1.3.0 · 2026-12-30</div>
 <div class="wrap">
 <header><div class="brand">오늘땄데이딸기농장</div><h1>납품장부</h1></header>
 <nav class="farm-shared-nav" aria-label="농장 장부 바로가기">
@@ -53,7 +53,9 @@
  <button data-tab="season" aria-pressed="false" type="button">작기 비교</button>
 </nav>
 <section class="panel filters">
-<div class="row"><label for="season-select">조회 작기</label><select id="season-select" aria-label="조회 작기"></select></div>
+<div class="row"><label id="season-filter-label" for="season-select">조회 작기</label><select id="season-select"></select></div>
+<div class="row" id="season-compare-row" hidden><label for="compare-season-select">비교 작기</label><select id="compare-season-select"></select></div>
+<p class="muted" id="season-compare-note" hidden>두 작기의 같은 월·일 기간을 비교합니다.</p>
 <div class="muted" id="season-limits"></div>
 <div class="row equal"><button data-preset="elapsed" type="button">같은 경과기간</button><button data-preset="full" type="button">작기 전체</button></div>
 <div class="grid2"><label>시작일<input id="range-start" type="date"></label><label>종료일<input id="range-end" type="date"></label></div>
@@ -397,7 +399,7 @@ retryButton.addEventListener('click', loadGoogleButton);
 initAuthGate();
 </script>
 <script src="delivery-core.js?v=20261221f"></script>
-<script src="delivery-app.js?v=20261225compact1"></script>
+<script src="delivery-app.js?v=20261230season1"></script>
 <script src="farm-drive-backup.js?v=20261221g"></script>
 <script>
 if(window.FarmDriveBackup){
