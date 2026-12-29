@@ -1496,6 +1496,7 @@ function quickValidate(){
  const name=$('#quickName').value.trim();
  const readable=items.length?items.map(i=>i.variety+' '+(i.size==='미확인'?'크기 미정 ':i.size+' ')+i.qty+'개').join(' · '):'품종을 선택하고 +로 수량을 올려주세요.';
  $('#quickParsedSummary').textContent=(name||'고객 이름 필요')+' · '+readable+' · '+formatDateWithWeekday($('#quickDate').value)+($('#quickNote').value.trim()?' · '+$('#quickNote').value.trim():'');
+ $('#quickParsedSummary').hidden=items.length===0;
  updateDateLabels();
  const valid=!!(!looksLikeBookingSentence(name)&&(!voiceParsed||!voiceParsed.blocked)&&name&&name.length<=60&&/^\d{4}-\d{2}-\d{2}$/.test($('#quickDate').value)&&items.length>0&&items.length<=20&&items.every(i=>safeVarietyName(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999));
  $('#quickSaveBtn').disabled=!valid||!authenticated||!loaded||requestBusy;
@@ -1551,7 +1552,7 @@ function toggleUnifiedEntry(){
  panel.hidden=!opening;
  $('#newButton').setAttribute('aria-expanded',String(opening));
  $('#newButton').textContent=opening?'× 등록창 닫기':'＋ 예약 등록';
- if(opening){if(!$('#quickItemRows').children.length)clearQuick();quickValidate();}
+ if(opening){$('#quickSaved').hidden=true;if(!$('#quickItemRows').children.length)clearQuick();quickValidate();}
 }
 async function quickSave(){
  if(!quickValidate())return toast('고객명·수령일·수량을 확인해 주세요.');
@@ -1565,7 +1566,16 @@ async function quickSave(){
  const o={schema:SCHEMA,id:uid(),customer,phone:'',pickup,time:'',note,items,deliveryMethod:$('#quickMethod').value,shippingAddress:$('#quickMethod').value==='parcel'?$('#quickAddress').value.trim():'',createdAt:nowISO(),payment:'unknown',visit:'pending',reward:'pending',completedAt:null,deletedAt:null,updatedAt:nowISO()};
  if(!recordValid(o))return toast('기록을 확인해 주세요.');
  const ok=await runWrite(()=>createCloudRecord(o));
- if(ok){$('#filterDate').value=pickup;clearQuick();$('#quickSaved').hidden=false;$('#quickSaved').textContent=customer+' · '+items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(', ')+' 예약 저장 완료';render();toast('예약이 저장됐어요.');}
+ if(ok){
+  $('#filterDate').value=pickup;
+  clearQuick();
+  $('#quickSaved').hidden=false;
+  $('#quickSaved').textContent=customer+' · '+items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(', ')+' 예약 저장 완료';
+  if(!$('#reservationEntryPanel').hidden)toggleUnifiedEntry();
+  $('#quickCatalogPanel').open=false;
+  render();
+  toast('예약이 저장됐어요.');
+ }
 }
 function bind(){
  $('#directLoginButton').onclick=directLogin;$('#retryLoginButton').onclick=()=>{lastLoginIssue='';retryGoogleButton()};$('#signoutButton').onclick=()=>{if(confirm('공유 로그인 세션에서 로그아웃할까요? 다른 농장 장부도 다시 로그인해야 할 수 있습니다.')){forgetSession();location.reload()}};
