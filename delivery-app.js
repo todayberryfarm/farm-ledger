@@ -9,7 +9,7 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const corporation=c=>c==='seoul'?'서울청과':'중앙청과';
 function isoToday(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return g('year')+'-'+g('month')+'-'+g('day');}
 const short=d=>d.slice(5).replace('-','/');
-const state={items:new Map(),ready:false,busy:false,tab:'deliveries',selectedYear:null,preset:'elapsed',editing:null,editingRaw:null,recordDraftId:null,recordConflict:false,lastWriteError:'',fileDraft:[],auctionDraft:[],restoreDraft:[],backupWarning:'',backupLimit:30,zoom:{market:39,compare:39}};
+const state={items:new Map(),ready:false,busy:false,tab:'deliveries',selectedYear:null,compareYear:null,preset:'elapsed',editing:null,editingRaw:null,recordDraftId:null,recordConflict:false,lastWriteError:'',fileDraft:[],auctionDraft:[],restoreDraft:[],backupWarning:'',backupLimit:30,zoom:{market:39,compare:39}};
 let toastTimer,confirmResolver=null;
 const confirmDialog=$('confirm-dialog');
 function finishConfirmation(answer){
@@ -133,10 +133,24 @@ async function writes(operation,success){
 }
 function yearNow(){return C.seasonOf(isoToday());}
 function refreshSeasonOptions(){
- const y=yearNow(),sel=state.selectedYear??y;let years=new Set([sel,y,y-1,y-2,y-3,y-4]);
+ const y=yearNow(),sel=state.selectedYear??y;let years=new Set([sel,sel-1,y,y-1,y-2,y-3,y-4]);
+ if(state.compareYear!=null)years.add(state.compareYear);
  for(const {value} of state.items.values())if(C.validDate(value.date))years.add(C.seasonOf(value.date));
- $('season-select').innerHTML=[...years].filter(v=>v>=2000&&v<=2100).sort((a,b)=>b-a).map(v=>'<option value="'+v+'">'+v+'–'+(v+1)+' 작기</option>').join('');
+ const available=[...years].filter(v=>Number.isInteger(v)&&v>=2000&&v<=2100).sort((a,b)=>b-a);
+ const option=v=>'<option value="'+v+'">'+v+'–'+(v+1)+' 작기</option>';
+ $('season-select').innerHTML=available.map(option).join('');
  $('season-select').value=String(sel);state.selectedYear=sel;
+ // Both seasons use the same choices, except that a season cannot be compared to itself.
+ const choices=available.filter(v=>v!==sel),wanted=state.compareYear??sel-1;
+ state.compareYear=choices.includes(wanted)?wanted:choices.includes(sel-1)?sel-1:choices[0];
+ const compareSelect=$('compare-season-select');
+ if(compareSelect){compareSelect.innerHTML=choices.map(option).join('');compareSelect.value=String(state.compareYear);}
+}
+function refreshSeasonFilterVisibility(){
+ const isSeason=state.tab==='season',label=$('season-filter-label'),row=$('season-compare-row');
+ if(label)label.textContent=isSeason?'기준 작기':'조회 작기';
+ if(row)row.hidden=!isSeason;
+ const note=$('season-compare-note');if(note)note.hidden=!isSeason;
 }
 function refreshCustomers(){
  const vals=[...new Set(dataRows(DEL).map(r=>r.customer))].sort((a,b)=>a.localeCompare(b,'ko'));
@@ -331,21 +345,22 @@ function seasonSummary(a,b){
  return {rows:r,kg:r.length?t.kg:null,amount:r.length?t.amount:null,unit:r.length&&t.kg?t.amount/t.kg:null,diff:q.diff,market:aucs.length?C.avg(C.combined(aucs.map(x=>x.special))):null,marketDays:bothDates.size};
 }
 function renderSeason(a,b){
- const pa=C.shiftYear(a,-1),pb=C.shiftYear(b,-1),first=seasonSummary(a,b),last=seasonSummary(pa,pb),year=state.selectedYear;
- $('season-current').innerHTML=year+'–'+String(year+1).slice(2)+'<br>'+short(a)+'~'+short(b);$('season-previous').innerHTML=(year-1)+'–'+String(year).slice(2)+'<br>'+short(pa)+'~'+short(pb);
+ const year=state.selectedYear,compareYear=state.compareYear??year-1,offset=compareYear-year;
+ const pa=C.shiftYear(a,offset),pb=C.shiftYear(b,offset),first=seasonSummary(a,b),last=seasonSummary(pa,pb);
+ $('season-current').innerHTML=year+'–'+String(year+1).slice(2)+'<br>'+short(a)+'~'+short(b);$('season-previous').innerHTML=compareYear+'–'+String(compareYear+1).slice(2)+'<br>'+short(pa)+'~'+short(pb);
  const fields=[['납품량','kg',n=>fmt(n)+'kg'],['납품금액','amount',won],['평균 납품단가','unit',n=>avg(n)+'원/kg'],['금실 특 경매 평균가','market',n=>avg(n)+'원/kg'],['경매 등록 날짜','marketDays',n=>fmt(n)+'일'],['금실 특 납품·경매 차액','diff',signed]];
  $('season-body').innerHTML=fields.map(([label,k,f])=>'<tr><td>'+label+'</td>'+[first,last].map(x=>'<td>'+(x[k]==null||(k==='marketDays'&&!x[k])?'자료 없음':f(x[k]))+'</td>').join('')+'</tr>').join('');
- seasonChart(first.rows,last.rows,year,$('season-metric').value);
+ seasonChart(first.rows,last.rows,year,compareYear,$('season-metric').value);
 }
-function seasonChart(a,b,yr,metric){
+function seasonChart(a,b,yr,compareYr,metric){
  const box=$('season-chart'),months=[10,11,12,1,2,3,4,5],factor=metric==='amount'?10000:1,unit=metric==='amount'?'만원':'kg';
  const sum=(r,m)=>{const x=r.filter(d=>Number(d.date.slice(5,7))===m);return x.length?C.deliveryTotals(x)[metric]/factor:null;};
  const data=months.map(m=>({m,a:sum(a,m),b:sum(b,m)})),max=Math.max(1,...data.flatMap(d=>[d.a,d.b]).filter(n=>n!=null)),step=Math.pow(10,Math.floor(Math.log10(max))),hi=Math.ceil(max/step)*step;
  const w=Math.max(285,box.clientWidth||320),h=220,l=42,top=20,r=6,bottom=27,hh=h-top-bottom,dx=(w-l-r)/8,by=n=>top+hh*(1-n/hi);
  let s='<text x="'+l+'" y="12" font-size="11" fill="#62695e">'+unit+'</text>';
  for(let i=0;i<=4;i++){const v=hi*i/4,y=by(v);s+='<line x1="'+l+'" y1="'+y+'" x2="'+(w-r)+'" y2="'+y+'" stroke="#E3D9C4"/><text x="'+(l-4)+'" y="'+(y+4)+'" font-size="11" fill="#62695e" text-anchor="end">'+fmt(Math.round(v))+'</text>'}
- data.forEach((d,i)=>{let x=l+(i+.5)*dx;s+='<text x="'+x+'" y="'+(h-6)+'" text-anchor="middle" font-size="11" fill="#62695e">'+d.m+'월</text>';[['a','#C23B3B',-1],['b','#4C7A5D',1]].forEach(([k,color,side])=>{if(d[k]==null)return;let bw=Math.min(19,dx*.31);s+='<rect x="'+(x+(side<0?-bw-1:1))+'" y="'+by(d[k])+'" width="'+bw+'" height="'+(hh*d[k]/hi)+'" fill="'+color+'" rx="2"><title>'+d.m+'월 '+fmt(d[k])+unit+'</title></rect>';});});
- box.innerHTML='<div class="legend"><span><i style="background:#C23B3B"></i>'+yr+'–'+String(yr+1).slice(2)+'</span><span><i style="background:#4C7A5D"></i>'+(yr-1)+'–'+String(yr).slice(2)+'</span></div><svg class="season-graph" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="월별 작기 비교">'+s+'</svg><p class="muted">등록된 월만 표시합니다. 직전 작기의 자료가 없으면 막대를 그리지 않습니다.</p>';
+ data.forEach((d,i)=>{let x=l+(i+.5)*dx;s+='<text x="'+x+'" y="'+(h-6)+'" text-anchor="middle" font-size="11" fill="#62695e">'+d.m+'월</text>';[['a','#C23B3B',-1,yr],['b','#4C7A5D',1,compareYr]].forEach(([k,color,side,startYear])=>{if(d[k]==null)return;let bw=Math.min(19,dx*.31);s+='<rect x="'+(x+(side<0?-bw-1:1))+'" y="'+by(d[k])+'" width="'+bw+'" height="'+(hh*d[k]/hi)+'" fill="'+color+'" rx="2"><title>'+(d.m<10?startYear+1:startYear)+'년 '+d.m+'월 '+fmt(d[k])+unit+'</title></rect>';});});
+ box.innerHTML='<div class="legend"><span><i style="background:#C23B3B"></i>'+yr+'–'+String(yr+1).slice(2)+'</span><span><i style="background:#4C7A5D"></i>'+compareYr+'–'+String(compareYr+1).slice(2)+'</span></div><svg class="season-graph" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+yr+'–'+(yr+1)+' 작기와 '+compareYr+'–'+(compareYr+1)+' 작기의 월별 비교">'+s+'</svg><p class="muted">선택 기간에 등록된 월만 표시합니다. 자료가 없는 월은 막대를 그리지 않습니다.</p>';
 }
 function priceChart(id,data,series,which){
  const host=$(id);if(!data.length){host.innerHTML='<p class="empty">조회 기간 자료 없음</p>';return;}
@@ -417,11 +432,12 @@ $('backup-restore').addEventListener('click',()=>{if(!requireReady())return;$('r
 $('restore-file').addEventListener('change',async()=>{state.restoreDraft=[];try{const f=$('restore-file').files[0];if(!f||f.size>20*1024*1024)throw Error('20MB 이하 백업 JSON을 선택해 주세요.');const data=JSON.parse(await f.text());if(data.format!=='todayberryfarm-delivery-backup-v1'||!Array.isArray(data.records)||data.records.length>50000)throw Error('납품·경매 장부 백업이 아닙니다.');const unique=new Map();for(const r of data.records){if(!validate(r.key,r.value)||unique.has(r.key))throw Error('백업 기록을 확인할 수 없습니다.');unique.set(r.key,r.value);}state.restoreDraft=[...unique].filter(([key])=>!state.items.has(key));$('restore-info').textContent='새 자료 '+state.restoreDraft.length+'건 · 기존 자료 '+(unique.size-state.restoreDraft.length)+'건은 유지';}catch(e){$('restore-info').textContent=e.message;}controls();});
 $('restore-save').addEventListener('click',async()=>{if(!requireReady()||!state.restoreDraft.length||!await askConfirm('기존 장부를 유지하고 새 자료만 추가할까요?'))return;const ok=await writes(async()=>{for(const [key,value] of state.restoreDraft)await writeItem(key,value);},'백업에서 새 자료를 추가했어요.');if(ok){state.restoreDraft=[];$('restore-dialog').close();controls();}});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.close==='import-dialog'&&state.busy)return;$(b.dataset.close).close();}));
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+state.tab);render();controls();}));
-$('season-select').addEventListener('change',()=>{state.selectedYear=Number($('season-select').value);setSeason('elapsed');});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+state.tab);refreshSeasonFilterVisibility();render();controls();}));
+$('season-select').addEventListener('change',()=>{state.selectedYear=Number($('season-select').value);refreshSeasonOptions();setSeason('elapsed');});
+$('compare-season-select')?.addEventListener('change',()=>{state.compareYear=Number($('compare-season-select').value);refreshSeasonOptions();render();});
 document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>setSeason(b.dataset.preset)));
 ['range-start','range-end'].forEach(id=>$(id).addEventListener('change',()=>{state.preset='custom';updatePresets();render();}));
 ['paid-filter','customer-filter','grade-filter','compare-customer','season-metric'].forEach(id=>$(id).addEventListener('change',render));
 $('reload').addEventListener('click',loadCloud);$('logout').addEventListener('click',async()=>{if(await askConfirm('로그아웃할까요?'))signOutOfApp();});
 function startApp(){$('account-status').textContent=sbSession?.email?'로그인 계정: '+sbSession.email:'로그인 필요';loadCloud();}
-refreshSeasonOptions();setSeason('elapsed');renderBackupHistory();controls();notifyDeliveryAppReady();
+refreshSeasonOptions();refreshSeasonFilterVisibility();setSeason('elapsed');renderBackupHistory();controls();notifyDeliveryAppReady();
