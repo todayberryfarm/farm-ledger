@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘땄데이딸기농장 | 고객예약관리 v3.6 Google 로그인 오류·세션 보호</title>
+<title>오늘땄데이딸기농장 | 고객예약관리 v3.7 날짜 우선·간편 등록·저장 후 자동 닫기</title>
 <meta name="theme-color" content="#253c32">
 <style>
 :root{--paper:#f8f4e9;--line:#e4ddca;--ink:#293e33;--muted:#6b796d;--leaf:#3b7052;--berry:#bb4544;--gold:#e5b94f;--card:#fffdfa;--soft:#eff3eb;--warn:#ad3b38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:760px;margin:auto;padding:20px 14px 70px}.brand{font-size:12px;letter-spacing:.03em;color:var(--leaf);font-weight:750;margin-bottom:4px}h1{font-size:25px;line-height:1.25;margin:0 0 8px}h2{font-size:17px;margin:0}p{line-height:1.5}.hint{color:var(--muted);font-size:12px;margin:2px 0 16px}.notice{background:#fff2da;border:1px solid #e6c88e;color:#6b522c;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12px;line-height:1.5}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin:12px 0}.btn{background:var(--leaf);border:1px solid var(--leaf);color:#fff;padding:11px 14px;border-radius:10px;font-weight:750;min-height:43px}.btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.danger{background:#fff;color:var(--warn);border-color:#e5b5b0}.btn.small{padding:7px 11px;min-height:35px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center}.stat b{font-size:23px;display:block;margin-bottom:4px}.stat span{font-size:11px;color:var(--muted)}.stat.alert b{color:var(--warn)}.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:680}.field input,.field select,.field textarea{width:100%;border:1px solid #d4dccc;background:#fff;border-radius:9px;padding:10px;color:var(--ink);min-height:43px}.field textarea{min-height:60px;resize:vertical}.search{grid-column:1/-1}.list{display:grid;gap:11px}.empty{background:var(--card);border:1px dashed var(--line);text-align:center;border-radius:13px;padding:30px 12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px #2a3c300b}.card.focus{border-left:5px solid var(--berry)}.card.good{border-left:5px solid var(--leaf)}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.customer{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.items{font-size:14px;margin:10px 0}.pill{display:inline-block;font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:#f5efe2;color:#625d52}.pill.done{background:#e4f2e5;color:#23653c}.pill.warn{background:#fce9e6;color:#a43735}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.checks label{font-size:12px;color:var(--muted);font-weight:750;display:block;margin-bottom:4px}.checks select{min-width:0;width:100%;border:1px solid #cfd9cf;border-radius:8px;padding:9px 4px;background:white;font-size:13px;color:var(--ink)}.cardfooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;flex-wrap:wrap}.message{font-size:12px;font-weight:750;color:var(--warn)}.message.ok{color:var(--leaf)}.message.neutral{color:var(--muted)}.muted{color:var(--muted)}details{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:750}.backup{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}dialog{width:min(96vw,560px);max-height:91vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 12px 55px #20372844}dialog::backdrop{background:#203728aa}.dialoginner{padding:17px 17px 23px;max-height:91vh;overflow:auto}form .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formgrid .wide{grid-column:1/-1}.formsection{margin:15px 0 8px;font-size:14px;font-weight:800}.itemrow{display:grid;grid-template-columns:1.2fr 1fr .65fr auto;gap:5px;margin:7px 0;align-items:end}.itemrow select,.itemrow input{min-width:0;width:100%;padding:10px 5px;border:1px solid #d4dccc;border-radius:8px;background:white}.itemrow button{padding:10px 7px;background:#fff;border:1px solid #e2b1ab;color:#aa3432;border-radius:8px}.bottom{position:sticky;bottom:-23px;padding:13px 0 0;background:var(--card);display:flex;gap:8px}.bottom button{flex:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#273b32;color:white;border-radius:10px;padding:10px 14px;font-size:13px;max-width:90%;z-index:20;display:none}.inlinecheck{display:flex;align-items:center;gap:7px;font-size:13px}.inlinecheck input{width:18px;height:18px}.caption{font-size:12px;color:var(--muted);margin:4px 0}.dangertext{color:var(--warn)}@media(max-width:440px){.checks{gap:4px}.checks select{font-size:12px;padding:8px 1px}.stat b{font-size:21px}.stat span{font-size:10px}.wrap{padding:16px 11px 60px}h1{font-size:22px}.card{padding:11px}.itemrow{grid-template-columns:1.15fr .9fr .6fr auto}}
@@ -313,6 +313,37 @@
  .quick-catalog-row input,.quick-catalog-row select{font-size:12px;padding:5px}
 }
 
+/* v3.7 등록 폼 압축: 날짜 우선, 중복 안내 축소, 터치 크기는 보존 */
+#reservationEntryPanel[hidden],#quickParsedSummary[hidden],#quickSaved[hidden]{display:none!important}
+#reservationEntryPanel .quick-entry{padding:7px 8px;margin:5px 0 7px;border-width:1px;border-radius:12px;box-shadow:none}
+#reservationEntryPanel .quick-review{padding:8px!important;margin:0!important;border:0!important;border-radius:8px}
+#reservationEntryPanel .quick-edit{padding:0!important;margin:0!important}
+#reservationEntryPanel .quick-date-field,#reservationEntryPanel .quick-name-field,
+#reservationEntryPanel .quick-method-field,#reservationEntryPanel .quick-memo-field{margin:3px 0 7px}
+#reservationEntryPanel .quick-product-title{margin:8px 0 4px;font-size:16px}
+#reservationEntryPanel .quick-variety-list{gap:3px;margin:4px 0 6px}
+#reservationEntryPanel .quick-variety-row{padding:4px 6px;min-height:49px}
+#reservationEntryPanel .quick-size-tabs .quick-size-tab{min-height:40px}
+#reservationEntryPanel .quick-row-counter button{height:44px}
+#reservationEntryPanel .quick-catalog-panel{margin:6px 0 8px;padding:4px 7px}
+#reservationEntryPanel .quick-catalog-panel>summary{min-height:32px}
+#reservationEntryPanel .quick-date-line input,#reservationEntryPanel .quick-name-field input,
+#reservationEntryPanel .quick-method-field select{min-height:46px}
+#reservationEntryPanel .quick-memo-field textarea{min-height:48px;height:48px;margin-top:4px;padding:7px 9px;resize:vertical}
+#reservationEntryPanel .quick-summary{font-size:13px;line-height:1.35;margin:4px 0;padding:6px 5px}
+#reservationEntryPanel .quick-save-actions{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:7px;align-items:stretch;margin-top:7px}
+#reservationEntryPanel .quick-save-actions .quick-save{width:100%;min-height:48px;margin:0;font-size:16px}
+#reservationEntryPanel .quick-save-actions .quick-reset{min-height:48px;margin:0;padding:5px;font-size:12px}
+#reservationEntryPanel .quick-voice-toggle{margin:3px 0 5px}
+#quickSaved.quick-saved{margin:4px 0 8px;padding:8px 10px;font-size:13px;line-height:1.35}
+@media(max-width:430px){
+ #reservationEntryPanel .quick-entry{padding:5px 4px}
+ #reservationEntryPanel .quick-review{padding:6px 4px!important}
+ #reservationEntryPanel .quick-variety-row{padding:3px 4px;min-height:47px}
+ #reservationEntryPanel .quick-row-counter button{height:42px}
+ #reservationEntryPanel .quick-save-actions{grid-template-columns:minmax(0,1fr) 68px;gap:5px}
+}
+
 </style>
 <style>
 .auth-gate{position:fixed;inset:0;z-index:9999;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -407,16 +438,16 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
    <button type="button" class="btn" id="newButton" data-write disabled aria-controls="reservationEntryPanel" aria-expanded="false">＋ 예약 등록</button>
   </div>
   <div class="unified-entry" id="reservationEntryPanel" hidden>
-   <section class="voice-panel quick-entry" aria-labelledby="voiceTitle">
-    <h2 id="voiceTitle">간편 예약 등록</h2>
-    <p class="quick-hint">이름을 적고 품종·크기를 누른 뒤 +로 수량을 올리세요. 처음에는 모두 0개예요.</p>
+   <section class="voice-panel quick-entry" aria-label="예약 등록">
     <div id="quickReview" class="quick-review">
       <div id="quickEditDetails" class="quick-edit">
-        <label class="field quick-name-field">① 고객 이름 · 말로 예약 입력 *<input id="quickName" maxlength="160" autocomplete="off" placeholder="이름 또는 말로: 김경희 내일 설향 2개 금실 1개" aria-describedby="quickNameHint quickSpeechNotice"></label>
-        <p id="quickNameHint" class="quick-hint">이름만 적어도 되고, 이 칸에서 갤럭시 키보드 마이크로 예약 전체를 말해도 돼요.</p>
+        <label class="field quick-date-field">① 수령·발송 날짜 *
+          <div class="quick-date-line"><input id="quickDate" type="date" required><output id="quickDateWeekday" class="date-weekday" aria-live="polite"></output></div>
+        </label>
+        <label class="field quick-name-field">② 고객 이름 · 말로 예약 입력 *<input id="quickName" maxlength="160" autocomplete="off" placeholder="이름 또는 말로 예약" aria-describedby="quickNameHint quickSpeechNotice"></label>
+        <p id="quickNameHint" class="sr-only">이름만 적거나 갤럭시 키보드 마이크로 예약 전체를 말하면 날짜와 상품이 자동 입력됩니다.</p>
         <p id="quickSpeechNotice" class="quick-speech-notice" role="status" aria-live="polite" hidden></p>
-        <div class="quick-product-title">② 품종 · 크기 · 수량</div>
-        <p class="caption">크기를 누른 뒤 +/-로 조절하세요. 다른 크기도 동시에 예약할 수 있어요.</p>
+        <div class="quick-product-title">③ 품종 · 크기 · 수량</div>
         <div id="quickItemRows" class="quick-variety-list"></div>
         <details id="quickCatalogPanel" class="quick-catalog-panel">
           <summary>상품 목록 수정 · 새 상품 추가</summary>
@@ -427,23 +458,23 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
             <button id="quickCatalogSave" type="button" class="btn small" data-write disabled>상품 목록 저장</button>
           </div>
           <p id="quickCatalogStatus" class="caption" role="status" aria-live="polite"></p>
+          <details class="utility"><summary>음성 교정 사전 보기</summary><div class="voice-lexicon"><strong>품종:</strong> 서량·서양·서령 → 설향 / 금시·금시특 → 금실 / 비타·비자킹 → 비타킹 / 김스베리 → 킹스베리<br><strong>화분:</strong> 화분 두 개 → 딸기 화분 2개<br><strong>수량:</strong> 세계 → 3개 / 한계 → 1개. 고객 이름은 임의로 고치지 않습니다.</div><button type="button" class="btn secondary small" id="downloadVoiceDict">교정 사전 JSON 저장</button></details>
         </details>
-        <label class="field quick-date-field">③ 수령·택배 발송 날짜 *
-          <div class="quick-date-line"><input id="quickDate" type="date" required><output id="quickDateWeekday" class="date-weekday" aria-live="polite"></output></div>
-        </label>
+
         <label class="field quick-method-field">예약 구분<select id="quickMethod"><option value="pickup">방문수령</option><option value="parcel">택배 발송</option></select></label>
         <label class="field quick-memo-field">④ 메모 (선택)<textarea id="quickNote" rows="2" maxlength="200" placeholder="예: 오후 4시 이후 셀프 픽업 / 택배 포장 주의"></textarea></label>
         <label class="field parcel-address" id="quickParcelFields" hidden>택배 배송지 주소 (선택)<textarea id="quickAddress" rows="2" maxlength="500" placeholder="배송지가 정해지면 입력하세요."></textarea></label>
       </div>
       <p id="voicePreview" class="quick-warnings" role="status" aria-live="polite" hidden></p>
-      <p class="quick-summary" id="quickParsedSummary" role="status"></p>
-      <button id="quickSaveBtn" type="button" class="btn quick-save" data-write disabled>예약 저장</button>
+      <p class="quick-summary" id="quickParsedSummary" role="status" hidden></p>
+      <div class="quick-save-actions">
+       <button id="quickSaveBtn" type="button" class="btn quick-save" data-write disabled>예약 저장</button>
+       <button type="button" id="voiceClearBtn" class="btn secondary quick-reset">초기화</button>
+      </div>
     </div>
-    <div id="quickSaved" class="quick-saved" role="status" hidden></div>
-    <div class="row quick-actions"><button type="button" id="voiceClearBtn" class="btn secondary small">입력 내용 초기화</button></div>
-    <details class="utility"><summary>음성 교정 사전 보기</summary><div class="voice-lexicon"><strong>품종:</strong> 서량·서양·서령 → 설향 / 금시·금시특 → 금실 / 비타·비자킹 → 비타킹 / 김스베리 → 킹스베리<br><strong>화분:</strong> 화분 두 개 → 딸기 화분 2개<br><strong>수량:</strong> 세계 → 3개 / 한계 → 1개. 고객 이름은 임의로 고치지 않습니다.</div><button type="button" class="btn secondary small" id="downloadVoiceDict">교정 사전 JSON 저장</button></details>
  </section>
   </div>
+  <div id="quickSaved" class="quick-saved" role="status" hidden></div>
   <section class="customer-lookup" aria-label="예약 고객 검색">
    <label for="search">🔎 고객 검색</label>
    <input id="search" type="search" placeholder="이름 또는 전화번호 뒤 4자리" autocomplete="off" spellcheck="false" aria-describedby="searchHint">
@@ -1465,6 +1496,7 @@ function quickValidate(){
  const name=$('#quickName').value.trim();
  const readable=items.length?items.map(i=>i.variety+' '+(i.size==='미확인'?'크기 미정 ':i.size+' ')+i.qty+'개').join(' · '):'품종을 선택하고 +로 수량을 올려주세요.';
  $('#quickParsedSummary').textContent=(name||'고객 이름 필요')+' · '+readable+' · '+formatDateWithWeekday($('#quickDate').value)+($('#quickNote').value.trim()?' · '+$('#quickNote').value.trim():'');
+ $('#quickParsedSummary').hidden=items.length===0;
  updateDateLabels();
  const valid=!!(!looksLikeBookingSentence(name)&&(!voiceParsed||!voiceParsed.blocked)&&name&&name.length<=60&&/^\d{4}-\d{2}-\d{2}$/.test($('#quickDate').value)&&items.length>0&&items.length<=20&&items.every(i=>safeVarietyName(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999));
  $('#quickSaveBtn').disabled=!valid||!authenticated||!loaded||requestBusy;
@@ -1520,7 +1552,7 @@ function toggleUnifiedEntry(){
  panel.hidden=!opening;
  $('#newButton').setAttribute('aria-expanded',String(opening));
  $('#newButton').textContent=opening?'× 등록창 닫기':'＋ 예약 등록';
- if(opening){if(!$('#quickItemRows').children.length)clearQuick();quickValidate();}
+ if(opening){$('#quickSaved').hidden=true;if(!$('#quickItemRows').children.length)clearQuick();quickValidate();}
 }
 async function quickSave(){
  if(!quickValidate())return toast('고객명·수령일·수량을 확인해 주세요.');
@@ -1534,7 +1566,16 @@ async function quickSave(){
  const o={schema:SCHEMA,id:uid(),customer,phone:'',pickup,time:'',note,items,deliveryMethod:$('#quickMethod').value,shippingAddress:$('#quickMethod').value==='parcel'?$('#quickAddress').value.trim():'',createdAt:nowISO(),payment:'unknown',visit:'pending',reward:'pending',completedAt:null,deletedAt:null,updatedAt:nowISO()};
  if(!recordValid(o))return toast('기록을 확인해 주세요.');
  const ok=await runWrite(()=>createCloudRecord(o));
- if(ok){$('#filterDate').value=pickup;clearQuick();$('#quickSaved').hidden=false;$('#quickSaved').textContent=customer+' · '+items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(', ')+' 예약 저장 완료';render();toast('예약이 저장됐어요.');}
+ if(ok){
+  $('#filterDate').value=pickup;
+  clearQuick();
+  $('#quickSaved').hidden=false;
+  $('#quickSaved').textContent=customer+' · '+items.map(i=>i.variety+' '+(i.size==='미확인'?'':i.size+' ')+i.qty+'개').join(', ')+' 예약 저장 완료';
+  if(!$('#reservationEntryPanel').hidden)toggleUnifiedEntry();
+  $('#quickCatalogPanel').open=false;
+  render();
+  toast('예약이 저장됐어요.');
+ }
 }
 function bind(){
  $('#directLoginButton').onclick=directLogin;$('#retryLoginButton').onclick=()=>{lastLoginIssue='';retryGoogleButton()};$('#signoutButton').onclick=()=>{if(confirm('공유 로그인 세션에서 로그아웃할까요? 다른 농장 장부도 다시 로그인해야 할 수 있습니다.')){forgetSession();location.reload()}};
