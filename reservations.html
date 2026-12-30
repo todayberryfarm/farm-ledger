@@ -2,8 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘땄데이딸기농장 | 고객예약관리 v3.7 날짜 우선·간편 등록·저장 후 자동 닫기</title>
+<title>오늘땄데이딸기농장 | 고객예약관리 v3.8 로그인 복구·날짜 우선·간편 등록</title>
 <meta name="theme-color" content="#253c32">
+<script src="https://accounts.google.com/gsi/client" async defer data-reservation-google-script></script>
 <style>
 :root{--paper:#f8f4e9;--line:#e4ddca;--ink:#293e33;--muted:#6b796d;--leaf:#3b7052;--berry:#bb4544;--gold:#e5b94f;--card:#fffdfa;--soft:#eff3eb;--warn:#ad3b38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;font-size:15px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:760px;margin:auto;padding:20px 14px 70px}.brand{font-size:12px;letter-spacing:.03em;color:var(--leaf);font-weight:750;margin-bottom:4px}h1{font-size:25px;line-height:1.25;margin:0 0 8px}h2{font-size:17px;margin:0}p{line-height:1.5}.hint{color:var(--muted);font-size:12px;margin:2px 0 16px}.notice{background:#fff2da;border:1px solid #e6c88e;color:#6b522c;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12px;line-height:1.5}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin:12px 0}.btn{background:var(--leaf);border:1px solid var(--leaf);color:#fff;padding:11px 14px;border-radius:10px;font-weight:750;min-height:43px}.btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.danger{background:#fff;color:var(--warn);border-color:#e5b5b0}.btn.small{padding:7px 11px;min-height:35px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center}.stat b{font-size:23px;display:block;margin-bottom:4px}.stat span{font-size:11px;color:var(--muted)}.stat.alert b{color:var(--warn)}.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:680}.field input,.field select,.field textarea{width:100%;border:1px solid #d4dccc;background:#fff;border-radius:9px;padding:10px;color:var(--ink);min-height:43px}.field textarea{min-height:60px;resize:vertical}.search{grid-column:1/-1}.list{display:grid;gap:11px}.empty{background:var(--card);border:1px dashed var(--line);text-align:center;border-radius:13px;padding:30px 12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px #2a3c300b}.card.focus{border-left:5px solid var(--berry)}.card.good{border-left:5px solid var(--leaf)}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.customer{font-weight:800;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.items{font-size:14px;margin:10px 0}.pill{display:inline-block;font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:#f5efe2;color:#625d52}.pill.done{background:#e4f2e5;color:#23653c}.pill.warn{background:#fce9e6;color:#a43735}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.checks label{font-size:12px;color:var(--muted);font-weight:750;display:block;margin-bottom:4px}.checks select{min-width:0;width:100%;border:1px solid #cfd9cf;border-radius:8px;padding:9px 4px;background:white;font-size:13px;color:var(--ink)}.cardfooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;flex-wrap:wrap}.message{font-size:12px;font-weight:750;color:var(--warn)}.message.ok{color:var(--leaf)}.message.neutral{color:var(--muted)}.muted{color:var(--muted)}details{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:750}.backup{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}dialog{width:min(96vw,560px);max-height:91vh;border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 12px 55px #20372844}dialog::backdrop{background:#203728aa}.dialoginner{padding:17px 17px 23px;max-height:91vh;overflow:auto}form .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formgrid .wide{grid-column:1/-1}.formsection{margin:15px 0 8px;font-size:14px;font-weight:800}.itemrow{display:grid;grid-template-columns:1.2fr 1fr .65fr auto;gap:5px;margin:7px 0;align-items:end}.itemrow select,.itemrow input{min-width:0;width:100%;padding:10px 5px;border:1px solid #d4dccc;border-radius:8px;background:white}.itemrow button{padding:10px 7px;background:#fff;border:1px solid #e2b1ab;color:#aa3432;border-radius:8px}.bottom{position:sticky;bottom:-23px;padding:13px 0 0;background:var(--card);display:flex;gap:8px}.bottom button{flex:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#273b32;color:white;border-radius:10px;padding:10px 14px;font-size:13px;max-width:90%;z-index:20;display:none}.inlinecheck{display:flex;align-items:center;gap:7px;font-size:13px}.inlinecheck input{width:18px;height:18px}.caption{font-size:12px;color:var(--muted);margin:4px 0}.dangertext{color:var(--warn)}@media(max-width:440px){.checks{gap:4px}.checks select{font-size:12px;padding:8px 1px}.stat b{font-size:21px}.stat span{font-size:10px}.wrap{padding:16px 11px 60px}h1{font-size:22px}.card{padding:11px}.itemrow{grid-template-columns:1.15fr .9fr .6fr auto}}
 .completed-row{border-top:1px solid var(--line);padding:11px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}.completed-row:first-child{border-top:0}.completed-main{font-size:13px;line-height:1.6;min-width:0}.completed-main small{display:block;color:var(--muted)}.completed-controls{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}.completed-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
@@ -404,7 +405,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
    <a href="/farm-ledger/?v=20261227navfix">지출장부</a>
    <a href="/farm-ledger/delivery.html?v=20261227navfix">납품장부</a>
   </nav>
-  <p class="caption">장부 이동은 로그인 여부와 관계없이 가능해요. 예약 자료 열람과 저장에는 인증이 필요합니다.</p><p class="caption">로그인 화면 v3.6 · 로그인 오류 발생 시 화면에 표시되는 문구를 알려주세요.</p>
+  <p class="caption">장부 이동은 로그인 여부와 관계없이 가능해요. 예약 자료 열람과 저장에는 인증이 필요합니다.</p><p class="caption">로그인 화면 v3.8 · 로그인 오류 발생 시 화면에 표시되는 문구를 알려주세요.</p>
  </div>
 </div>
 <main class="wrap" id="appMain" inert>
@@ -909,12 +910,20 @@ async function ensureSession(){
 function lockApp(message='등록된 계정으로 로그인해 주세요.') {authenticated=false;loaded=false;rows.clear();snapshots.clear();$('#appMain').inert=true;$('#authGate').hidden=false;$('#authGate').style.display='flex';$('#accountStatus').textContent='';showStatus('로그인 필요');authStatus(message)}
 async function acceptLogin(){if(!await ensureSession()){lockApp();return;}const response=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token},cache:'no-store'});if(!response.ok)throw Error('서버 인증을 확인하지 못했어요.');const user=await response.json();if(!isAllowed(user?.email)){forgetSession();lockApp('허용되지 않은 Google 계정입니다.');return}session.email=String(user.email).toLowerCase();saveSession();authenticated=true;$('#authGate').hidden=true;$('#authGate').style.display='none';$('#appMain').inert=false;$('#accountStatus').textContent='로그인: '+session.email;await loadCloud()}
 function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'')}
+let redirectPending=false,redirectAttempt=0;
+function recoverPendingRedirect(){
+ if(!redirectPending)return;
+ redirectPending=false;authBusy=false;redirectAttempt++;
+}
 async function directLogin(){
- if(authBusy)return;
- authBusy=true;lastLoginIssue='';authStatus('Google 계정 로그인 화면으로 이동하고 있어요.');
+ if(redirectPending)recoverPendingRedirect();
+ if(authBusy){authStatus('Google 계정 인증을 확인하는 중이에요. 잠시 기다려 주세요.');return;}
+ const attempt=++redirectAttempt;
+ redirectPending=true;authBusy=true;lastLoginIssue='';authStatus('Google 계정 로그인 화면으로 이동하고 있어요.');
  try{
   const secret=base64url(crypto.getRandomValues(new Uint8Array(48)));
   const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))));
+  if(attempt!==redirectAttempt)return;
   sessionStorage.setItem(PKCE_KEY,secret);
   const target=new URL(SUPABASE_URL+'/auth/v1/authorize');
   // 쿼리 파라미터가 허용된 리디렉션 주소와 불일치하지 않도록 페이지 주소 그대로 사용합니다.
@@ -923,8 +932,9 @@ async function directLogin(){
   target.search=new URLSearchParams({provider:'google',redirect_to:callback.href,code_challenge:challenge,code_challenge_method:'s256'}).toString();
   location.assign(target.href);
  }catch(e){
+  if(attempt!==redirectAttempt)return;
+  recoverPendingRedirect();
   authStatus('Google 계정으로 이동하지 못했어요. Chrome에서 다시 시도해 주세요.');
-  authBusy=false;
  }
 }
 async function finishLoginRedirect(){
@@ -962,39 +972,63 @@ async function finishLoginRedirect(){
  try{sessionStorage.removeItem(PKCE_KEY)}catch{}
  return true;
 }
+let googleScriptAttempt=0,lastLoginIssue='',googleLoadTimer=null,googleInitialized=false;
+function stopGoogleLoadTimer(){if(googleLoadTimer!==null){clearTimeout(googleLoadTimer);googleLoadTimer=null;}}
 function loadGoogleButton(){
  if(authenticated||authBusy)return;
- const slot=$('#googleButton');slot.replaceChildren();
- if(window.google?.accounts?.id){
-  try{
+ if(!window.google?.accounts?.id){
+  authStatus(lastLoginIssue||'Google 로그인 버튼을 불러오지 못했어요. 직접 로그인 또는 다시 불러오기를 이용하세요.');
+  return;
+ }
+ stopGoogleLoadTimer();
+ const slot=$('#googleButton');
+ try{
+  if(!googleInitialized){
    window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async result=>{
-    if(authBusy)return;
+    if(authBusy||authenticated)return;
     authBusy=true;lastLoginIssue='';authStatus('Google 계정을 확인하는 중이에요.');
     try{await exchangeIdToken(result.credential);await acceptLogin()}
-    catch(e){lastLoginIssue='Google 로그인 실패: '+(e?.message||'인증을 확인해 주세요.')+' 지출장부에서 로그인하는 방법도 있어요.';authStatus(lastLoginIssue)}
+    catch(e){lastLoginIssue='Google 로그인 실패: '+(e?.message||'인증을 확인해 주세요.')+' 다시 시도할 수 있어요.';authStatus(lastLoginIssue)}
     finally{authBusy=false}
    }});
-   window.google.accounts.id.renderButton(slot,{theme:'outline',size:'large',text:'signin_with',locale:'ko'});
-   authStatus(lastLoginIssue||'등록된 Google 계정으로 로그인하세요.');
-  }catch(e){authStatus(lastLoginIssue||'Google 로그인 버튼을 표시하지 못했어요. 아래 직접 로그인 버튼을 이용해 주세요.')}
- }else{
-  authStatus(lastLoginIssue||'Google 로그인 버튼을 불러오는 중이에요. 작동하지 않으면 직접 로그인하세요.');
- }
+   googleInitialized=true;
+  }
+  slot.replaceChildren();
+  window.google.accounts.id.renderButton(slot,{theme:'outline',size:'large',text:'signin_with',locale:'ko'});
+  authStatus(lastLoginIssue||'등록된 Google 계정으로 로그인하세요.');
+ }catch(e){authStatus(lastLoginIssue||'Google 로그인 버튼을 표시하지 못했어요. 아래 직접 로그인 버튼을 이용해 주세요.')}
 }
-let googleScriptAttempt=0,lastLoginIssue='';
-function retryGoogleButton(){
- if(authenticated||authBusy)return;
- if(window.google?.accounts?.id){loadGoogleButton();return;}
+function retryGoogleButton(reuseExisting=false){
+ if(authenticated)return;
+ if(redirectPending)recoverPendingRedirect();
+ if(authBusy){authStatus('Google 계정 인증을 확인하는 중이에요. 잠시 기다려 주세요.');return;}
+ stopGoogleLoadTimer();
  const attempt=++googleScriptAttempt;
+ if(window.google?.accounts?.id){loadGoogleButton();return;}
  const previous=document.querySelector('script[data-reservation-google-script]');
- if(previous)previous.remove();
- const script=document.createElement('script');
- script.src='https://accounts.google.com/gsi/client';script.async=true;
- script.setAttribute('data-reservation-google-script','');
- script.onload=()=>{if(attempt===googleScriptAttempt)loadGoogleButton()};
- script.onerror=()=>{if(attempt===googleScriptAttempt)authStatus('Google 로그인 버튼을 불러오지 못했어요. Chrome에서 직접 로그인을 사용하세요.')};
- document.head.append(script);
- authStatus('Google 로그인 버튼을 불러오고 있어요…');
+ let script=reuseExisting?previous:null;
+ if(!script){
+  if(previous)previous.remove();
+  script=document.createElement('script');
+  script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;
+  script.setAttribute('data-reservation-google-script','');
+ }
+ const onFailure=()=>{
+  if(attempt!==googleScriptAttempt||authenticated||authBusy)return;
+  stopGoogleLoadTimer();
+  authStatus(lastLoginIssue||'Google 로그인 버튼을 불러오지 못했어요. 직접 로그인 또는 다시 불러오기를 이용하세요.');
+ };
+ script.addEventListener('load',()=>{if(attempt===googleScriptAttempt){stopGoogleLoadTimer();loadGoogleButton()}},{once:true});
+ script.addEventListener('error',onFailure,{once:true});
+ authStatus(lastLoginIssue||'Google 로그인 버튼을 불러오고 있어요…');
+ googleLoadTimer=setTimeout(onFailure,12000);
+ if(!script.isConnected)document.head.append(script);
+}
+function recoverLoginOnReturn(event){
+ if(authenticated||!event.persisted||!redirectPending)return;
+ recoverPendingRedirect();
+ lastLoginIssue='로그인 화면으로 돌아왔어요. 다시 로그인할 수 있어요.';
+ retryGoogleButton();
 }
 async function initAuth(){
  lockApp('로그인 확인 중이에요.');
@@ -1009,7 +1043,7 @@ async function initAuth(){
   if(await ensureSession()){await acceptLogin();return;}
  }catch(e){if(!issue)issue=e?.message||'저장된 로그인 확인 중 오류가 발생했어요.';}
  lastLoginIssue=issue;
- retryGoogleButton();
+ retryGoogleButton(true);
  if(issue)authStatus(issue+' 다른 장부에서 먼저 로그인한 뒤 다시 돌아올 수도 있어요.');
 }
 const orderMethod=o=>o?.deliveryMethod==='parcel'?'parcel':'pickup';
@@ -1578,6 +1612,7 @@ async function quickSave(){
  }
 }
 function bind(){
+ window.addEventListener('pageshow',recoverLoginOnReturn);
  $('#directLoginButton').onclick=directLogin;$('#retryLoginButton').onclick=()=>{lastLoginIssue='';retryGoogleButton()};$('#signoutButton').onclick=()=>{if(confirm('공유 로그인 세션에서 로그아웃할까요? 다른 농장 장부도 다시 로그인해야 할 수 있습니다.')){forgetSession();location.reload()}};
  $('#reloadButton').onclick=loadCloud;$('#newButton').onclick=toggleUnifiedEntry;$('#closeDialog').onclick=()=>$('#editor').close();$('#cancelButton').onclick=()=>$('#editor').close();$('#addItem').onclick=()=>addItemRow();$('#orderForm').onsubmit=submitOrder;$('#orderForm').addEventListener('input',()=>$('#editSaveStatus').textContent='');
   $('#list').addEventListener('change',e=>{
