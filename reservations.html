@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘땄데이딸기농장 | 고객예약관리 v3.8.2 상단 예약 저장·날짜 우선·간편 등록</title>
+<title>오늘땄데이딸기농장 | 고객예약관리 v3.8.3 상단 예약 저장·간결한 등록</title>
 <meta name="theme-color" content="#253c32">
 <script src="https://accounts.google.com/gsi/client" async defer data-reservation-google-script></script>
 <style>
@@ -335,9 +335,8 @@
 #reservationEntryPanel .quick-name-save-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:stretch;width:100%}
 #reservationEntryPanel .quick-name-save-line input{min-width:0}
 #reservationEntryPanel .quick-name-save-line #quickSaveTopBtn{min-height:46px;min-width:94px;padding:8px 10px;font-size:15px;font-weight:850;white-space:nowrap;margin:0;align-self:stretch}
-#reservationEntryPanel .quick-save-actions{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:7px;align-items:stretch;margin-top:7px}
-#reservationEntryPanel .quick-save-actions .quick-save{width:100%;min-height:48px;margin:0;font-size:16px}
-#reservationEntryPanel .quick-save-actions .quick-reset{min-height:48px;margin:0;padding:5px;font-size:12px}
+#reservationEntryPanel .quick-reset-actions{display:flex;justify-content:flex-end;margin-top:7px}
+#reservationEntryPanel .quick-reset-actions .quick-reset{min-height:44px;min-width:68px;margin:0;padding:5px 10px;font-size:12px}
 #reservationEntryPanel .quick-voice-toggle{margin:3px 0 5px}
 #quickSaved.quick-saved{margin:4px 0 8px;padding:8px 10px;font-size:13px;line-height:1.35}
 @media(max-width:430px){
@@ -345,7 +344,6 @@
  #reservationEntryPanel .quick-review{padding:6px 4px!important}
  #reservationEntryPanel .quick-variety-row{padding:3px 4px;min-height:47px}
  #reservationEntryPanel .quick-row-counter button{height:42px}
- #reservationEntryPanel .quick-save-actions{grid-template-columns:minmax(0,1fr) 68px;gap:5px}
 }
 
 </style>
@@ -394,7 +392,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
 <body>
 <div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <div class="auth-panel">
-  <div class="brand">오늘땄데이딸기농장 <span class="app-version">v3.8.2</span></div>
+  <div class="brand">오늘땄데이딸기농장 <span class="app-version">v3.8.3</span></div>
   <h1 id="authTitle">🍓 고객예약관리</h1>
   <p>기존 농장장부에 사용하는 <strong>같은 Google 계정</strong>으로 로그인하세요.</p>
   <div id="googleButton" style="margin:14px auto 10px;min-height:42px"></div>
@@ -412,7 +410,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
  </div>
 </div>
 <main class="wrap" id="appMain" inert>
- <div class="brand">오늘땄데이딸기농장 <span class="app-version">v3.8.2</span></div>
+ <div class="brand">오늘땄데이딸기농장 <span class="app-version">v3.8.3</span></div>
  <div class="top"><h1>🍓 고객예약관리</h1></div>
  <nav class="farm-shared-nav" aria-label="농장 장부 바로가기">
   <a class="farm-nav-item" href="/farm-journal/?v=20261224nav5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 7v14m0-14C9 4 5 4 2 5v14c4-1 7 0 10 2 3-2 6-3 10-2V5c-3-1-7-1-10 2z"/></svg><span>농장일지</span></a>
@@ -477,8 +475,7 @@ nav a{color:var(--leaf);font-weight:700;text-decoration:none}nav a:hover{text-de
       </div>
       <p id="voicePreview" class="quick-warnings" role="status" aria-live="polite" hidden></p>
       <p class="quick-summary" id="quickParsedSummary" role="status" hidden></p>
-      <div class="quick-save-actions">
-       <button id="quickSaveBtn" type="button" class="btn quick-save" data-write disabled>예약 저장</button>
+      <div class="quick-reset-actions">
        <button type="button" id="voiceClearBtn" class="btn secondary quick-reset">초기화</button>
       </div>
     </div>
@@ -1543,7 +1540,6 @@ function quickValidate(){
  updateDateLabels();
  const valid=!!(!looksLikeBookingSentence(name)&&(!voiceParsed||!voiceParsed.blocked)&&name&&name.length<=60&&/^\d{4}-\d{2}-\d{2}$/.test($('#quickDate').value)&&items.length>0&&items.length<=20&&items.every(i=>safeVarietyName(i.variety)&&sizes.includes(i.size)&&Number.isSafeInteger(i.qty)&&i.qty>=1&&i.qty<=999));
  const saveDisabled=!valid||!authenticated||!loaded||requestBusy;
- $('#quickSaveBtn').disabled=saveDisabled;
  $('#quickSaveTopBtn').disabled=saveDisabled;
  return valid;
 }
@@ -1646,7 +1642,6 @@ function bind(){
  $('#quickName').addEventListener('change',commitQuickNameSpeech);
  $('#quickName').addEventListener('blur',commitQuickNameSpeech);
  $('#voiceClearBtn').onclick=()=>{clearQuick();$('#quickSaved').hidden=true;$('#quickName').focus()};
- $('#quickSaveBtn').onclick=quickSave;
  $('#quickSaveTopBtn').onclick=quickSave;
  $('#quickCatalogAdd').onclick=addCatalogProduct;$('#quickCatalogSave').onclick=saveCatalog;
  $('#quickMethod').onchange=()=>{syncMethodUI('quick');quickValidate()};$('#editMethod').onchange=()=>syncMethodUI('edit');$('#quickAddress').oninput=quickValidate;$('#quickName').oninput=handleQuickNameInput;$('#quickDate').onchange=quickValidate;$('#quickNote').oninput=quickValidate;
