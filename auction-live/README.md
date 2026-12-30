@@ -7,3 +7,9 @@
 - 구현 파일: `core.mjs`, `index.ts`, `schema.sql`, `schedule.sql`. schema.sql의 배포 대상별 placeholder를 설정하고, 운영 enabled=false에서 조회 검증 후 schedule.sql을 실행한다.
 - 긴급 중지: 운영 DB에서 `update farm_auction_live.settings set enabled=false where singleton;`을 실행한다. 수집 일정은 비활성화 가능하며 기존 원장은 유지한다. 자동 수집 자료도 기존 삭제·복구 및 전체 백업 기능의 대상이다.
 - 실패 확인: private schema의 requests(outcome,error_code) 및 import_status(status)를 조회. 실제 운영의 최초 신규 일자 등록은 스케줄 실행 후 확인한다. 
+
+## 운영 활성화 확인 (2026-12-30)
+- 운영 Vault 연결 및 12/29 두 법인 실제 API validate 조회 성공. 실제 테스트 원장 호환성 검사 및 통합 가중평균 계산 성공. 운영 시작일 이전 collect 요청과 등록 차단 확인.
+- 운영 스케줄 4건 활성화, UTC/GMT 기준 확인. 첫 예약 신규 등록 대상은 12/30 경매일(12/31 실행)이며 최초 신규 실데이터 실행은 아직 미래입니다.
+- 운영 납품·경매 원장 전체 내용 체크섬이 배포 전후 일치했고 기존 백업 건수도 일치했습니다. 테스트 환경에서 삭제된 키 보호 및 중복 차단을 검사했습니다.
+- 플랫폼 소유 pg_net 확장의 권한 변경을 시도했으나 현재 관리 역할에게 grant option이 없어 내부 기본 권한은 유지됩니다. 새 API 요청으로 net 및 farm_auction_live 스키마를 공개 Data API에서 조회할 수 없는 것(406/PGRST106)을 확인했습니다. 확장 큐에는 경매 인증정보가 아니라 만료 및 날짜·법인·작업 모드에 묶인 일회용 토큰만 포함됩니다. net 스키마를 API 노출 설정에 추가하지 마세요. 기존 다른 웹앱의 설정/권한은 변경하지 않았습니다.
