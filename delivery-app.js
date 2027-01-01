@@ -170,15 +170,30 @@ const currentRecords=(a,b)=>dataRows(DEL).filter(r=>within(r,a,b));
 const currentAuctions=(a,b)=>dataRows(AUC).filter(r=>within(r,a,b));
 function metric(label,val,cls=''){return '<div class="panel metric"><span>'+label+'</span><strong class="'+cls+'">'+val+'</strong></div>';}
 function render(){
- const {a,b,valid}=period();if(!valid){$('delivery-totals').innerHTML='';$('delivery-list').innerHTML='<div class="empty">조회 기간을 확인해 주세요.</div>';$('market-body').innerHTML='';$('auction-list').innerHTML='';$('market-chart').innerHTML='';$('compare-body').innerHTML='';$('compare-totals').innerHTML='';$('compare-chart').innerHTML='';$('diff-detail').innerHTML='';$('season-body').innerHTML='';$('season-chart').innerHTML='';return;}
+ const {a,b,valid}=period();if(!valid){$('delivery-totals').innerHTML='';const receivable=$('receivable-by-customer');if(receivable){receivable.hidden=true;receivable.innerHTML='';}$('delivery-list').innerHTML='<div class="empty">조회 기간을 확인해 주세요.</div>';$('market-body').innerHTML='';$('auction-list').innerHTML='';$('market-chart').innerHTML='';$('compare-body').innerHTML='';$('compare-totals').innerHTML='';$('compare-chart').innerHTML='';$('diff-detail').innerHTML='';$('season-body').innerHTML='';$('season-chart').innerHTML='';return;}
  if(state.tab==='deliveries')renderDeliveries(a,b);
  if(state.tab==='market')renderMarket(a,b);
  if(state.tab==='compare')renderCompare(a,b);
  if(state.tab==='season')renderSeason(a,b);
 }
+// Group only the displayed period's records; use the same paid/null rules as the ledger.
+function customerReceivables(records){
+ const groups=new Map();
+ for(const r of records){if(!groups.has(r.customer))groups.set(r.customer,[]);groups.get(r.customer).push(r);}
+ return [...groups].map(([customer,items])=>({customer,...C.deliveryTotals(items)}))
+   .filter(r=>r.due>0||r.unknown>0).sort((x,y)=>y.due-x.due||y.unknown-x.unknown||x.customer.localeCompare(y.customer,'ko'));
+}
+function renderCustomerReceivables(records,customer){
+ const panel=$('receivable-by-customer');if(!panel)return;
+ panel.hidden=customer!=='all'||!records.length;panel.innerHTML='';
+ if(panel.hidden)return;
+ const rows=customerReceivables(records),unknown=rows.some(r=>r.unknown>0);
+ panel.innerHTML='<h3>거래처별 미수금</h3>'+(rows.length?'<table><thead><tr><th scope="col">거래처</th><th scope="col">미수금</th>'+(unknown?'<th scope="col">입금 미확인</th>':'')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escape(r.customer)+'</td><td class="negative"><strong>'+won(r.due)+'</strong></td>'+(unknown?'<td>'+won(r.unknown)+'</td>':'')+'</tr>').join('')+'</tbody></table>':'<div class="empty">이 기간 미수금이 없어요.</div>');
+}
 function renderDeliveries(a,b){
  let customer=$('customer-filter').value;const records=currentRecords(a,b).filter(r=>customer==='all'||r.customer===customer),t=C.deliveryTotals(records),has=records.length>0;
- $('delivery-totals').innerHTML=metric('기간 납품량',has?fmt(t.kg)+' kg':'—')+metric('기간 납품금액',has?won(t.amount):'—')+metric('입금 확인액',has?won(t.received):'—','positive')+metric('미수금',has?won(t.due):'—','negative')+(t.unknown?'<div class="panel" style="grid-column:1/-1">입금 상태 미확인: <strong>'+won(t.unknown)+'</strong> · 실제 확인 후 체크해 주세요.</div>':'');
+ $('delivery-totals').innerHTML='<div class="panel metric receivable-primary"><span>기간 미수금</span><strong class="negative">'+(has?won(t.due):'—')+'</strong></div>'+metric('기간 납품금액',has?won(t.amount):'—')+metric('입금 확인액',has?won(t.received):'—','positive')+metric('기간 납품량',has?fmt(t.kg)+' kg':'—')+(t.unknown?'<div class="panel" style="grid-column:1/-1">입금 미확인 (미수금 합계 제외): <strong>'+won(t.unknown)+'</strong></div>':'');
+ renderCustomerReceivables(records,customer);
  const f=$('paid-filter').value,list=records.filter(r=>f==='all'||(f==='paid'?r.paid===true:f==='unpaid'?r.paid===false:r.paid===null)).sort((x,y)=>y.date.localeCompare(x.date)||String(y.updatedAt||'').localeCompare(String(x.updatedAt||'')));
  $('delivery-list').innerHTML=list.length?list.map(r=>{const kg=r.lines.reduce((s,l)=>s+l.kg,0),badge=r.paid===true?'입금완료':r.paid===false?'미입금':'미확인';const cls=r.paid===true?'paid':r.paid===false?'unpaid':'unknown';return '<article class="panel entry"><div class="row"><div><strong>'+escape(r.date)+'</strong><div class="muted">'+escape(r.customer)+'</div></div><div class="money">'+won(r.total)+'<div class="muted">'+fmt(kg)+' kg</div></div></div><details><summary>품종·등급별 내역</summary>'+r.lines.map(l=>'<div class="detail-row"><span>'+escape(l.variety)+' '+escape(l.grade)+'</span><span>'+fmt(l.kg)+'kg · '+(l.unit==null?'단가 미확인':fmt(l.unit)+'원/kg')+'</span></div>').join('')+(r.memo?'<p class="muted">'+escape(r.memo)+'</p>':'')+'</details><div class="entry-footer"><label class="check-label"><input data-check="'+escape(r.key)+'" type="checkbox" '+(r.paid===true?'checked':'')+' '+(!state.ready||state.busy?'disabled':'')+'> 입금 확인 <span class="badge '+cls+'">'+badge+'</span></label><div class="entry-actions"><button data-action="edit" data-key="'+escape(r.key)+'" type="button">수정</button><button data-action="remove" data-key="'+escape(r.key)+'" type="button">삭제</button></div></div></article>';}).join(''):'<div class="panel empty">'+(state.ready?'해당 기간 납품 기록이 없어요.':'서버 자료를 먼저 확인해 주세요.')+'</div>';
 }
